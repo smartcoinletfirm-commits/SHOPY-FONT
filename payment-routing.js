@@ -869,11 +869,91 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const db =
-          SF.getClient();
+  SF.getClient();
 
-        /* UPDATE PROFILE */
+/* UPDATE PROFILE */
 
-        const { error: profileError } =
-          await db
-            .from("profiles")
+const { error: profileError } =
+  await db
+    .from("profiles")
+    .update({
+      full_name: fullName,
+      phone,
+      country
+    })
+    .eq("id", SF.currentUser.id);
+
+if (profileError) {
+  throw profileError;
+}
+
+/* SUBMIT ACTIVATION REQUEST */
+
+const {
+  data: activationData,
+  error: activationError
+} = await db.rpc(
+  "scf_submit_activation",
+  {
+    p_full_name: fullName,
+    p_phone: phone,
+    p_membership_level: level
+  }
+);
+
+if (activationError) {
+  throw activationError;
+}
+
+if (activationData && activationData.id) {
+  SF.pendingActivationId = activationData.id;
+}
+
+/* ADMIN NOTIFICATION */
+
+const { error: notificationError } =
+  await db
+    .from("admin_notifications")
+    .insert({
+      title: "New Activation Request",
+      message: `${fullName} submitted a Level ${level} activation request.`,
+      type: "activation",
+      is_read: false
+    });
+
+if (notificationError) {
+  console.warn(
+    "Admin notification:",
+    notificationError.message
+  );
+}
+
+/* REDIRECT TO PAYMENT */
+
+window.location.assign(paymentLink);
+
+} catch (error) {
+
+  console.error("Activation error:", error);
+
+  if (activationMessage) {
+    activationMessage.textContent =
+      error.message ||
+      "Something went wrong. Please try again.";
+
+    activationMessage.classList.remove("hidden");
+  }
+
+} finally {
+
+  if (button) {
+    button.disabled = false;
+  }
+
+}
+
+}
+);
+
+});
        
