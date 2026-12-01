@@ -445,3 +445,699 @@
       </section>
 
                                         </section>
+!-- AUTHENTICATION -->
+    <section id="authView" class="view">
+
+      <div class="auth-shell">
+
+        <div class="auth-aside">
+
+          <span class="brand-mark">SF</span>
+
+          <p class="eyebrow">
+            WELCOME TO SHOPY FONT
+          </p>
+
+          <h2>Opportunity has no borders.</h2>
+
+          <p>
+            Join a connected community for commerce, promotion,
+            services and learning.
+          </p>
+
+        </div>
+
+        <div class="auth-panel">
+
+          <div class="auth-tabs">
+            <button class="auth-tab" data-auth-tab="login">
+              Log in
+            </button>
+
+            <button class="auth-tab active" data-auth-tab="register">
+              Create account
+            </button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" class="auth-form hidden">
+
+            <h2>Welcome back</h2>
+
+            <p class="muted">
+              Log in to continue to your workspace.
+            </p>
+
+            <label>
+              Gmail address
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                placeholder="you@gmail.com">
+            </label>
+
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                minlength="8"
+                placeholder="Your password">
+            </label>
+
+            <button class="btn btn-gold btn-full" type="submit">
+              Log in
+            </button>
+
+          </form>
+
+          <!-- REGISTRATION FORM -->
+          <form id="registerForm" class="auth-form">
+
+            <h2>Create your account</h2>
+
+            <p class="muted">
+              Enter your details to join SHOPY FONT.
+            </p>
+
+            <label>
+              Full name
+              <input
+                name="full_name"
+                required
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Your full name">
+            </label>
+
+            <label>
+              Choose your country
+              <select name="country" required>
+                <option value="">Select your country</option>
+              </select>
+            </label>
+
+            <label>
+              Phone number
+              <input
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                required
+                maxlength="30"
+                placeholder="Include country code, e.g. +254 700 000 000">
+            </label>
+
+            <label>
+              Gmail address
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                placeholder="you@gmail.com">
+            </label>
+
+            <label>
+              Where did you hear about us?
+              <span class="muted">(Optional)</span>
+
+              <input
+                name="heard_about"
+                type="text"
+                maxlength="120"
+                placeholder="Friend, social media, advertisement...">
+            </label>
+
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                required
+                minlength="8"
+                placeholder="At least 8 characters">
+            </label>
+
+            <label>
+              Confirm password
+              <input
+                name="confirm_password"
+                type="password"
+                autocomplete="new-password"
+                required
+                minlength="8"
+                placeholder="Enter your password again">
+            </label>
+
+            <button class="btn btn-gold btn-full" type="submit">
+              Create account
+            </button>
+
+            <small class="muted">
+              By joining, you agree to follow platform rules
+              and applicable laws.
+            </small>
+
+          </form>
+
+          <p
+            id="authMessage"
+            class="form-message"
+            role="status">
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- MARKETPLACE -->
+       <!-- MARKETPLACE -->
+
+    <section id="marketplaceView" class="view page-view">
+
+      <div class="page-heading">
+
+        <p class="eyebrow">DISCOVER & CONNECT</p>
+
+        <h1>Marketplace</h1>
+
+        <p>
+          Explore genuine products submitted by sellers or suppliers
+          and approved for listing.
+        </p>
+
+      </div>
+
+      <div class="market-tools">
+
+        <input
+          id="productSearch"
+          type="search"
+          placeholder="Search products..."
+          aria-label="Search products">
+
+        <select id="productCategory">
+
+          <option value="">All categories</option>
+          <option>Electronics</option>
+          <option>Fashion</option>
+          <option>Home & Furniture</option>
+          <option>Beauty</option>
+          <option>Sports</option>
+          <option>Other</option>
+
+        </select>
+
+      </div>
+
+      <div id="productGrid" class="product-grid">
+
+        <div class="empty-state">
+          Loading approved listings…
+        </div>
+
+      </div>
+
+      <div class="seller-panel">
+
+        <div>
+          <p class="eyebrow">SELLER SPACE</p>
+
+          <h2>Have a product to list?</h2>
+
+          <p>
+            Submit genuine product details for review.
+            Listings appear after approval.
+          </p>
+        </div>
+
+        <button class="btn btn-gold" data-action="sell-product">
+          Submit a product
+        </button>
+
+      </div>
+
+      <!-- PRODUCT SUBMISSION -->
+      <form id="productForm" class="form-card hidden">
+
+        <h3>Submit product for review</h3>
+
+        <div class="form-grid">
+
+          <label>
+            Product name
+            <input name="title" required maxlength="150">
+          </label>
+
+          <label>
+            Category
+            <select name="category">
+              <option>Electronics</option>
+              <option>Fashion</option>
+              <option>Home & Furniture</option>
+              <option>Beauty</option>
+              <option>Sports</option>
+              <option>Other</option>
+            </select>
+          </label>
+
+          <label>
+            Price (USD)
+            <input
+              name="price_usd"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required>
+          </label>
+
+          <label>
+            Image URL
+            <input
+              name="image_url"
+              type="url"
+              placeholder="https://...">
+          </label>
+
+          <label class="span-2">
+            Product description
+            <textarea
+              name="description"
+              rows="3"
+              required
+              maxlength="1500"></textarea>
+          </label>
+
+          <label>
+            Seller / supplier reference
+            <input
+              name="supplier_reference"
+              maxlength="150"
+              placeholder="Optional reference">
+          </label>
+
+        </div>
+
+        <p class="notice">
+          Member submissions are marked as seller submissions.
+          Only an administrator can approve supplier-source listings.
+        </p>
+
+        <button class="btn btn-gold" type="submit">
+          Submit for approval
+        </button>
+
+        <button
+          class="btn btn-quiet"
+          type="button"
+          data-action="cancel-product">
+          Cancel
+        </button>
+
+        <p id="productFormMessage" class="form-message"></p>
+
+      </form>
+
+    </section>
+    <!-- OPPORTUNITIES -->
+    <section id="opportunitiesView" class="view page-view">
+      <div class="page-heading">
+        <p class="eyebrow">BUILD YOUR NEXT CHAPTER</p>
+        <h1>Opportunities</h1>
+        <p>Explore work, services, advertising campaigns and affiliate promotions.</p>
+      </div>
+
+      <div class="opportunity-grid">
+        <article class="opportunity-card">
+          <span>⌑</span>
+          <h2>Jobs</h2>
+          <p>Browse opportunities posted by businesses. Confirm the employer and terms before applying.</p>
+          <button class="btn btn-outline" data-action="show-coming">View job listings</button>
+        </article>
+
+        <article class="opportunity-card">
+          <span>✧</span>
+          <h2>Freelance services</h2>
+          <p>Showcase your skills or find independent professionals for your projects.</p>
+          <button class="btn btn-outline" data-action="show-coming">Explore services</button>
+        </article>
+
+        <article class="opportunity-card">
+          <span>◉</span>
+          <h2>Advertising campaigns</h2>
+          <p>Discover campaigns and review eligibility, deliverables and payment terms.</p>
+          <button class="btn btn-outline" data-action="show-coming">Explore campaigns</button>
+        </article>
+
+        <article class="opportunity-card">
+          <span>↗</span>
+          <h2>Affiliate promotions</h2>
+          <p>Share approved listings using your unique referral link.</p>
+          <button class="btn btn-gold" data-view="referrals">My referral centre</button>
+        </article>
+      </div>
+
+      <p class="notice">Opportunity listings and payouts must be verified. SHOPY FONT does not guarantee income or employment.</p>
+    </section>
+
+    <!-- SCHOLARBRIDGE -->
+    <section id="scholarbridgeView" class="view page-view">
+      <div class="scholar-hero">
+        <p class="eyebrow">AN ACADEMIC DEPARTMENT OF SHOPY FONT</p>
+        <h1>Scholar<span>Bridge</span></h1>
+        <p>Learn, research and develop academic-writing skills with responsible study support.</p>
+        <button class="btn btn-gold" data-action="show-coming">Explore learning resources</button>
+      </div>
+
+      <div class="feature-grid scholar-features">
+        <article class="feature-card">
+          <h3>Academic writing</h3>
+          <p>Learn planning, structure, referencing and clear academic communication.</p>
+        </article>
+
+        <article class="feature-card">
+          <h3>Study resources</h3>
+          <p>Build your understanding with guided learning materials and practice.</p>
+        </article>
+
+        <article class="feature-card">
+          <h3>Responsible support</h3>
+          <p>Promote original work, proper citations and academic integrity.</p>
+        </article>
+      </div>
+    </section>
+    <!-- SINGLE MEMBER DASHBOARD -->
+    <section id="dashboardView" class="view page-view">
+
+      <div class="page-heading">
+        <p class="eyebrow">MEMBER WORKSPACE</p>
+        <h1>My dashboard</h1>
+        <p id="welcomeName">Welcome back.</p>
+      </div>
+
+      <!-- ACTIVATION -->
+      <div id="activationWorkspace" class="sf-activation">
+
+        <div class="sf-activation-heading">
+          <span class="sf-kicker">SHOPY FONT MEMBERSHIP</span>
+          <h2>Choose your <em>membership package.</em></h2>
+          <p>Choose a membership package to continue. Select your country and proceed directly to payment.</p>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="sf-progress">
+
+          <div class="sf-progress-step active">
+            <span>01</span>
+            <div>
+              <strong>Package</strong>
+              <small>Choose membership</small>
+            </div>
+          </div>
+
+          <div class="sf-progress-line"></div>
+
+          <div class="sf-progress-step">
+            <span>02</span>
+            <div>
+              <strong>Country</strong>
+              <small>Select residence</small>
+            </div>
+          </div>
+
+          <div class="sf-progress-line"></div>
+
+          <div class="sf-progress-step">
+            <span>03</span>
+            <div>
+              <strong>Payment</strong>
+              <small>Activate membership</small>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- PACKAGE INTRO -->
+        <div class="sf-package-intro">
+          <div>
+            <span class="sf-kicker">MEMBERSHIP PACKAGES</span>
+            <h3>Select your package</h3>
+          </div>
+          <p>Choose the membership that suits you.</p>
+        </div>
+
+        <!-- FIVE PACKAGES -->
+        <div class="sf-level-grid">
+
+          <!-- STARTER -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">01</span>
+              <span class="sf-level-label">STARTER</span>
+            </div>
+
+            <h3>Starter Package</h3>
+            <p class="sf-level-description">
+              Begin your journey with SHOPY FONT.
+            </p>
+
+            <div class="sf-price-main">KES 580</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="1">
+              Choose Starter
+            </button>
+          </article>
+
+          <!-- GROWTH -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">02</span>
+              <span class="sf-level-label">GROWTH</span>
+            </div>
+
+            <h3>Growth Package</h3>
+            <p class="sf-level-description">
+              Unlock more opportunities to earn, learn and grow.
+            </p>
+
+            <div class="sf-price-main">KES 1,000</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="2">
+              Choose Growth
+            </button>
+          </article>
+
+          <!-- PROFESSIONAL -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">03</span>
+              <span class="sf-level-label">PROFESSIONAL</span>
+            </div>
+
+            <h3>Professional Package</h3>
+            <p class="sf-level-description">
+              Access a higher level of opportunities.
+            </p>
+
+            <div class="sf-price-main">KES 2,000</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="3">
+              Choose Professional
+            </button>
+          </article>
+
+          <!-- ELITE -->
+          <article class="sf-level-card sf-level-premium">
+            <div class="sf-level-top">
+              <span class="sf-level-number">04</span>
+              <span class="sf-level-label">ELITE</span>
+            </div>
+
+            <h3>Elite Package</h3>
+            <p class="sf-level-description">
+              Unlock our premium membership experience.
+            </p>
+
+            <div class="sf-price-main">KES 4,500</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="4">
+              Choose Elite
+            </button>
+          </article>
+
+          <!-- COMMUNITY BUILDING -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">05</span>
+              <span class="sf-level-label">COMMUNITY</span>
+            </div>
+
+            <h3>Community Building</h3>
+            <p class="sf-level-description">
+              Join our community and begin exploring opportunities.
+            </p>
+
+            <div class="sf-price-main">KES 200</div>
+
+            <div class="sf-currency-row">
+              <span>Available only in</span>
+              <strong>Kenya · South Africa · Morocco</strong>
+            </div>
+
+            <button type="button"
+              class="sf-level-button"
+              id="communityStartButton">
+              Join Community
+            </button>
+          </article>
+
+        </div>
+
+        <!-- COMMUNITY PAYMENT WORKSPACE -->
+        <div id="communityRequestWorkspace"
+          class="panel hidden"
+          style="margin:20px 0;padding:22px;">
+
+          <h2>Community registration</h2>
+          <p>Complete your Community membership payment.</p>
+
+          <div class="package-payment">
+            <h3>SHOPY FONT Community</h3>
+            <p><strong>KES 200</strong></p>
+
+            <button type="button"
+              class="btn btn-gold btn-full"
+              onclick="window.location.assign('https://pay.lipwa.app/p/14078c173')">
+              PAY KES 200 — LIPWA
+            </button>
+          </div>
+
+          <p id="communityRequestMessage"
+            class="form-message"
+            role="status"></p>
+        </div>
+
+        <!-- REGISTRATION & COUNTRY SELECTION -->
+        <div class="sf-registration-card"
+          id="sfRegistrationDetails">
+
+          <form id="activationForm"
+            class="sf-registration-form">
+
+            <!-- SELECTED PACKAGE -->
+            <div class="sf-selected-package">
+              <div>
+                <small>SELECTED MEMBERSHIP</small>
+                <strong id="sfSelectedLevel">No package selected</strong>
+              </div>
+
+              <span id="sfSelectedPrice">
+                Choose a package above
+              </span>
+            </div>
+
+            <!-- REGISTRATION FIELDS -->
+            <div class="sf-form-grid">
+
+              <label>
+                Full name
+                <input name="full_name"
+                  required
+                  maxlength="100"
+                  autocomplete="name"
+                  placeholder="Enter your full name">
+              </label>
+
+              <label>
+                Phone number
+                <input name="phone"
+                  type="tel"
+                  required
+                  maxlength="30"
+                  autocomplete="tel"
+                  placeholder="+254 700 000 000">
+              </label>
+
+              <label class="sf-form-wide">
+                Country of residence
+
+                <select name="country"
+                  id="activationCountry"
+                  required>
+
+                  <option value="">Select your country</option>
+                  <option value="Kenya">🇰🇪 Kenya</option>
+                  <option value="Nigeria">🇳🇬 Nigeria</option>
+                  <option value="Ghana">🇬🇭 Ghana</option>
+                  <option value="South Africa">🇿🇦 South Africa</option>
+                  <option value="Morocco">🇲🇦 Morocco</option>
+
+                </select>
+              </label>
+
+              <input type="hidden"
+                name="membership_level"
+                id="activationLevel"
+                required>
+
+            </div>
+
+            <!-- PACKAGE PRICE PREVIEW -->
+            <div id="packagePricePreview"
+              class="sf-price-preview">
+
+              Select your package and country to continue.
+
+            </div>
+
+            <!-- PROCEED -->
+            <button class="sf-continue-button"
+              type="submit">
+
+              Proceed to payment →
+
+            </button>
+
+            <p class="sf-secure-note">
+              🔒 Your registration details are handled securely.
+            </p>
+
+          </form>
+
+        </div>
+
+        <!-- ACTIVATION MESSAGE -->
+        <p id="activationMessage"
+          class="form-message"
+          role="status"></p>
+
+        <!-- REJECTION -->
+        <div id="rejectedWorkspace"
+          class="panel hidden">
+
+          <h2>Activation not approved</h2>
+
+          <p id="rejectionDetails">
+            Your submission was not approved.
+            Contact support for assistance.
+          </p>
+
+        </div>
+
+        
