@@ -1,3 +1,4 @@
+
 window.SF = window.SF || {};
 
 /* =========================================
@@ -281,6 +282,11 @@ document.addEventListener("DOMContentLoaded", () => {
         communityWorkspace.querySelector(".package-payment");
 
       if (communityContainer) {
+
+        /* Hide old direct payment button */
+        communityContainer
+          .querySelector('button[onclick*="14078c173"]')
+          ?.classList.add("hidden");
 
         const countryLabel =
           document.createElement("label");
@@ -725,8 +731,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const { error: insertError } =
           await db
-              .from("payment_submissions")
-              .insert(submission);
+            .from("payment_submissions")
+            .insert(submission);
 
         if (insertError) {
           throw insertError;
@@ -852,6 +858,7 @@ document.addEventListener("DOMContentLoaded", () => {
           );
         }
 
+        /* Get payment link ONCE */
         const paymentLink =
           SF.getPaymentLink(country, level);
 
@@ -866,71 +873,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         /* UPDATE PROFILE */
 
-        
         const { error: profileError } =
           await db
-              .from("profiles")
-              .update({
-                  full_name: fullName,
-                  phone,
-                  country
-              })
-              .eq("id", SF.currentUser.id);
-
-        if (profileError) {
-            throw profileError;
-        }
-
-        const { data: activationData, error: activationError } =
-            await db.rpc("scf_submit_activation", {
-                p_full_name: fullName,
-                p_phone: phone,
-                p_membership_level: level
-            });
-
-        if (activationError) {
-            throw activationError;
-        }
-
-        const paymentLink = SF.getPaymentLink(country, level);
-
-        if (!paymentLink) {
-            throw new Error("Payment link unavailable for the selected package.");
-        }
-
-        if (activationData && activationData.id) {
-            SF.pendingActivationId = activationData.id;
-        }
-
-        const { error: notificationError } = await db
-            .from("admin_notifications")
-            .insert({
-                title: "New Activation Request",
-                message: `${fullName} submitted a Level ${level} activation request.`,
-                type: "activation",
-                is_read: false
-            });
-
-        if (notificationError) {
-            console.warn("Admin notification:", notificationError.message);
-        }
-
-        window.location.assign(paymentLink);
-
-    } catch (error) {
-        console.error("Activation error:", error);
-
-        if (activationMessage) {
-            activationMessage.textContent =
-                error.message || "Something went wrong. Please try again.";
-            activationMessage.classList.remove("hidden");
-        }
-
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = originalButtonText;
-    }
-});
-
-});
-
+            .from("profiles")
+       
