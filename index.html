@@ -670,3 +670,545 @@
         </article>
       </div>
     </section>
+    <!-- SINGLE MEMBER DASHBOARD -->
+    <section id="dashboardView" class="view page-view">
+
+      <div class="page-heading">
+        <p class="eyebrow">MEMBER WORKSPACE</p>
+        <h1>My dashboard</h1>
+        <p id="welcomeName">Welcome back.</p>
+      </div>
+
+      <!-- ACTIVATION -->
+      <div id="activationWorkspace" class="sf-activation">
+
+        <div class="sf-activation-heading">
+          <span class="sf-kicker">SHOPY FONT MEMBERSHIP</span>
+          <h2>Choose your <em>membership package.</em></h2>
+          <p>Select your package to continue with country selection and payment.</p>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="sf-progress">
+
+          <div class="sf-progress-step active">
+            <span>01</span>
+            <div>
+              <strong>Package</strong>
+              <small>Choose membership</small>
+            </div>
+          </div>
+
+          <div class="sf-progress-line"></div>
+
+          <div class="sf-progress-step">
+            <span>02</span>
+            <div>
+              <strong>Country</strong>
+              <small>Select residence</small>
+            </div>
+          </div>
+
+          <div class="sf-progress-line"></div>
+
+          <div class="sf-progress-step">
+            <span>03</span>
+            <div>
+              <strong>Payment</strong>
+              <small>Activate membership</small>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- PACKAGE INTRO -->
+        <div class="sf-package-intro">
+          <div>
+            <span class="sf-kicker">MEMBERSHIP PACKAGES</span>
+            <h3>Select your package</h3>
+          </div>
+          <p>Choose the membership that suits you.</p>
+        </div>
+
+        <!-- FIVE PACKAGES -->
+        <div class="sf-level-grid">
+
+          <!-- STARTER -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">01</span>
+              <span class="sf-level-label">STARTER</span>
+            </div>
+
+            <h3>Starter Package</h3>
+            <p class="sf-level-description">
+              Begin your journey with SHOPY FONT.
+            </p>
+
+            <div class="sf-price-main">KES 580</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="1">
+              Choose Starter
+            </button>
+          </article>
+
+          <!-- GROWTH -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">02</span>
+              <span class="sf-level-label">GROWTH</span>
+            </div>
+
+            <h3>Growth Package</h3>
+            <p class="sf-level-description">
+              Unlock more opportunities to earn, learn and grow.
+            </p>
+
+            <div class="sf-price-main">KES 1,000</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="2">
+              Choose Growth
+            </button>
+          </article>
+
+          <!-- PROFESSIONAL -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">03</span>
+              <span class="sf-level-label">PROFESSIONAL</span>
+            </div>
+
+            <h3>Professional Package</h3>
+            <p class="sf-level-description">
+              Access a higher level of opportunities.
+            </p>
+
+            <div class="sf-price-main">KES 2,000</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="3">
+              Choose Professional
+            </button>
+          </article>
+
+          <!-- ELITE -->
+          <article class="sf-level-card sf-level-premium">
+            <div class="sf-level-top">
+              <span class="sf-level-number">04</span>
+              <span class="sf-level-label">ELITE</span>
+            </div>
+
+            <h3>Elite Package</h3>
+            <p class="sf-level-description">
+              Unlock our premium membership experience.
+            </p>
+
+            <div class="sf-price-main">KES 4,500</div>
+
+            <button type="button"
+              class="sf-level-button"
+              data-select-level="4">
+              Choose Elite
+            </button>
+          </article>
+
+          <!-- COMMUNITY BUILDING -->
+          <article class="sf-level-card">
+            <div class="sf-level-top">
+              <span class="sf-level-number">05</span>
+              <span class="sf-level-label">COMMUNITY</span>
+            </div>
+
+            <h3>Community Building</h3>
+            <p class="sf-level-description">
+              Join our community and begin exploring opportunities.
+            </p>
+
+            <div class="sf-price-main">KES 200</div>
+
+            <div class="sf-currency-row">
+              <span>Available only in</span>
+              <strong>Kenya · South Africa · Morocco</strong>
+            </div>
+
+            <button type="button"
+              class="sf-level-button"
+              id="communityStartButton">
+              Join Community
+            </button>
+          </article>
+
+        </div>
+
+        <!-- COMMUNITY PAYMENT WORKSPACE -->
+        <div id="communityRequestWorkspace"
+          class="panel hidden"
+          style="margin:20px 0;padding:22px;">
+
+          <h2>Community registration</h2>
+          <p>Complete your Community membership payment.</p>
+
+          <div class="package-payment">
+            <h3>SHOPY FONT Community</h3>
+            <p><strong>KES 200</strong></p>
+
+            <button type="button"
+              class="btn btn-gold btn-full"
+              onclick="window.location.assign('https://pay.lipwa.app/p/14078c173')">
+              PAY KES 200 — LIPWA
+            </button>
+          </div>
+
+          <p id="communityRequestMessage"
+            class="form-message"
+            role="status"></p>
+        </div>
+
+        <!-- REGISTRATION & COUNTRY SELECTION -->
+        <div class="sf-registration-card"
+          id="sfRegistrationDetails">
+
+          <form id="activationForm"
+            class="sf-registration-form">
+
+            <!-- SELECTED PACKAGE -->
+            <div class="sf-selected-package">
+              <div>
+                <small>SELECTED MEMBERSHIP</small>
+                <strong id="sfSelectedLevel">No package selected</strong>
+              </div>
+
+              <span id="sfSelectedPrice">
+                Choose a package above
+              </span>
+            </div>
+
+            <!-- REGISTRATION FIELDS -->
+            <div class="sf-form-grid">
+
+              <label>
+                Full name
+                <input name="full_name"
+                  required
+                  maxlength="100"
+                  autocomplete="name"
+                  placeholder="Enter your full name">
+              </label>
+
+              <label>
+                Phone number
+                <input name="phone"
+                  type="tel"
+                  required
+                  maxlength="30"
+                  autocomplete="tel"
+                  placeholder="+254 700 000 000">
+              </label>
+
+              <label class="sf-form-wide">
+                Country of residence
+
+                <select name="country"
+                  id="activationCountry"
+                  required>
+
+                  <option value="">Select your country</option>
+                  <option value="Kenya">🇰🇪 Kenya</option>
+                  <option value="Nigeria">🇳🇬 Nigeria</option>
+                  <option value="Ghana">🇬🇭 Ghana</option>
+                  <option value="South Africa">🇿🇦 South Africa</option>
+                  <option value="Morocco">🇲🇦 Morocco</option>
+
+                </select>
+              </label>
+
+              <input type="hidden"
+                name="membership_level"
+                id="activationLevel"
+                required>
+
+            </div>
+
+            <!-- PACKAGE PRICE PREVIEW -->
+            <div id="packagePricePreview"
+              class="sf-price-preview">
+
+              Select your package and country to continue.
+
+            </div>
+
+            <!-- PROCEED -->
+            <button class="sf-continue-button"
+              type="submit">
+
+              Proceed to payment →
+
+            </button>
+
+            <p class="sf-secure-note">
+              🔒 Your registration details are handled securely.
+            </p>
+
+          </form>
+
+        </div>
+
+        <!-- ACTIVATION MESSAGE -->
+        <p id="activationMessage"
+          class="form-message"
+          role="status"></p>
+
+        <!-- REJECTION -->
+        <div id="rejectedWorkspace"
+          class="panel hidden">
+
+          <h2>Activation not approved</h2>
+
+          <p id="rejectionDetails">
+            Your submission was not approved.
+            Contact support for assistance.
+          </p>
+
+        </div>
+
+        <!-- APPROVED MEMBER DASHBOARD -->
+        <div id="approvedDashboard" class="hidden">
+
+          <!-- MEMBER STATS -->
+          <div class="stats-grid">
+
+            <article class="stat-card">
+              <span>Account status</span>
+              <strong id="memberStatus">Member</strong>
+            </article>
+
+            <article class="stat-card">
+              <span>Referral code</span>
+              <strong id="memberCode">—</strong>
+            </article>
+
+            <article class="stat-card">
+              <span>Available wallet</span>
+              <strong id="walletBalance">KES 0.00</strong>
+            </article>
+
+          </div>
+
+          <!-- DASHBOARD GRID -->
+          <div class="dashboard-grid">
+
+            <!-- ACCOUNT OVERVIEW -->
+            <article class="panel">
+              <h2>Account overview</h2>
+
+              <p id="memberEmail" class="muted"></p>
+              <p id="memberCountry" class="muted"></p>
+              <p id="walletReserved" class="muted"></p>
+
+              <button class="btn btn-outline"
+                data-view="referrals">
+                Open referral centre
+              </button>
+            </article>
+
+            <!-- RECENT ACTIVITY -->
+            <article class="panel">
+              <h2>Recent activity</h2>
+
+              <div id="activityList">
+                <p class="muted">
+                  No recent activity to display.
+                </p>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- WITHDRAWAL FORM -->
+          <div class="panel"
+            id="withdrawalSection"
+            style="margin-top:20px">
+
+            <h2>Withdraw Funds</h2>
+            <p>Submit your withdrawal request in USD.</p>
+
+            <form id="withdrawalForm"
+              onsubmit="return false;">
+
+              <label for="withdrawAmount">
+                Amount (USD)
+              </label>
+
+              <input id="withdrawAmount"
+                type="number"
+                min="1"
+                step="0.01"
+                placeholder="Enter amount in USD"
+                required>
+
+              <label for="withdrawPhone">
+                Payment phone number
+              </label>
+
+              <input id="withdrawPhone"
+                type="tel"
+                placeholder="Enter payment phone number"
+                required>
+
+              <button class="btn btn-gold"
+                type="button"
+                id="withdrawSubmitButton">
+
+                Submit Withdrawal Request
+
+              </button>
+
+              <p id="withdrawMessage" role="status"></p>
+
+            </form>
+
+          </div>
+          <!-- END WITHDRAWAL FORM -->
+
+        </div>
+        <!-- END APPROVED MEMBER DASHBOARD -->
+
+      </div>
+      <!-- END ACTIVATION -->
+
+      <!-- PAYMENT PROOF SUBMISSION -->
+      <div class="sf-proof-entry"
+        id="sfPaymentProofEntry">
+
+        <div class="sf-proof-entry-copy">
+          <span class="sf-kicker">ALREADY PAID?</span>
+
+          <h3>Submit your payment proof</h3>
+
+          <p>
+            Upload your receipt, enter your transaction reference,
+            or share your payment link for manual verification.
+          </p>
+        </div>
+
+        <button type="button"
+          class="btn btn-gold btn-large btn-full"
+          id="sfOpenPaymentProof">
+
+          SUBMIT PAYMENT PROOF →
+
+        </button>
+
+        <!-- PAYMENT VERIFICATION WORKSPACE -->
+        <div id="sfPaymentProofWorkspace"
+          class="panel hidden">
+
+          <h3>Payment verification</h3>
+
+          <p class="muted">
+            Submit the evidence that matches your payment method.
+          </p>
+
+          <form id="sfPaymentProofForm">
+
+            <!-- EVIDENCE TYPE -->
+            <label>
+              Payment evidence type
+
+              <select name="proof_type"
+                id="sfProofType"
+                required>
+
+                <option value="">Choose evidence type</option>
+                <option value="receipt">Receipt screenshot or PDF</option>
+                <option value="reference">Transaction reference/code</option>
+                <option value="link">Shareable payment link</option>
+
+                </select>
+            </label>
+
+            <!-- RECEIPT UPLOAD -->
+            <div id="sfReceiptField" class="hidden">
+
+              <label>
+                Upload payment receipt
+
+                <input type="file"
+                  name="receipt"
+                  id="sfPaymentReceipt"
+                  accept="image/jpeg,image/png,image/webp,application/pdf">
+              </label>
+
+              <small class="muted">
+                Maximum file size: 10 MB.
+              </small>
+
+            </div>
+
+            <!-- TRANSACTION REFERENCE -->
+            <div id="sfReferenceField" class="hidden">
+
+              <label>
+                Transaction reference/code
+
+                <input type="text"
+                  name="payment_reference"
+                  id="sfPaymentReference"
+                  maxlength="150"
+                  placeholder="Enter transaction reference">
+              </label>
+
+            </div>
+
+            <!-- PAYMENT LINK -->
+            <div id="sfLinkField" class="hidden">
+
+              <label>
+                Shareable payment link
+
+                <input type="url"
+                  name="payment_link"
+                  id="sfPaymentLink"
+                  maxlength="1000"
+                  placeholder="https://...">
+              </label>
+
+            </div>
+
+            <!-- SUBMIT PAYMENT PROOF -->
+            <button type="submit"
+              class="btn btn-gold btn-full"
+              id="sfSubmitPaymentProof">
+
+              SUBMIT FOR VERIFICATION
+
+            </button>
+
+            <!-- CANCEL -->
+            <button type="button"
+              class="btn btn-outline btn-full"
+              id="sfCancelPaymentProof">
+
+              Cancel
+
+            </button>
+
+            <!-- PAYMENT PROOF MESSAGE -->
+            <p id="sfPaymentProofMessage"
+              class="form-message"
+              role="status"></p>
+
+          </form>
+
+        </div>
+
+      </div>
+      <!-- END PAYMENT PROOF SUBMISSION -->
+
+    </section>
+    <!-- END MEMBER DASHBOARD -->
