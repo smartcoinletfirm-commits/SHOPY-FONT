@@ -1212,3 +1212,108 @@
 
     </section>
     <!-- END MEMBER DASHBOARD -->
+    <!-- REFERRALS -->
+    <section id="referralsView" class="view page-view">
+
+      <div class="page-heading">
+        <p class="eyebrow">GROW YOUR NETWORK</p>
+        <h1>Referral centre</h1>
+        <p>Share your personal referral link and track registrations.</p>
+      </div>
+
+      <div class="panel referral-panel">
+
+        <p class="muted">Your personal referral link</p>
+
+        <div class="copy-row">
+          <input id="referralLink"
+            readonly
+            value="Log in to view your link">
+
+          <button class="btn btn-gold"
+            data-action="copy-referral">
+            Copy link
+          </button>
+        </div>
+
+        <!-- REFERRAL STATISTICS -->
+        <div class="stats-grid compact">
+
+          <article class="stat-card">
+            <span>Total sign-ups</span>
+            <strong id="refTotal">0</strong>
+          </article>
+
+          <article class="stat-card">
+            <span>Eligible / rewarded</span>
+            <strong id="refVerified">0</strong>
+          </article>
+
+          <article class="stat-card">
+            <span>Pending</span>
+            <strong id="refPending">0</strong>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ADMIN AREA -->
+    <section id="adminView" class="view page-view">
+
+      <div class="page-heading">
+        <p class="eyebrow">PLATFORM MANAGEMENT</p>
+        <h1>Administration</h1>
+      </div>
+
+      <div id="adminContent" class="panel">
+        <p class="muted">Loading administration workspace…</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+
+    <a class="brand footer-brand"
+      href="#"
+      data-view="home">
+
+      <span class="brand-mark">SF</span>
+
+      <span>
+        SHOPY <b>FONT</b>
+        <small>THE WORLD CONNECTED THROUGH OPPORTUNITY</small>
+      </span>
+
+    </a>
+
+    <p>
+      © <span id="year"></span> SHOPY FONT.
+      Use the platform responsibly.
+    </p>
+
+    <div>
+      <a href="#" data-view="home">Home</a>
+      <a href="#auth" data-view="auth">Member login</a>
+    </div>
+
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite">
+  </div>
+
+  <!-- SHOPY FONT MONEY CALENDAR -->
+  <script defer src="money-calendar.js"></script>
+  <script defer src="money-calendar-integration.js"></script>
+
+</body>
+</html>
