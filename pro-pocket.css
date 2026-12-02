@@ -1,0 +1,617 @@
+
+/* =====================================================
+   SHOPY FONT — PRO POCKET
+   Premium client and professional workspace
+===================================================== */
+
+:root {
+  --pp-green: #14834b;
+  --pp-green-dark: #10683c;
+  --pp-blue: #2563eb;
+  --pp-purple: #7045d6;
+  --pp-ink: #14233b;
+  --pp-muted: #64748b;
+  --pp-border: #e5ebf1;
+  --pp-bg: #f5f8fb;
+  --pp-white: #ffffff;
+}
+
+/* GENERAL */
+
+#clientAuthView,
+#clientDashboardView,
+#proPocketView {
+  color: var(--pp-ink);
+}
+
+#clientAuthView *,
+#clientDashboardView *,
+#proPocketView * {
+  box-sizing: border-box;
+}
+
+.pp-small {
+  display: block;
+  margin-top: 14px;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.pp-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: linear-gradient(135deg, var(--pp-green), var(--pp-blue));
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  box-shadow: 0 10px 25px rgba(20, 131, 75, .2);
+}
+
+/* CLIENT AUTHENTICATION */
+
+.pp-auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(320px, 1.1fr);
+  gap: 28px;
+  align-items: stretch;
+  max-width: 1050px;
+  margin: 30px auto;
+}
+
+.pp-auth-intro {
+  padding: clamp(25px, 5vw, 48px);
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(96, 165, 250, .25), transparent 35%),
+    linear-gradient(145deg, #102b38, #123f35 60%, #174d49);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 450px;
+}
+
+.pp-auth-intro h2 {
+  margin: 25px 0 12px;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  color: white;
+}
+
+.pp-auth-intro p {
+  color: rgba(255,255,255,.78);
+  line-height: 1.7;
+}
+
+.pp-auth-intro ul {
+  display: grid;
+  gap: 13px;
+  padding: 0;
+  margin: 25px 0 0;
+  list-style: none;
+}
+
+.pp-auth-intro li {
+  color: white;
+  font-size: .92rem;
+}
+
+.pp-auth-intro li::before {
+  content: "✓";
+  color: #75e0a7;
+  font-weight: 900;
+  margin-right: 10px;
+}
+
+.pp-auth-card {
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid var(--pp-border);
+  border-radius: 25px;
+  background: white;
+  box-shadow: 0 15px 45px rgba(15, 35, 60, .07);
+  min-width: 0;
+}
+
+.pp-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 5px;
+  margin-bottom: 27px;
+  background: #f1f5f9;
+  border-radius: 13px;
+}
+
+.pp-auth-tabs button {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 12px 8px;
+  color: var(--pp-muted);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pp-auth-tabs button.active {
+  background: white;
+  color: var(--pp-green);
+  box-shadow: 0 3px 12px rgba(15, 35, 60, .07);
+}
+
+.pp-auth-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+}
+
+.pp-auth-card form > label,
+#clientDashboardView form > label,
+#proPocketView form > label {
+  display: block;
+  margin: 17px 0;
+  font-size: .88rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.pp-auth-card input,
+#clientDashboardView input,
+#clientDashboardView select,
+#clientDashboardView textarea,
+#proPocketView input,
+#proPocketView select,
+#proPocketView textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 7px;
+  padding: 13px 14px;
+  border: 1px solid #dbe3eb;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--pp-ink);
+  font: inherit;
+  font-size: .9rem;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.pp-auth-card input:focus,
+#clientDashboardView input:focus,
+#clientDashboardView select:focus,
+#clientDashboardView textarea:focus,
+#proPocketView input:focus,
+#proPocketView select:focus,
+#proPocketView textarea:focus {
+  border-color: var(--pp-green);
+  box-shadow: 0 0 0 3px rgba(20, 131, 75, .1);
+}
+
+#clientDashboardView textarea,
+#proPocketView textarea {
+  resize: vertical;
+}
+
+.pp-auth-card button[type="submit"],
+#clientDashboardView button[type="submit"],
+#proPocketView button[type="submit"] {
+  margin-top: 10px;
+}
+
+/* DASHBOARD HEADINGS */
+
+.pp-dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.pp-dashboard-heading h1 {
+  margin: 5px 0;
+  color: var(--pp-ink);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  letter-spacing: -.04em;
+}
+
+.pp-dashboard-heading p:not(.eyebrow) {
+  color: var(--pp-muted);
+  line-height: 1.6;
+  margin: 7px 0 0;
+}
+
+.pp-status,
+.pp-member-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px;
+  border-radius: 30px;
+  font-size: .76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pp-status.pending {
+  background: #fff7e6;
+  color: #a16207;
+}
+
+.pp-status.approved {
+  background: #e9f8ef;
+  color: #16834b;
+}
+
+.pp-status.rejected {
+  background: #fff0f0;
+  color: #c24141;
+}
+
+.pp-member-label {
+  color: #5b3bb5;
+  background: #f0ebff;
+}
+
+/* STATISTICS */
+
+.pp-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.pp-stat-card {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid var(--pp-border);
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 7px 22px rgba(15, 35, 60, .035);
+}
+
+.pp-stat-card span,
+.pp-stat-card small {
+  display: block;
+  color: var(--pp-muted);
+  font-size: .8rem;
+}
+
+.pp-stat-card strong {
+  display: block;
+  margin: 9px 0 5px;
+  color: var(--pp-ink);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 850;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+/* CLIENT DASHBOARD GRID */
+
+.pp-client-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.pp-panel {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 25px);
+  border: 1px solid var(--pp-border);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 7px 22px rgba(15, 35, 60, .035);
+}
+
+.pp-panel h2 {
+  margin: 5px 0 12px;
+  font-size: 1.2rem;
+  color: var(--pp-ink);
+}
+
+.pp-panel > p:not(.eyebrow) {
+  color: var(--pp-muted);
+  line-height: 1.6;
+}
+
+.pp-panel .eyebrow {
+  margin: 0;
+  color: var(--pp-green);
+  font-size: .7rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.pp-full-width {
+  grid-column: 1 / -1;
+}
+
+.pp-panel-heading {
+  margin-bottom: 16px;
+}
+
+/* SEARCH AND DIRECTORY */
+
+.pp-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, .7fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pp-search-row input,
+.pp-search-row select {
+  margin: 0 !important;
+}
+
+.pp-member-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.pp-member-card {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--pp-border);
+  border-radius: 15px;
+  background: #fff;
+}
+
+.pp-member-card img,
+.pp-member-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e9f4ee;
+}
+
+.pp-member-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pp-green);
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.pp-member-card h3 {
+  margin: 12px 0 5px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.pp-member-card p {
+  margin: 5px 0;
+  color: var(--pp-muted);
+  font-size: .82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pp-verified-label {
+  display: inline-block;
+  margin-top: 7px;
+  color: var(--pp-green);
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.pp-member-card button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* WALLET */
+
+.pp-wallet-display {
+  padding: 22px;
+  margin: 18px 0;
+  border-radius: 17px;
+  color: white;
+  background: linear-gradient(130deg, #11683e, #168b58 65%, #2563eb);
+}
+
+.pp-wallet-display span,
+.pp-wallet-display small {
+  display: block;
+  color: rgba(255,255,255,.8);
+  font-size: .8rem;
+}
+
+.pp-wallet-display strong {
+  display: block;
+  margin: 10px 0 5px;
+  color: white;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  letter-spacing: -.05em;
+}
+
+/* MEMBER WORKSPACE NAVIGATION */
+
+.pp-member-nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 5px 2px 13px;
+  margin: 15px 0 20px;
+  scrollbar-width: thin;
+}
+
+.pp-member-nav button {
+  flex: 0 0 auto;
+  padding: 12px 17px;
+  border: 1px solid var(--pp-border);
+  border-radius: 12px;
+  background: white;
+  color: #475569;
+  font-size: .85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pp-member-nav button.active {
+  border-color: var(--pp-green);
+  background: var(--pp-green);
+  color: white;
+  box-shadow: 0 6px 16px rgba(20, 131, 75, .16);
+}
+
+.pp-tab-content {
+  display: block;
+}
+
+.pp-tab-content.hidden {
+  display: none !important;
+}
+
+/* INTEREST SELECTION */
+
+.pp-interest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin: 20px 0;
+}
+
+.pp-interest-grid label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--pp-border);
+  border-radius: 12px;
+  background: #fbfdff;
+  color: #334155;
+  font-size: .86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pp-interest-grid input {
+  width: 17px !important;
+  height: 17px;
+  flex: 0 0 auto;
+  margin: 0 !important;
+  accent-color: var(--pp-green);
+}
+
+/* GENERAL EMPTY STATES */
+
+#ppClientTransactionHistory,
+#ppClientConversations,
+#ppMemberClientList,
+#ppRecommendedTasks,
+#ppActiveAssignments,
+#ppMemberWorkHistory,
+#ppFloatTasksList {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#clientDashboardView .notice,
+#proPocketView .notice {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #f1f6fb;
+  color: #52647a;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+
+/* BUTTONS */
+
+#clientDashboardView button:disabled,
+#proPocketView button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+  .pp-auth-layout {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-top: 18px;
+  }
+
+  .pp-auth-intro {
+    min-height: auto;
+    padding: 25px;
+    border-radius: 19px;
+  }
+
+  .pp-auth-intro h2 {
+    font-size: 1.65rem;
+    margin-top: 17px;
+  }
+
+  .pp-auth-intro ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 17px;
+  }
+
+  .pp-auth-card {
+    border-radius: 19px;
+  }
+
+  .pp-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .pp-stat-card {
+    padding: 17px;
+  }
+
+  .pp-client-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .pp-full-width {
+    grid-column: auto;
+  }
+
+  .pp-dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pp-search-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .pp-member-directory {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-interest-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-auth-intro ul {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-auth-tabs button {
+    font-size: .78rem;
+  }
+
+  .pp-panel {
+    padding: 17px;
+  }
+}
