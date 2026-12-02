@@ -463,13 +463,38 @@
   }
 
   function hideApprovedActivationForms() {
-  [
-    "sfPaymentProofEntry",
-    "sfRegistrationDetails"
-  ].forEach(id => {
-    const element = $(id);
-    if (element) element.style.display = "none";
+  // Hide package selection and activation sections
+  const activationSections = [
+    ".sf-activation-heading",
+    ".sf-progress",
+    ".sf-package-intro",
+    ".sf-level-grid",
+    "#communityRequestWorkspace",
+    "#sfRegistrationDetails"
+  ];
+
+  activationSections.forEach(selector => {
+    document.querySelectorAll(
+      `#activationWorkspace ${selector}`
+    ).forEach(element => {
+      element.style.display = "none";
+    });
   });
+
+  // Hide payment proof entry for approved members
+  const proofEntry = $("sfPaymentProofEntry");
+
+  if (proofEntry) {
+    proofEntry.style.display = "none";
+  }
+
+  // Keep the approved dashboard visible
+  const dashboard = $("approvedDashboard");
+
+  if (dashboard) {
+    dashboard.style.display = "";
+    dashboard.classList.remove("hidden");
+  }
   }
    
   function render() {
