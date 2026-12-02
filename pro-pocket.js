@@ -597,8 +597,20 @@ document.addEventListener("click", async event => {
   if (!button) return;
 
   if (button.dataset.action === "pp-open-client") {
-    SF.openClientRegistration();
+
+  const passcode = prompt(
+    "Enter the PRO POCKET client access passcode:"
+  );
+
+  if (passcode === null) return;
+
+  if (passcode.trim() !== "6540") {
+    alert("Incorrect passcode. Client access denied.");
     return;
+  }
+
+  SF.openClientRegistration();
+  return;
   }
 
   if (button.dataset.action === "pp-open-member") {
