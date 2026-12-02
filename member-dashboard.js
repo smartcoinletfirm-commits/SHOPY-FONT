@@ -463,16 +463,15 @@
   }
 
   function hideApprovedActivationForms() {
-    [
-      "activationWorkspace",
-      "sfPaymentProofEntry",
-      "sfRegistrationDetails"
-    ].forEach(id => {
-      const element = $(id);
-      if (element) element.style.display = "none";
-    });
+  [
+    "sfPaymentProofEntry",
+    "sfRegistrationDetails"
+  ].forEach(id => {
+    const element = $(id);
+    if (element) element.style.display = "none";
+  });
   }
-
+   
   function render() {
     const root = $("approvedDashboard");
 
