@@ -1454,6 +1454,462 @@
 
     </section>
 
+    <!-- PRO POCKET: CLIENT REGISTRATION AND LOGIN -->
+    <section id="clientAuthView" class="view page-view">
+
+      <div class="page-heading">
+        <p class="eyebrow">PRO POCKET CLIENT ACCESS</p>
+        <h1>Connect with professional talent.</h1>
+        <p>Create a free client account, discover skilled members and manage your projects.</p>
+      </div>
+
+      <div class="pp-auth-layout">
+
+        <div class="pp-auth-intro">
+          <span class="pp-logo">PP</span>
+          <h2>Your projects. Your professionals. One workspace.</h2>
+          <p>Find professionals within SHOPY FONT, communicate directly and manage project payments.</p>
+
+          <ul>
+            <li>Discover approved member profiles</li>
+            <li>Connect directly with professionals</li>
+            <li>Manage your client wallet</li>
+            <li>Track your project payments</li>
+          </ul>
+        </div>
+
+        <div class="pp-auth-card">
+
+          <div class="pp-auth-tabs">
+            <button type="button" class="active" data-client-tab="register">
+              Create client account
+            </button>
+            <button type="button" data-client-tab="login">
+              Client login
+            </button>
+          </div>
+
+          <form id="ppClientRegisterForm">
+
+            <h2>Free client registration</h2>
+            <p class="muted">Register separately from a SHOPY FONT member account.</p>
+
+            <label>
+              Full name
+              <input name="full_name" required maxlength="100" placeholder="Your full name">
+            </label>
+
+            <label>
+              Business or organisation name
+              <input name="business_name" maxlength="150" placeholder="Optional">
+            </label>
+
+            <label>
+              Phone number
+              <input name="phone" type="tel" required maxlength="30" placeholder="+254...">
+            </label>
+
+            <label>
+              Gmail address
+              <input name="email" type="email" required autocomplete="email" placeholder="you@gmail.com">
+            </label>
+
+            <label>
+              Profile picture
+              <input name="profile_picture" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+
+            <label>
+              Password
+              <input name="password" type="password" required minlength="8" autocomplete="new-password">
+            </label>
+
+            <label>
+              Confirm password
+              <input name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+            </label>
+
+            <button class="btn btn-gold btn-full" type="submit">
+              Create client account
+            </button>
+
+            <p class="muted pp-small">
+              Client accounts are free. Some features require admin verification.
+            </p>
+
+            <p id="ppClientRegisterMessage" class="form-message" role="status"></p>
+
+          </form>
+
+          <form id="ppClientLoginForm" class="hidden">
+
+            <h2>Client login</h2>
+            <p class="muted">Access your PRO POCKET client workspace.</p>
+
+            <label>
+              Gmail address
+              <input name="email" type="email" required autocomplete="email">
+            </label>
+
+            <label>
+              Password
+              <input name="password" type="password" required autocomplete="current-password">
+            </label>
+
+            <button class="btn btn-gold btn-full" type="submit">
+              Log in to PRO POCKET
+            </button>
+
+            <p id="ppClientLoginMessage" class="form-message" role="status"></p>
+
+          </form>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- PRO POCKET: CLIENT DASHBOARD -->
+    <section id="clientDashboardView" class="view page-view">
+
+      <div class="pp-dashboard-heading">
+        <div>
+          <p class="eyebrow">PRO POCKET CLIENT WORKSPACE</p>
+          <h1>Welcome, <span id="ppClientName">Client</span></h1>
+          <p>Discover professionals and manage your projects.</p>
+        </div>
+
+        <div id="ppClientVerification" class="pp-status pending">
+          Verification pending
+        </div>
+      </div>
+
+      <div class="pp-stats-grid">
+
+        <article class="pp-stat-card">
+          <span>Client wallet</span>
+          <strong id="ppClientBalance">$0.00</strong>
+          <small>USD balance</small>
+        </article>
+
+        <article class="pp-stat-card">
+          <span>Total sent</span>
+          <strong id="ppClientTotalSent">$0.00</strong>
+          <small>Project payments</small>
+        </article>
+
+        <article class="pp-stat-card">
+          <span>Account status</span>
+          <strong id="ppClientAccountStatus">Pending</strong>
+          <small>Verification status</small>
+        </article>
+
+      </div>
+
+      <div class="pp-client-grid">
+
+        <!-- MEMBER DIRECTORY -->
+        <article class="pp-panel pp-directory-panel">
+
+          <div class="pp-panel-heading">
+            <div>
+              <p class="eyebrow">FIND PROFESSIONALS</p>
+              <h2>Discover SHOPY FONT members</h2>
+            </div>
+          </div>
+
+          <div class="pp-search-row">
+            <input id="ppMemberSearch" type="search" placeholder="Search by name or skill...">
+
+            <select id="ppMemberSkillFilter">
+              <option value="">All professional skills</option>
+              <option value="graphic_design">Graphic design</option>
+              <option value="academic_writing">Academic writing</option>
+              <option value="digital_marketing">Digital marketing</option>
+              <option value="data_entry">Data entry</option>
+              <option value="virtual_assistance">Virtual assistance</option>
+              <option value="video_editing">Video editing</option>
+              <option value="research">Research</option>
+              <option value="transcription">Transcription</option>
+            </select>
+          </div>
+
+          <div id="ppMemberDirectory" class="pp-member-directory">
+            <div class="empty-state">
+              Member profiles will appear here.
+            </div>
+          </div>
+
+        </article>
+
+
+        <!-- CLIENT WALLET -->
+        <article class="pp-panel">
+
+          <p class="eyebrow">CLIENT FINANCES</p>
+          <h2>My client wallet</h2>
+
+          <div class="pp-wallet-display">
+            <span>Available balance</span>
+            <strong id="ppWalletAvailable">$0.00</strong>
+            <small>USD</small>
+          </div>
+
+          <p class="notice">
+            Wallet funding will be enabled after payment-provider verification is connected.
+            Do not treat an unverified payment as wallet credit.
+          </p>
+
+          <button type="button" class="btn btn-outline btn-full" disabled>
+            Wallet funding — coming soon
+          </button>
+
+        </article>
+
+
+        <!-- PAYMENT TRANSFER -->
+        <article class="pp-panel">
+
+          <p class="eyebrow">PAY A PROFESSIONAL</p>
+          <h2>Send project payment</h2>
+
+          <form id="ppClientPaymentForm">
+
+            <label>
+              Member's registered SHOPY FONT Gmail
+              <input name="recipient_email" type="email" required placeholder="member@gmail.com">
+            </label>
+
+            <label>
+              Agreed amount (USD)
+              <input name="amount_usd" type="number" min="0.01" step="0.01" required placeholder="0.00">
+            </label>
+
+            <label>
+              Project description
+              <textarea name="description" rows="3" maxlength="500" placeholder="Describe the agreed project payment"></textarea>
+            </label>
+
+            <p class="notice">
+              Payments are instant after confirmation. Confirm the recipient and amount carefully before sending.
+            </p>
+
+            <button type="submit" class="btn btn-gold btn-full">
+              Confirm and send payment
+            </button>
+
+            <p id="ppClientPaymentMessage" class="form-message" role="status"></p>
+
+          </form>
+
+        </article>
+
+
+        <!-- CLIENT TRANSACTION HISTORY -->
+        <article class="pp-panel">
+
+          <p class="eyebrow">ACCOUNT ACTIVITY</p>
+          <h2>Payment history</h2>
+
+          <div id="ppClientTransactionHistory">
+            <p class="muted">Your payment history will appear here.</p>
+          </div>
+
+        </article>
+
+
+        <!-- CLIENT MESSAGES -->
+        <article class="pp-panel pp-full-width">
+
+          <p class="eyebrow">COMMUNICATION</p>
+          <h2>My conversations</h2>
+
+          <div id="ppClientConversations">
+            <p class="muted">Your conversations with members will appear here.</p>
+          </div>
+
+        </article>
+
+      </div>
+
+      <button type="button" class="btn btn-outline" data-action="pp-client-logout">
+        Log out of client account
+      </button>
+
+    </section>
+
+
+    <!-- PRO POCKET: MEMBER WORKSPACE -->
+    <section id="proPocketView" class="view page-view">
+
+      <div class="pp-dashboard-heading">
+        <div>
+          <p class="eyebrow">SHOPY FONT PROFESSIONAL WORKSPACE</p>
+          <h1>PRO POCKET</h1>
+          <p>Your professional workspace for clients, tasks and projects.</p>
+        </div>
+        <span class="pp-member-label">MEMBER WORKSPACE</span>
+      </div>
+
+      <div class="pp-member-nav">
+        <button type="button" class="active" data-pp-tab="office">My Office</button>
+        <button type="button" data-pp-tab="clients">My Clients</button>
+        <button type="button" data-pp-tab="tasks">Float Tasks</button>
+        <button type="button" data-pp-tab="interests">Interest Corner</button>
+      </div>
+
+
+      <!-- MY OFFICE -->
+      <div id="ppOfficeTab" class="pp-tab-content">
+
+        <div class="pp-stats-grid">
+
+          <article class="pp-stat-card">
+            <span>Active projects</span>
+            <strong id="ppActiveProjects">0</strong>
+          </article>
+
+          <article class="pp-stat-card">
+            <span>Pending submissions</span>
+            <strong id="ppPendingSubmissions">0</strong>
+          </article>
+
+          <article class="pp-stat-card">
+            <span>Completed projects</span>
+            <strong id="ppCompletedProjects">0</strong>
+          </article>
+
+        </div>
+
+        <div class="pp-client-grid">
+
+          <article class="pp-panel">
+            <p class="eyebrow">RECOMMENDED FOR YOU</p>
+            <h2>Recommended tasks</h2>
+            <div id="ppRecommendedTasks">
+              <p class="muted">Choose your professional interests to receive recommendations.</p>
+            </div>
+          </article>
+
+          <article class="pp-panel">
+            <p class="eyebrow">YOUR WORK</p>
+            <h2>Active assignments</h2>
+            <div id="ppActiveAssignments">
+              <p class="muted">Your active projects will appear here.</p>
+            </div>
+          </article>
+
+          <article class="pp-panel pp-full-width">
+            <p class="eyebrow">RECENT ACTIVITY</p>
+            <h2>Project and task history</h2>
+            <div id="ppMemberWorkHistory">
+              <p class="muted">Your completed work will appear here.</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+
+      <!-- MY CLIENTS -->
+      <div id="ppClientsTab" class="pp-tab-content hidden">
+
+        <div class="pp-panel">
+          <p class="eyebrow">CLIENT CONNECTIONS</p>
+          <h2>My Clients</h2>
+          <p>Communicate with clients, agree on projects and deliver completed work.</p>
+
+          <div id="ppMemberClientList">
+            <p class="muted">Your client conversations will appear here.</p>
+          </div>
+        </div>
+
+        <div class="pp-panel">
+          <h2>Project delivery</h2>
+
+          <form id="ppProjectDeliveryForm">
+
+            <label>
+              Project or conversation reference
+              <input name="project_reference" required placeholder="Project reference">
+            </label>
+
+            <label>
+              Delivery description
+              <textarea name="delivery_description" rows="3" required maxlength="1500"></textarea>
+            </label>
+
+            <label>
+              Delivery link
+              <input name="delivery_url" type="url" placeholder="https://...">
+            </label>
+
+            <button type="submit" class="btn btn-gold">
+              Submit project delivery
+            </button>
+
+            <p id="ppProjectDeliveryMessage" class="form-message" role="status"></p>
+
+          </form>
+        </div>
+
+      </div>
+
+
+      <!-- FLOAT TASKS -->
+      <div id="ppTasksTab" class="pp-tab-content hidden">
+
+        <div class="pp-panel">
+          <p class="eyebrow">ADMIN-POSTED OPPORTUNITIES</p>
+          <h2>Float Tasks</h2>
+          <p>Browse available tasks, review the instructions and submit your completed work.</p>
+
+          <div id="ppFloatTasksList">
+            <p class="muted">Available tasks will appear here.</p>
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- INTEREST CORNER -->
+      <div id="ppInterestsTab" class="pp-tab-content hidden">
+
+        <div class="pp-panel">
+
+          <p class="eyebrow">PERSONALISE YOUR WORKSPACE</p>
+          <h2>Interest Corner</h2>
+          <p>Select your professional interests to help us recommend relevant work.</p>
+
+          <form id="ppInterestForm">
+
+            <div class="pp-interest-grid">
+
+              <label><input type="checkbox" name="interests" value="graphic_design"> Graphic design</label>
+              <label><input type="checkbox" name="interests" value="academic_writing"> Academic writing</label>
+              <label><input type="checkbox" name="interests" value="digital_marketing"> Digital marketing</label>
+              <label><input type="checkbox" name="interests" value="data_entry"> Data entry</label>
+              <label><input type="checkbox" name="interests" value="virtual_assistance"> Virtual assistance</label>
+              <label><input type="checkbox" name="interests" value="video_editing"> Video editing</label>
+              <label><input type="checkbox" name="interests" value="research"> Research</label>
+              <label><input type="checkbox" name="interests" value="transcription"> Transcription</label>
+
+            </div>
+
+            <button type="submit" class="btn btn-gold">
+              Save my interests
+            </button>
+
+            <p id="ppInterestMessage" class="form-message" role="status"></p>
+
+          </form>
+
+        </div>
+
+      </div>
+
+            </section>
+                
   </main>
 
   <!-- FOOTER -->
