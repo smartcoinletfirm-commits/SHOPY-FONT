@@ -590,6 +590,35 @@
     setClientTab("register");
     showView("clientAuthView");
   };
+/* PRO POCKET NAVIGATION */
 
+document.addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  if (button.dataset.action === "pp-open-client") {
+    SF.openClientRegistration();
+    return;
+  }
+
+  if (button.dataset.action === "pp-open-member") {
+    try {
+      if (!SF.currentUser) {
+        throw new Error("Please log in using your member account.");
+      }
+
+      const profile = await SF.loadProfile();
+
+      if (profile.account_status !== "approved") {
+        throw new Error("Approved membership is required.");
+      }
+
+      showView("proPocketView");
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+});
 })();
     
