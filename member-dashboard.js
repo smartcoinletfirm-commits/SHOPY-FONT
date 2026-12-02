@@ -465,13 +465,16 @@
   function hideApprovedActivationForms() {
   // Hide package selection and activation sections
   const activationSections = [
-    ".sf-activation-heading",
-    ".sf-progress",
-    ".sf-package-intro",
-    ".sf-level-grid",
-    "#communityRequestWorkspace",
-    "#sfRegistrationDetails"
-  ];
+  ".sf-activation-heading",
+  ".sf-progress",
+  ".sf-package-intro",
+  ".sf-level-grid",
+  ".sf-level-card",
+  "#communityRequestWorkspace",
+  "#sfRegistrationDetails",
+  ".sf-registration-card",
+  "#activationForm"
+];
 
   activationSections.forEach(selector => {
     document.querySelectorAll(
