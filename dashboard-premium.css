@@ -815,3 +815,30 @@
   }
                          }
    
+/* WALLET WITHDRAW BUTTON */
+.sf-wallet-withdraw-action {
+  margin: 16px 0 20px;
+}
+
+.sf-wallet-withdraw-action button {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(120deg, #087451, #064d38);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(8, 116, 81, .18);
+}
+
+.sf-wallet-withdraw-action button span {
+  margin-right: 8px;
+  font-size: 19px;
+}
+
+#approvedDashboard #withdrawalSection[hidden] {
+  display: none !important;
+}
+
