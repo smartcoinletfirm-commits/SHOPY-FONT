@@ -1,339 +1,786 @@
 
-/* =========================================
-   SHOPY FONT — PREMIUM MEMBER DASHBOARD
-   Visual redesign only. Existing functions
-   and Supabase connections remain untouched.
-========================================= */
+/* =====================================================
+   SHOPY FONT — EMERALD FINTECH PREMIUM
+   Member dashboard visual redesign
+   Version 2.0
+   CSS ONLY — preserves existing functionality
+===================================================== */
 
 :root {
-  --sf-navy: #101b30;
-  --sf-green: #0d7655;
-  --sf-green-dark: #09553e;
-  --sf-gold: #d6ae60;
-  --sf-ink: #172235;
-  --sf-muted: #738092;
-  --sf-line: #e5eaf0;
+  --sf-emerald: #087451;
+  --sf-emerald-dark: #064d38;
+  --sf-emerald-deep: #033d2c;
+  --sf-emerald-light: #e9f5ef;
+  --sf-champagne: #d9bd80;
+  --sf-white: #ffffff;
+  --sf-background: #f5f8f6;
+  --sf-ink: #173329;
+  --sf-muted: #718078;
+  --sf-border: #e1eae4;
+  --sf-danger: #c94343;
+  --sf-shadow: 0 10px 30px rgba(10, 55, 37, .055);
 }
 
+/* =========================================
+   DASHBOARD BACKGROUND
+========================================= */
+
 #dashboardView:has(#approvedDashboard:not(.hidden)) {
-  max-width: 1160px;
-  padding-top: 34px;
+  max-width: 1200px;
+  padding: 30px 22px 55px;
+  background: var(--sf-background);
+}
+
+#dashboardView:has(#approvedDashboard:not(.hidden))
+.page-heading {
+  margin-bottom: 22px;
+}
+
+#dashboardView .page-heading h1 {
+  color: var(--sf-emerald-deep);
+  font-weight: 850;
+  letter-spacing: -1px;
+}
+
+#approvedDashboard {
+  color: var(--sf-ink);
 }
 
 #approvedDashboard .stats-grid {
   display: none !important;
 }
 
+/* =========================================
+   MEMBER OVERVIEW
+========================================= */
+
 #sfMemberOverview {
-  margin: 8px 0 34px !important;
+  max-width: 1160px;
+  margin: 0 auto 28px !important;
   color: var(--sf-ink) !important;
 }
 
-/* Welcome header */
+/* =========================================
+   WELCOME HEADER
+========================================= */
+
 #sfMemberOverview .sf-dash-welcome {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  min-height: 158px;
-  padding: 28px 30px !important;
-  border: 1px solid #203b5e;
-  border-radius: 22px !important;
-  background: linear-gradient(
-    118deg,
-    #101b30,
-    #172d49 62%,
-    #0d7655 145%
-  ) !important;
-  box-shadow: 0 18px 42px rgba(16,27,48,.13);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 180px;
+  padding: 32px !important;
+  border: 1px solid rgba(217, 189, 128, .32);
+  border-radius: 25px !important;
+  background:
+    radial-gradient(
+      circle at 90% 10%,
+      rgba(255,255,255,.13),
+      transparent 30%
+    ),
+    linear-gradient(
+      120deg,
+      #043d2c 0%,
+      #087451 58%,
+      #11936b 100%
+    ) !important;
+  box-shadow: 0 18px 42px rgba(4, 61, 44, .15);
 }
 
-#sfMemberOverview .sf-dash-welcome:after {
+#sfMemberOverview .sf-dash-welcome::after {
   content: "";
   position: absolute;
-  width: 210px;
-  height: 210px;
-  right: -55px;
-  top: -100px;
-  border: 1px solid rgba(214,174,96,.32);
+  z-index: -1;
+  width: 250px;
+  height: 250px;
+  right: -70px;
+  top: -115px;
+  border: 1px solid rgba(217, 189, 128, .35);
   border-radius: 50%;
   box-shadow:
-    0 0 0 24px rgba(214,174,96,.045),
-    0 0 0 50px rgba(214,174,96,.035);
+    0 0 0 25px rgba(217,189,128,.055),
+    0 0 0 55px rgba(217,189,128,.035);
   pointer-events: none;
 }
 
 #sfMemberOverview .sf-dash-welcome small {
-  color: #e3c98f !important;
-  letter-spacing: 2px !important;
+  color: #e8d5a8 !important;
+  font-size: 10px !important;
+  font-weight: 800;
+  letter-spacing: 2.3px !important;
 }
 
 #sfMemberOverview .sf-dash-welcome h2 {
+  margin: 10px 0 !important;
+  color: #fff !important;
   font-family: Manrope, sans-serif;
-  font-size: clamp(24px,4vw,34px) !important;
-  letter-spacing: -.8px;
+  font-size: clamp(25px, 4vw, 36px) !important;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -1px;
 }
 
 #sfMemberOverview .sf-dash-welcome p {
-  color: #d0d9e5 !important;
+  max-width: 550px;
+  color: #d9eee4 !important;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 #sfMemberOverview .sf-dash-status {
   position: relative;
   z-index: 1;
-  border-color: #6ab493 !important;
-  background: rgba(13,118,85,.2);
-  color: #d8f5e5 !important;
-  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(190, 237, 208, .4) !important;
+  border-radius: 30px;
+  background: rgba(255,255,255,.12);
+  color: #e7fff0 !important;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
 }
 
-/* Wallet and account summary */
+/* =========================================
+   WALLET AND ACCOUNT SUMMARY
+========================================= */
+
 #sfMemberOverview .sf-dash-summary {
-  grid-template-columns: minmax(0,.8fr) minmax(0,1.5fr) !important;
-  gap: 14px !important;
-  margin-top: 15px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0,.75fr) minmax(0,1.5fr) !important;
+  gap: 16px !important;
+  margin-top: 18px !important;
 }
 
 #sfMemberOverview .sf-dash-summary-card {
-  min-height: 112px;
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 20px 22px !important;
-  border: 1px solid var(--sf-line) !important;
-  border-radius: 17px !important;
-  background: #fff !important;
-  box-shadow: 0 7px 22px rgba(16,27,48,.045);
+  min-height: 125px;
+  padding: 23px !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 20px !important;
+  background: var(--sf-white) !important;
+  box-shadow: var(--sf-shadow);
 }
 
 #sfMemberOverview .sf-dash-summary-card span {
-  color: #788598 !important;
+  margin-bottom: 9px;
+  color: var(--sf-muted) !important;
   font-size: 10px !important;
+  font-weight: 800;
   letter-spacing: 1.2px !important;
+  text-transform: uppercase;
 }
 
 #sfMemberOverview .sf-dash-summary-card strong {
   color: var(--sf-ink) !important;
   font-family: Manrope, sans-serif;
-  font-size: 26px !important;
+  font-size: 27px !important;
+  font-weight: 850;
 }
 
 #sfMemberOverview .sf-dash-summary-card.wallet {
-  position: relative;
-  overflow: hidden;
-  border-color: var(--sf-green) !important;
-  background: linear-gradient(
-    115deg,
-    #0b674a,
-    #0d7655 70%,
-    #16835f
-  ) !important;
+  border: 1px solid #087451 !important;
+  background:
+    radial-gradient(
+      circle at 95% 5%,
+      rgba(255,255,255,.15),
+      transparent 35%
+    ),
+    linear-gradient(
+      120deg,
+      #064d38,
+      #087451 70%,
+      #11936b
+    ) !important;
+  box-shadow: 0 13px 28px rgba(8,116,81,.17);
 }
 
-#sfMemberOverview .sf-dash-summary-card.wallet:after {
+#sfMemberOverview .sf-dash-summary-card.wallet::after {
   content: "$";
   position: absolute;
   right: 20px;
-  top: -18px;
+  top: -25px;
   color: rgba(255,255,255,.09);
-  font: bold 115px Manrope, sans-serif;
+  font: 900 125px Manrope, sans-serif;
+  pointer-events: none;
 }
 
-#sfMemberOverview .sf-dash-summary-card.wallet span {
-  color: #d0eadf !important;
-}
-
+#sfMemberOverview .sf-dash-summary-card.wallet span,
 #sfMemberOverview .sf-dash-summary-card.wallet strong {
   position: relative;
   z-index: 1;
   color: #fff !important;
-  font-size: 34px !important;
-  letter-spacing: -1px;
 }
 
-/* Main dashboard sections */
-#sfMemberOverview .sf-earning-opportunities,
-#sfMemberOverview .sf-dash-referral {
-  margin-top: 18px !important;
-  padding: 22px !important;
-  border: 1px solid var(--sf-line) !important;
-  border-radius: 19px !important;
+#sfMemberOverview .sf-dash-summary-card.wallet strong {
+  font-size: 36px !important;
+  letter-spacing: -1.4px;
+}
+
+/* =========================================
+   EARNING OPPORTUNITIES
+========================================= */
+
+#sfMemberOverview .sf-earning-opportunities {
+  margin-top: 22px !important;
+  padding: 25px !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 22px !important;
   background: #fff !important;
-  box-shadow: 0 8px 25px rgba(16,27,48,.045);
+  box-shadow: var(--sf-shadow);
 }
 
 #sfMemberOverview .sf-earning-opportunities h3,
 #sfMemberOverview .sf-dash-workspace h3 {
-  color: var(--sf-ink) !important;
+  margin: 0 0 7px;
+  color: var(--sf-emerald-deep) !important;
   font-family: Manrope, sans-serif;
-  font-size: 20px !important;
+  font-size: 21px !important;
+  font-weight: 850;
+  letter-spacing: -.4px;
 }
 
 #sfMemberOverview .sf-earning-opportunities > p,
-#sfMemberOverview .sf-dash-workspace > p,
-#sfMemberOverview .sf-dash-referral p {
+#sfMemberOverview .sf-dash-workspace > p {
+  margin-bottom: 18px;
   color: var(--sf-muted) !important;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#sfMemberOverview .sf-earning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 15px;
 }
 
 #sfMemberOverview .sf-earning-card {
-  min-height: 150px !important;
-  padding: 19px !important;
-  border: 1px solid var(--sf-line) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 5px 18px rgba(16,27,48,.035);
+  min-height: 165px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 18px !important;
+  background: #f8fbf9 !important;
+  color: var(--sf-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#sfMemberOverview .sf-earning-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(8, 116, 81, .09);
 }
 
 #sfMemberOverview .sf-earning-card.know {
-  border-color: var(--sf-green) !important;
-  background: linear-gradient(135deg,#0c6448,#0d7655) !important;
-  box-shadow: 0 10px 22px rgba(13,118,85,.15);
+  border-color: #087451 !important;
+  background: linear-gradient(135deg,#064d38,#0b8059) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px rgba(8,116,81,.16);
 }
 
-#sfMemberOverview .sf-earning-card:not(.know) {
-  background: #f8fafb !important;
+#sfMemberOverview .sf-earning-icon {
+  font-size: 27px;
+}
+
+#sfMemberOverview .sf-earning-card strong {
+  font-size: 14px;
+  font-weight: 850;
+}
+
+#sfMemberOverview .sf-earning-card small {
+  color: inherit;
+  font-size: 11px;
+  line-height: 1.6;
+  opacity: .8;
 }
 
 #sfMemberOverview .sf-earning-card .sf-earning-cta {
-  color: var(--sf-gold);
+  margin-top: auto;
+  color: var(--sf-emerald) !important;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .5px;
 }
 
-#sfMemberOverview .sf-earning-card:not(.know) .sf-earning-cta {
-  color: var(--sf-green);
+#sfMemberOverview .sf-earning-card.know .sf-earning-cta {
+  color: #e9d5a4 !important;
 }
 
-/* Referral centre */
+/* =========================================
+   REFERRAL CENTRE
+========================================= */
+
+#sfMemberOverview .sf-dash-referral {
+  margin-top: 22px !important;
+  padding: 25px !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  box-shadow: var(--sf-shadow);
+}
+
 #sfMemberOverview .sf-dash-kicker {
-  color: var(--sf-green) !important;
+  color: var(--sf-emerald) !important;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
 }
 
 #sfMemberOverview .sf-dash-referral h3 {
-  color: var(--sf-ink) !important;
+  margin: 7px 0;
+  color: var(--sf-emerald-deep) !important;
   font-family: Manrope, sans-serif;
+  font-size: 21px !important;
+  font-weight: 850;
+}
+
+#sfMemberOverview .sf-dash-referral p {
+  color: var(--sf-muted) !important;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#sfMemberOverview .sf-dash-linkrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 17px;
 }
 
 #sfMemberOverview .sf-dash-linkrow input {
-  border-color: #dce4e9 !important;
-  border-radius: 10px !important;
-  background: #f8fafb !important;
-  color: #34445a !important;
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 45px;
+  padding: 12px 14px;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 11px !important;
+  background: #f7faf8 !important;
+  color: var(--sf-ink) !important;
+  font-size: 12px;
 }
 
 #sfMemberOverview .sf-dash-btn {
-  border-radius: 10px !important;
-  background: var(--sf-navy) !important;
+  min-height: 44px;
+  padding: 11px 17px;
+  border: 1px solid var(--sf-emerald-dark);
+  border-radius: 11px !important;
+  background: var(--sf-emerald-dark) !important;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 #sfMemberOverview .sf-dash-btn.green {
-  background: #eaf5ef !important;
-  color: #126344 !important;
-  border: 1px solid #d2e8da !important;
+  border-color: #cfe7d8 !important;
+  background: var(--sf-emerald-light) !important;
+  color: var(--sf-emerald-dark) !important;
+}
+
+#sfMemberOverview .sf-dash-ref-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 11px;
+  margin-top: 20px;
 }
 
 #sfMemberOverview .sf-dash-ref-stats article {
-  border: 1px solid var(--sf-line) !important;
-  border-radius: 12px !important;
-  background: #f9fbfc !important;
+  padding: 17px 13px;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 14px !important;
+  background: #f7faf8 !important;
+}
+
+#sfMemberOverview .sf-dash-ref-stats span {
+  display: block;
+  color: var(--sf-muted);
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 #sfMemberOverview .sf-dash-ref-stats strong {
-  color: var(--sf-green) !important;
+  display: block;
+  margin-top: 7px;
+  color: var(--sf-emerald) !important;
+  font-size: 23px;
+  font-weight: 900;
 }
 
-/* Workspace shortcut cards */
+/* =========================================
+   MEMBER WORKSPACE
+========================================= */
+
 #sfMemberOverview .sf-dash-workspace {
-  margin-top: 25px !important;
+  margin-top: 28px !important;
 }
 
 #sfMemberOverview .sf-quick-grid {
-  gap: 13px !important;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px !important;
 }
 
 #sfMemberOverview .sf-quick-card {
-  min-height: 132px !important;
-  padding: 17px !important;
-  border: 1px solid var(--sf-line) !important;
-  border-radius: 16px !important;
+  min-width: 0;
+  min-height: 145px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 20px !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 18px !important;
   background: #fff !important;
-  box-shadow: 0 6px 20px rgba(16,27,48,.045) !important;
+  box-shadow: 0 7px 20px rgba(10,55,37,.04) !important;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease,
+    box-shadow .2s ease;
 }
 
 #sfMemberOverview .sf-quick-card:hover {
-  border-color: #a9cdb9 !important;
-  box-shadow: 0 12px 26px rgba(13,118,85,.09) !important;
+  transform: translateY(-3px);
+  border-color: #9acbb0 !important;
+  box-shadow: 0 13px 27px rgba(8,116,81,.09) !important;
 }
 
 #sfMemberOverview .sf-quick-icon {
-  width: 39px !important;
-  height: 39px !important;
-  border-radius: 12px !important;
-  background: #eaf5ef !important;
-  color: var(--sf-green) !important;
+  width: 42px !important;
+  height: 42px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px !important;
+  background: var(--sf-emerald-light) !important;
+  color: var(--sf-emerald) !important;
+  font-size: 19px;
+  font-weight: 900;
 }
 
 #sfMemberOverview .sf-quick-card strong {
   color: var(--sf-ink) !important;
+  font-size: 14px !important;
+  font-weight: 850;
 }
 
 #sfMemberOverview .sf-quick-card small {
   color: var(--sf-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
 }
 
-/* Withdrawal section */
+/* =========================================
+   ACCOUNT OVERVIEW AND RECENT ACTIVITY
+========================================= */
+
+#approvedDashboard .dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+#approvedDashboard .dashboard-grid > .panel {
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid var(--sf-border);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--sf-shadow);
+}
+
+#approvedDashboard .dashboard-grid h2 {
+  color: var(--sf-emerald-deep);
+  font-family: Manrope, sans-serif;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+#approvedDashboard .dashboard-grid .muted {
+  color: var(--sf-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#approvedDashboard #activityList {
+  color: var(--sf-ink);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   INTERNATIONAL WITHDRAWAL
+========================================= */
+
 #approvedDashboard #withdrawalSection {
   margin-top: 22px !important;
-  padding: 24px !important;
-  border: 1px solid var(--sf-line) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 8px 25px rgba(16,27,48,.045);
+  padding: 26px !important;
+  border: 1px solid var(--sf-border) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  box-shadow: var(--sf-shadow);
 }
 
 #approvedDashboard #withdrawalSection h2 {
+  margin-top: 0;
+  color: var(--sf-emerald-deep);
   font-family: Manrope, sans-serif;
+  font-size: 22px;
+  font-weight: 850;
+}
+
+#approvedDashboard #withdrawalSection p {
+  color: var(--sf-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#approvedDashboard #withdrawalForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+#approvedDashboard #withdrawalForm label {
+  margin-top: 10px;
   color: var(--sf-ink);
+  font-size: 12px;
+  font-weight: 750;
 }
 
-#approvedDashboard #withdrawalSection input {
+#approvedDashboard #withdrawalForm input,
+#approvedDashboard #withdrawalForm select,
+#approvedDashboard #withdrawalForm textarea {
   width: 100%;
-  max-width: 520px;
-  margin: 7px 0 15px;
-  padding: 13px;
-  border: 1px solid #dce4e9;
-  border-radius: 10px;
+  max-width: 620px;
+  min-height: 45px;
+  margin: 3px 0 8px;
+  padding: 12px 14px;
+  border: 1px solid #dce8e0;
+  border-radius: 11px;
+  background: #fbfdfb;
+  color: var(--sf-ink);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
 }
 
-/* Mobile layout */
-@media(max-width:650px) {
+#approvedDashboard #withdrawalForm textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+#approvedDashboard #withdrawalForm input:focus,
+#approvedDashboard #withdrawalForm select:focus,
+#approvedDashboard #withdrawalForm textarea:focus {
+  border-color: var(--sf-emerald);
+  box-shadow: 0 0 0 3px rgba(8,116,81,.09);
+}
+
+#approvedDashboard #withdrawSubmitButton {
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(120deg,#064d38,#0b8059);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 850;
+  box-shadow: 0 8px 18px rgba(8,116,81,.15);
+  cursor: pointer;
+}
+
+/* =========================================
+   MONEY CALENDAR
+========================================= */
+
+#approvedDashboard #sf-money-calendar-section {
+  margin-top: 24px;
+}
+
+#approvedDashboard #sf-money-calendar-section .mc-wrap {
+  width: 100%;
+  max-width: 100%;
+}
+
+#approvedDashboard #sf-money-calendar-section .mc-panel {
+  margin-bottom: 16px;
+  padding: 23px;
+  border: 1px solid var(--sf-border);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--sf-shadow);
+}
+
+#approvedDashboard #sf-money-calendar-section h2,
+#approvedDashboard #sf-money-calendar-section h3 {
+  color: var(--sf-emerald-deep);
+  font-family: Manrope, sans-serif;
+  font-weight: 850;
+}
+
+#approvedDashboard #sf-money-calendar-section .mc-tag {
+  border-radius: 30px;
+  background: var(--sf-emerald-light);
+  color: var(--sf-emerald-dark);
+}
+
+#approvedDashboard #sf-money-calendar-section .mc-day.is-qualified {
+  border-color: #72b994;
+  background: #eaf6ef;
+}
+
+#approvedDashboard #sf-money-calendar-section .mc-warning-box {
+  border-radius: 13px;
+}
+
+/* =========================================
+   GENERAL BUTTONS AND INPUTS
+========================================= */
+
+#approvedDashboard button {
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+#approvedDashboard button:focus-visible {
+  outline: 3px solid rgba(8,116,81,.25);
+  outline-offset: 3px;
+}
+
+#approvedDashboard input,
+#approvedDashboard select,
+#approvedDashboard textarea {
+  accent-color: var(--sf-emerald);
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media(max-width:760px) {
+
   #dashboardView:has(#approvedDashboard:not(.hidden)) {
-    padding: 24px 14px 48px;
+    padding: 22px 14px 45px;
   }
 
   #sfMemberOverview .sf-dash-welcome {
-    padding: 22px 19px !important;
-    border-radius: 18px !important;
+    min-height: 155px;
+    padding: 23px 19px !important;
+    border-radius: 20px !important;
+  }
+
+  #sfMemberOverview .sf-dash-welcome h2 {
+    font-size: 26px !important;
+  }
+
+  #sfMemberOverview .sf-dash-status {
+    font-size: 9px;
+    padding: 8px 10px;
   }
 
   #sfMemberOverview .sf-dash-summary {
     grid-template-columns: 1fr !important;
+    gap: 11px !important;
   }
 
   #sfMemberOverview .sf-dash-summary-card {
-    min-height: 88px;
-    padding: 16px 18px !important;
+    min-height: 95px;
+    padding: 18px !important;
   }
 
   #sfMemberOverview .sf-dash-summary-card.wallet strong {
-    font-size: 30px !important;
+    font-size: 32px !important;
   }
 
   #sfMemberOverview .sf-earning-opportunities,
   #sfMemberOverview .sf-dash-referral {
+    padding: 19px !important;
+    border-radius: 18px !important;
+  }
+
+  #sfMemberOverview .sf-earning-card {
+    min-height: 145px !important;
     padding: 17px !important;
+  }
+
+  #sfMemberOverview .sf-quick-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 11px !important;
+  }
+
+  #sfMemberOverview .sf-quick-card {
+    min-height: 130px !important;
+    padding: 15px !important;
+  }
+
+  #approvedDashboard .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #approvedDashboard #withdrawalSection {
+    padding: 19px !important;
+  }
+
+  #approvedDashboard #sf-money-calendar-section .mc-panel {
+    padding: 17px;
+    border-radius: 17px;
+  }
+}
+
+@media(max-width:480px) {
+
+  #sfMemberOverview .sf-dash-welcome {
+    display: block;
+  }
+
+  #sfMemberOverview .sf-dash-status {
+    display: inline-block;
+    margin-top: 12px;
   }
 
   #sfMemberOverview .sf-earning-grid {
     grid-template-columns: 1fr !important;
   }
 
-  #sfMemberOverview .sf-earning-card {
-    min-height: 128px !important;
+  #sfMemberOverview .sf-dash-linkrow {
+    flex-direction: column;
+  }
+
+  #sfMemberOverview .sf-dash-linkrow input,
+  #sfMemberOverview .sf-dash-linkrow button {
+    width: 100%;
+    max-width: none;
+  }
+
+  #sfMemberOverview .sf-dash-ref-stats {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 6px;
+  }
+
+  #sfMemberOverview .sf-dash-ref-stats article {
+    padding: 11px 7px;
+  }
+
+  #sfMemberOverview .sf-dash-ref-stats span {
+    font-size: 9px;
+  }
+
+  #sfMemberOverview .sf-dash-ref-stats strong {
+    font-size: 19px;
   }
 
   #sfMemberOverview .sf-quick-grid {
@@ -341,237 +788,30 @@
   }
 
   #sfMemberOverview .sf-quick-card {
-    min-height: 122px !important;
-    padding: 14px !important;
+    min-height: 125px !important;
+    padding: 13px !important;
   }
 
-  #sfMemberOverview .sf-dash-ref-stats {
-    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  #sfMemberOverview .sf-quick-card strong {
+    font-size: 12px !important;
   }
 
-  #sfMemberOverview .sf-dash-ref-stats span {
-    font-size: 9px !important;
-    line-height: 1.4;
+  #sfMemberOverview .sf-quick-card small {
+    font-size: 10px !important;
   }
 
-  #sfMemberOverview .sf-dash-ref-stats strong {
-    font-size: 18px !important;
-  }
-
-  #approvedDashboard #withdrawalSection {
-    padding: 18px !important;
+  #approvedDashboard #withdrawSubmitButton {
+    width: 100%;
   }
 }
 
-@media(max-width:360px) {
+@media(max-width:350px) {
   #sfMemberOverview .sf-quick-grid {
     grid-template-columns: 1fr !important;
   }
-}
-/* =========================================
-   SHOPY FONT — PREMIUM DASHBOARD OVERRIDE
-   Strong selectors to beat injected styles
-========================================= */
 
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview {
-  max-width: 1120px !important;
-  margin: 0 auto 32px !important;
-  color: #172b22 !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-welcome {
-  min-height: 175px !important;
-  padding: 30px !important;
-  border: 1px solid rgba(214,174,96,.35) !important;
-  border-radius: 24px !important;
-  background: linear-gradient(120deg,#073d2b 0%,#08734f 65%,#0b8b60 100%) !important;
-  box-shadow: 0 16px 36px rgba(7,61,43,.15) !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-welcome small {
-  color: #e9d39e !important;
-  font-size: 11px !important;
-  letter-spacing: 2px !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-welcome h2 {
-  color: #fff !important;
-  font-size: clamp(25px,4vw,35px) !important;
-  line-height: 1.2 !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-welcome p {
-  color: #e0eee7 !important;
-  font-size: 14px !important;
-  line-height: 1.6 !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary {
-  display: grid !important;
-  grid-template-columns: minmax(0,.85fr) minmax(0,1.4fr) !important;
-  gap: 16px !important;
-  margin-top: 18px !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card {
-  min-height: 120px !important;
-  padding: 22px !important;
-  border: 1px solid #e1eae4 !important;
-  border-radius: 19px !important;
-  background: #fff !important;
-  box-shadow: 0 8px 24px rgba(15,45,31,.055) !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card span {
-  font-size: 11px !important;
-  letter-spacing: 1.2px !important;
-  color: #718176 !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card strong {
-  font-size: 29px !important;
-  color: #173c2c !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card.wallet {
-  background: linear-gradient(120deg,#07583e,#0b8b60) !important;
-  border-color: #0b8b60 !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card.wallet span,
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card.wallet strong {
-  color: #fff !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-earning-opportunities,
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-referral {
-  margin-top: 22px !important;
-  padding: 25px !important;
-  border: 1px solid #e2ebe5 !important;
-  border-radius: 21px !important;
-  background: #fff !important;
-  box-shadow: 0 9px 28px rgba(15,45,31,.05) !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-earning-opportunities h3,
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-referral h3,
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-workspace h3 {
-  font-size: 21px !important;
-  color: #173c2c !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-earning-card {
-  min-height: 165px !important;
-  padding: 22px !important;
-  border-radius: 18px !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-ref-stats article {
-  padding: 15px !important;
-  border: 1px solid #e1eae4 !important;
-  border-radius: 14px !important;
-  background: #f8fbf9 !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-quick-grid {
-  gap: 15px !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-quick-card {
-  min-height: 145px !important;
-  padding: 20px !important;
-  border: 1px solid #e1eae4 !important;
-  border-radius: 18px !important;
-  background: #fff !important;
-  box-shadow: 0 8px 22px rgba(15,45,31,.05) !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-quick-card strong {
-  color: #173c2c !important;
-  font-size: 15px !important;
-}
-
-body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-quick-card small {
-  color: #718176 !important;
-  font-size: 12px !important;
-  line-height: 1.5 !important;
-}
-
-@media(max-width:700px) {
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview {
-    margin-bottom: 24px !important;
+  #sfMemberOverview .sf-dash-ref-stats {
+    grid-template-columns: 1fr;
   }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-welcome {
-    min-height: 155px !important;
-    padding: 23px 19px !important;
-    border-radius: 20px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-welcome h2 {
-    font-size: 25px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary {
-    grid-template-columns: 1fr !important;
-    gap: 11px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card {
-    min-height: 95px !important;
-    padding: 18px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-summary-card strong {
-    font-size: 27px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-earning-opportunities,
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-referral {
-    padding: 19px !important;
-    border-radius: 18px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-earning-grid {
-    grid-template-columns: 1fr !important;
-    gap: 13px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-earning-card {
-    min-height: 135px !important;
-    padding: 19px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-quick-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-    gap: 11px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-quick-card {
-    min-height: 135px !important;
-    padding: 15px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-ref-stats {
-    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
-    gap: 7px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-ref-stats article {
-    padding: 10px 7px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-ref-stats strong {
-    font-size: 19px !important;
-  }
-
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-dash-ref-stats span {
-    font-size: 10px !important;
-  }
-}
-
-@media(max-width:360px) {
-  body.sf-dashboard-mode #dashboardView #approvedDashboard #sfMemberOverview .sf-quick-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
+                         }
+   
