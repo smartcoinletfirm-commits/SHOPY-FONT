@@ -2,6 +2,7 @@
 /* =====================================================
    SHOPY FONT — USD MEMBER WALLET
    Emerald design, USD ledger and wallet transactions
+   Includes international withdrawal form toggle
 ===================================================== */
 
 window.SF = window.SF || {};
@@ -40,6 +41,33 @@ SF.wallet.isCommunity = () => {
     type === "build_community" ||
     profile.is_community === true
   );
+};
+
+/* WITHDRAWAL FORM TOGGLE */
+
+SF.wallet.toggleWithdrawal = () => {
+  const form = document.getElementById("withdrawalSection");
+
+  if (!form) {
+    SF.showToast("Withdrawal form is not available. Please reload the page.");
+    return;
+  }
+
+  const willOpen = form.hidden || getComputedStyle(form).display === "none";
+
+  form.hidden = !willOpen;
+
+  if (willOpen) {
+    form.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  } else {
+    document.getElementById("sfWalletPanel")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
 };
 
 /* LOAD WALLET */
@@ -140,6 +168,15 @@ SF.wallet.render = async () => {
         <small>Available funds in your wallet</small>
       </div>
 
+      ${!isCommunity ? `
+        <div class="sf-wallet-withdraw-action">
+          <button type="button" id="sfOpenWithdraw">
+            <span>⇧</span>
+            Withdraw Funds
+          </button>
+        </div>
+      ` : ""}
+
       <div class="sf-wallet-stats">
         <div>
           <span>Reserved</span>
@@ -222,6 +259,14 @@ SF.wallet.bindButtons = () => {
   panel.addEventListener("click", async event => {
     const button = event.target.closest?.("button");
     if (!button || !panel.contains(button)) return;
+
+    /* WITHDRAW FUNDS */
+
+    if (button.id === "sfOpenWithdraw") {
+      event.preventDefault();
+      SF.wallet.toggleWithdrawal();
+      return;
+    }
 
     /* WELCOME BONUS */
 
@@ -380,6 +425,39 @@ SF.wallet.addStyles = () => {
       margin:12px 0;
       font-size:clamp(32px,6vw,45px);
       letter-spacing:-1px;
+    }
+
+    /* WITHDRAW BUTTON */
+
+    .sf-wallet-withdraw-action {
+      margin:16px 0 20px;
+    }
+
+    .sf-wallet-withdraw-action button {
+      width:100%;
+      min-height:50px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      border:0;
+      border-radius:13px;
+      background:linear-gradient(120deg,#087451,#064d38);
+      color:#fff;
+      font-size:15px;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 8px 20px rgba(8,116,81,.18);
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+
+    .sf-wallet-withdraw-action button:hover {
+      transform:translateY(-2px);
+      box-shadow:0 11px 24px rgba(8,116,81,.24);
+    }
+
+    .sf-wallet-withdraw-action button span {
+      font-size:21px;
     }
 
     .sf-wallet-stats {
@@ -589,4 +667,4 @@ document.addEventListener("DOMContentLoaded", () => {
   SF.wallet.addStyles();
   SF.wallet.mount();
 });
-                                         
+   
