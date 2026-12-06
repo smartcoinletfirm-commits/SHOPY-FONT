@@ -508,7 +508,7 @@
         <form data-create-task>
           <label>Task title</label><input name="title" required>
           <label>Category</label><input name="category" value="General">
-          <label>Description</label><textar
+          <label>Description</label>
           
           <textarea name="description" required></textarea>
 
