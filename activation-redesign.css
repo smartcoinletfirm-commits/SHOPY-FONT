@@ -1,0 +1,188 @@
+
+/* =========================================
+   SHOPY FONT — EMERALD ACTIVATION DESIGN
+========================================= */
+
+#activationWorkspace {
+  background: #ffffff !important;
+  color: #173b2d !important;
+  border: 1px solid #e0eee5 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 35px rgba(20, 100, 55, .06) !important;
+}
+
+/* Clean heading */
+#activationWorkspace h2,
+#activationWorkspace h3 {
+  color: #174b30 !important;
+}
+
+#activationWorkspace p {
+  color: #718277;
+}
+
+/* Remove unnecessary progress and descriptions */
+#activationWorkspace .sf-progress,
+#activationWorkspace .sf-package-intro,
+#activationWorkspace .sf-level-description {
+  display: none !important;
+}
+
+/* Package cards */
+#activationWorkspace .sf-level-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px !important;
+}
+
+#activationWorkspace .sf-level-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 14px !important;
+  border: 1px solid #dcebe1 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #ffffff, #f4fbf6) !important;
+  box-shadow: 0 6px 20px rgba(20, 100, 55, .05) !important;
+  transition: .25s ease;
+}
+
+#activationWorkspace .sf-level-card:hover {
+  transform: translateY(-3px);
+  border-color: #78c99a !important;
+}
+
+/* Package labels and prices */
+#activationWorkspace .sf-level-label {
+  color: #16834b !important;
+  font-weight: 800 !important;
+}
+
+#activationWorkspace .sf-price-main {
+  color: #147344 !important;
+  font-size: 1.4rem !important;
+  font-weight: 900 !important;
+}
+
+/* Emerald package buttons */
+#activationWorkspace .sf-level-button {
+  width: 100%;
+  min-height: 46px;
+  color: #ffffff !important;
+  background: #16834b !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+
+/* Test tube */
+.sf-liquid-tube {
+  position: relative;
+  width: 34px;
+  height: 76px;
+  margin: 4px auto 13px;
+  overflow: hidden;
+  border: 2px solid rgba(22, 131, 75, .35);
+  border-radius: 17px 17px 12px 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,.95),
+    rgba(218,244,228,.45),
+    rgba(255,255,255,.9)
+  );
+  box-shadow: inset 0 0 8px rgba(22, 131, 75, .08);
+}
+
+/* Glass reflection */
+.sf-liquid-tube::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  left: 7px;
+  width: 4px;
+  height: 55px;
+  border-radius: 5px;
+  background: rgba(255,255,255,.85);
+}
+
+/* Flowing green liquid */
+.sf-liquid-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  border-radius: 40% 40% 8px 8px;
+  background: linear-gradient(
+    180deg,
+    #72e3a0,
+    #21a45e 65%,
+    #08733d
+  );
+  animation: sfWaterRise 3.8s ease-in-out infinite alternate;
+}
+
+/* Moving water surface */
+.sf-liquid-fill::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -35%;
+  width: 170%;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(190,255,215,.8);
+  animation: sfWaterWave 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes sfWaterRise {
+  from { height: 43%; }
+  to { height: 73%; }
+}
+
+@keyframes sfWaterWave {
+  from { transform: translateX(-5px) rotate(-5deg); }
+  to { transform: translateX(5px) rotate(5deg); }
+}
+
+/* Payment proof section */
+#sfPaymentProofEntry {
+  margin-bottom: 18px !important;
+  padding: 15px !important;
+  border: 1px solid #cfe7d7 !important;
+  border-radius: 16px !important;
+  background: #f3faf5 !important;
+  box-shadow: none !important;
+}
+
+#sfPaymentProofEntry h3 {
+  color: #174a30 !important;
+  font-size: 17px !important;
+}
+
+#sfOpenPaymentProof {
+  background: #16834b !important;
+  border: none !important;
+  border-radius: 12px !important;
+  min-height: 45px !important;
+}
+
+/* Mobile layout */
+@media (max-width: 560px) {
+  #activationWorkspace .sf-level-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .sf-liquid-tube {
+    height: 66px;
+    width: 29px;
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .sf-liquid-fill,
+  .sf-liquid-fill::before {
+    animation: none !important;
+  }
+}
