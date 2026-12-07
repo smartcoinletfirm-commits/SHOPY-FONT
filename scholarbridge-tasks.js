@@ -361,18 +361,18 @@
     return currentUser;
   }
 
-  async function isAdmin() {
-    const { data, error } = await db
-      .from('profiles')
-      .select('role,account_status')
-      .eq('id', currentUserId)
-      .maybeSingle();
+  
+async function isAdmin() {
+  const { data, error } = await db.rpc('scf_is_admin');
 
-    if (error) throw error;
-
-    return data?.role === 'admin' &&
-      data?.account_status === 'approved';
+  if (error) {
+    console.error('Task Box admin verification failed:', error);
+    throw error;
   }
+
+  return data === true;
+}
+   
 
   async function loadQualification() {
     const { data, error } = await db.rpc(
