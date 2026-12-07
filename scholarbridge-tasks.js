@@ -29,20 +29,19 @@
   const money = value => `$${Number(value || 0).toFixed(2)}`;
 
   function getClient() {
-    const candidates = [
-      window.SF?.getClient?.(),
-      window.sfSupabase,
-      window.supabaseClient,
-      window.sb,
-      window.supabase
-    ];
+  const candidates = [
+    window.sfSupabase,
+    window.SF?.getClient?.(),
+    window.supabaseClient,
+    window.sb
+  ];
 
-    return candidates.find(client =>
-      client &&
-      typeof client.from === 'function' &&
-      typeof client.rpc === 'function' &&
-      client.auth
-    ) || null;
+  return candidates.find(client =>
+    client &&
+    typeof client.from === 'function' &&
+    typeof client.rpc === 'function' &&
+    client.auth
+  ) || null;
   }
 
   function injectStyles() {
