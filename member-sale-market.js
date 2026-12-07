@@ -777,5 +777,22 @@
   installNavigationHooks();
   installDashboardHook();
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContent
+    if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      ensureView();
+      installStyles();
+      installNavigationHooks();
+      installDashboardHook();
+      renderSalePoint();
+    });
+  } else {
+    ensureView();
+    installStyles();
+    installNavigationHooks();
+    installDashboardHook();
+    renderSalePoint();
+  }
+
+  console.log("SHOPY FONT Sale Point member module loaded.");
+
+})();
