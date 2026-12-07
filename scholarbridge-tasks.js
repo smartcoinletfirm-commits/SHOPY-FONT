@@ -1412,6 +1412,7 @@
     });
   }
 
+  
   async function loadAdminSubmissions() {
     const list = document.querySelector(
       `#${MODULE_ID} [data-admin-submission-list]`
@@ -1454,6 +1455,7 @@
         <p>Member ID: ${esc(submission.user_id)}</p>
         <p>Type: ${esc(submission.submission_type)}</p>
         <p>Status: ${esc(submission.status)}</p>
+
         <p>Submitted: ${
           submission.submitted_at
             ? esc(new Date(submission.submitted_at).toLocaleString())
@@ -1464,7 +1466,7 @@
           submission.submission_type === 'text'
             ? `<pre>${esc(submission.content_text || '')}</pre>`
             : `<button class="sftb-btn secondary"
-                       data-view-pdf="${esc(submission.id)}">
+                       data-view-pdf="${esc(submission.pdf_file_path || '')}">
                  View submitted PDF
                </button>`
         }
@@ -1474,17 +1476,17 @@
             ? `
               <label>Feedback</label>
               <textarea data-feedback="${esc(submission.id)}"
-                        placeholder="Feedback (required when rejecting)"></textarea>
+                placeholder="Feedback (required when rejecting)"></textarea>
 
               <button class="sftb-btn"
-                      data-review="approved"
-                      data-submission-id="${esc(submission.id)}">
+                data-review="approved"
+                data-submission-id="${esc(submission.id)}">
                 Approve and pay
               </button>
 
               <button class="sftb-btn danger"
-                      data-review="rejected"
-                      data-submission-id="${esc(submission.id)}">
+                data-review="rejected"
+                data-submission-id="${esc(submission.id)}">
                 Reject
               </button>
             `
@@ -1493,12 +1495,12 @@
       </div>
     `).join('');
 
-        list.querySelectorAll('[data-view-pdf]').forEach(button => {
+    list.querySelectorAll('[data-view-pdf]').forEach(button => {
       button.addEventListener('click', async () => {
         const path = button.dataset.viewPdf;
 
         if (!path) {
-          notify('PDF file not found.', 'error');
+          notify('PDF file not found.', true);
           return;
         }
 
@@ -1511,93 +1513,261 @@
             .createSignedUrl(path, 300);
 
           if (error) throw error;
-
           if (!data?.signedUrl) {
             throw new Error('Could not generate PDF link.');
           }
 
           window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
         } catch (error) {
-          console.error('PDF preview error:', error);
-          notify(error.message || 'Unable to open PDF.', 'error');
+          notify(error.message || 'Unable to open PDF.', true);
         } finally {
           button.disabled = false;
-          button.textContent = 'View PDF';
+          button.textContent = 'View submitted PDF';
         }
       });
     });
   }
 
-  // Refresh the Task Box data
+  // Main Task Box refresh
   async function refreshAll() {
+    if (!db || !currentUser) return;
+
     try {
-      if (typeof stopCountdown === 'function') {
-        stopCountdown();
+      const q = await renderQualification();
+
+      await renderTasks(Boolean(q?.unlocked));
+      await renderMy();
+
+      const adminButton = document.querySelector(
+        `#${MODULE_ID} [data-action="tab-admin"]`
+      );
+
+      const admin = await isAdmin();
+
+      if (adminButton) {
+        adminButton.classList.toggle('sftb-hidden', !admin);
       }
 
-      if (typeof renderTasks === 'function') {
-        await renderTasks();
-      }
-
-      if (typeof renderMy === 'function') {
-        await renderMy();
-      }
-
-      if (typeof renderAdmin === 'function' && currentUser) {
-        await renderAdmin();
+      if (admin) {
+        await loadAdminTasks();
+        await loadAdminSubmissions();
       }
     } catch (error) {
-      console.error('Task Box refresh error:', error);
-      notify('Unable to refresh Task Box. Please reload the page.', 'error');
+      console.error('Task Box refresh failed:', error);
+      notify(error.message || 'Could not refresh Task Box.', true);
     }
   }
 
-  // Start the Task Box
+  // All Task Box buttons
+  function attachTaskBoxEvents(root) {
+    if (root.dataset.eventsAttached === 'yes') return;
+
+    root.dataset.eventsAttached = 'yes';
+
+    root.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+
+      if (!button || !root.contains(button)) return;
+
+      const action = button.dataset.action;
+
+      try {
+        if (action === 'refresh') {
+          button.disabled = true;
+          await refreshAll();
+          button.disabled = false;
+          return;
+        }
+
+        if (action === 'tab-tasks') {
+          showPanel('tasks');
+          return;
+        }
+
+        if (action === 'tab-my') {
+          await renderMy();
+          showPanel('my');
+          return;
+        }
+
+        if (action === 'tab-admin') {
+          if (!(await isAdmin())) {
+            throw new Error('Administrator access required.');
+          }
+
+          await renderAdmin();
+          showPanel('admin');
+          return;
+        }
+
+        if (action === 'back-tasks') {
+          showPanel('tasks');
+          return;
+        }
+
+        if (action === 'submit-work') {
+          button.disabled = true;
+
+          try {
+            await submitWork();
+          } catch (error) {
+            notify(error.message || 'Submission failed.', true);
+          } finally {
+            if (button.isConnected) {
+              button.disabled = false;
+            }
+          }
+
+          return;
+        }
+
+        if (button.dataset.claim) {
+          button.disabled = true;
+
+          try {
+            await claimTask(button.dataset.claim);
+          } finally {
+            button.disabled = false;
+          }
+
+          return;
+        }
+
+        if (button.dataset.resume) {
+          button.disabled = true;
+
+          try {
+            await resumeClaim(button.dataset.resume);
+          } finally {
+            button.disabled = false;
+          }
+
+          return;
+        }
+
+        if (button.dataset.review) {
+          if (!(await isAdmin())) {
+            throw new Error('Administrator access required.');
+          }
+
+          const submissionId = button.dataset.submissionId;
+          const decision = button.dataset.review;
+
+          const feedbackField = root.querySelector(
+            `[data-feedback="${submissionId}"]`
+          );
+
+          const feedback = feedbackField?.value.trim() || '';
+
+          if (decision === 'rejected' && !feedback) {
+            throw new Error('Enter feedback before rejecting a submission.');
+          }
+
+          const confirmation = decision === 'approved'
+            ? 'Approve this submission and credit the member wallet?'
+            : 'Reject this submission?';
+
+          if (!confirm(confirmation)) return;
+
+          button.disabled = true;
+          button.textContent = 'Processing...';
+
+          const { data, error } = await db.rpc(
+            'sf_scholarbridge_review_submission',
+            {
+              p_submission_id: submissionId,
+              p_decision: decision,
+              p_feedback: feedback || null
+            }
+          );
+
+          if (error) throw error;
+
+          if (data?.success === false) {
+            throw new Error(data.message || 'Review was not completed.');
+          }
+
+          notify(
+            decision === 'approved'
+              ? 'Submission approved. Wallet credit processed.'
+              : 'Submission rejected.'
+          );
+
+          await loadAdminSubmissions();
+          await renderMy();
+
+          return;
+        }
+      } catch (error) {
+        console.error('Task Box action failed:', error);
+        notify(error.message || 'Something went wrong.', true);
+      }
+    });
+  }
+
+  // Initialize Task Box
   async function start() {
     try {
-      const client = getClient();
+      if (initialized) return;
 
-      if (!client) {
-        console.error('SHOPY FONT Supabase client was not found.');
+      db = getClient();
+
+      if (!db) {
+        throw new Error(
+          'Supabase client not found. Check config.js.'
+        );
+      }
+
+      const root = findMount();
+
+      injectStyles();
+
+      root.innerHTML = rootMarkup();
+
+      attachTaskBoxEvents(root);
+
+      const { data, error } = await db.auth.getUser();
+
+      if (error) throw error;
+
+      if (!data?.user) {
+        root.innerHTML = `
+          <div class="sftb-card">
+            Please sign in to access ScholarBridge Task Box.
+          </div>
+        `;
         return;
       }
 
-      if (typeof findMount === 'function') {
-        findMount();
+      currentUser = data.user;
+      currentUserId = currentUser.id;
+
+      initialized = true;
+
+      const admin = await isAdmin();
+
+      const adminButton = root.querySelector(
+        '[data-action="tab-admin"]'
+      );
+
+      if (adminButton) {
+        adminButton.classList.toggle('sftb-hidden', !admin);
       }
-
-      if (typeof injectStyles === 'function') {
-        injectStyles();
-      }
-
-      if (typeof rootMarkup === 'function') {
-        rootMarkup();
-      }
-
-      const { data: sessionData, error: sessionError } =
-        await client.auth.getSession();
-
-      if (sessionError) throw sessionError;
-
-      const session = sessionData?.session;
-
-      if (!session?.user) {
-        console.warn('Sign in to access ScholarBridge Task Box.');
-        return;
-      }
-
-      currentUser = session.user;
-      currentUserId = session.user.id;
 
       await refreshAll();
 
-      console.log('ScholarBridge Task Box initialized.');
+      console.log(
+        'ScholarBridge Task Box initialized.',
+        admin ? 'Admin access enabled.' : 'Member access enabled.'
+      );
+
     } catch (error) {
       console.error('ScholarBridge Task Box startup error:', error);
+      notify(error.message || 'Task Box could not start.', true);
     }
   }
 
-  // Initialize once the page is ready
+  // Start when the page is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start, { once: true });
   } else {
