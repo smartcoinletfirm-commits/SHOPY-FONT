@@ -1493,5 +1493,115 @@
       </div>
     `).join('');
 
-    list.querySelectorAll('[data-view-pdf]').forEach(button => {
-      button.addE
+        list.querySelectorAll('[data-view-pdf]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const path = button.dataset.viewPdf;
+
+        if (!path) {
+          notify('PDF file not found.', 'error');
+          return;
+        }
+
+        try {
+          button.disabled = true;
+          button.textContent = 'Opening...';
+
+          const { data, error } = await db.storage
+            .from(BUCKET)
+            .createSignedUrl(path, 300);
+
+          if (error) throw error;
+
+          if (!data?.signedUrl) {
+            throw new Error('Could not generate PDF link.');
+          }
+
+          window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+        } catch (error) {
+          console.error('PDF preview error:', error);
+          notify(error.message || 'Unable to open PDF.', 'error');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'View PDF';
+        }
+      });
+    });
+  }
+
+  // Refresh the Task Box data
+  async function refreshAll() {
+    try {
+      if (typeof stopCountdown === 'function') {
+        stopCountdown();
+      }
+
+      if (typeof renderTasks === 'function') {
+        await renderTasks();
+      }
+
+      if (typeof renderMy === 'function') {
+        await renderMy();
+      }
+
+      if (typeof renderAdmin === 'function' && currentUser) {
+        await renderAdmin();
+      }
+    } catch (error) {
+      console.error('Task Box refresh error:', error);
+      notify('Unable to refresh Task Box. Please reload the page.', 'error');
+    }
+  }
+
+  // Start the Task Box
+  async function start() {
+    try {
+      const client = getClient();
+
+      if (!client) {
+        console.error('SHOPY FONT Supabase client was not found.');
+        return;
+      }
+
+      if (typeof findMount === 'function') {
+        findMount();
+      }
+
+      if (typeof injectStyles === 'function') {
+        injectStyles();
+      }
+
+      if (typeof rootMarkup === 'function') {
+        rootMarkup();
+      }
+
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const session = sessionData?.session;
+
+      if (!session?.user) {
+        console.warn('Sign in to access ScholarBridge Task Box.');
+        return;
+      }
+
+      currentUser = session.user;
+      currentUserId = session.user.id;
+
+      await refreshAll();
+
+      console.log('ScholarBridge Task Box initialized.');
+    } catch (error) {
+      console.error('ScholarBridge Task Box startup error:', error);
+    }
+  }
+
+  // Initialize once the page is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
+
+})();
