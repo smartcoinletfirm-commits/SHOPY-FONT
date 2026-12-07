@@ -1,6 +1,7 @@
-
 /* =========================================
-   SHOPY FONT — EMERALD ACTIVATION DESIGN
+   SHOPY FONT — PREMIUM EMERALD ACTIVATION
+   White + emerald design
+   Animated Emerald Energy Orbs
 ========================================= */
 
 #activationWorkspace {
@@ -11,7 +12,8 @@
   box-shadow: 0 10px 35px rgba(20, 100, 55, .06) !important;
 }
 
-/* Clean heading */
+/* Heading */
+
 #activationWorkspace h2,
 #activationWorkspace h3 {
   color: #174b30 !important;
@@ -21,136 +23,217 @@
   color: #718277;
 }
 
-/* Remove unnecessary progress and descriptions */
+#activationWorkspace .sf-activation-heading {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+#activationWorkspace .sf-kicker {
+  display: inline-block;
+  color: #16834b;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.8px;
+  margin-bottom: 8px;
+}
+
+/* Remove unnecessary sections */
+
 #activationWorkspace .sf-progress,
 #activationWorkspace .sf-package-intro,
 #activationWorkspace .sf-level-description {
   display: none !important;
 }
 
-/* Package cards */
+/* Package grid */
+
 #activationWorkspace .sf-level-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px !important;
+  gap: 16px !important;
 }
 
 #activationWorkspace .sf-level-card {
   position: relative;
   overflow: hidden;
-  padding: 18px 14px !important;
+  padding: 22px 15px !important;
   border: 1px solid #dcebe1 !important;
-  border-radius: 18px !important;
-  background: linear-gradient(145deg, #ffffff, #f4fbf6) !important;
-  box-shadow: 0 6px 20px rgba(20, 100, 55, .05) !important;
-  transition: .25s ease;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, #ffffff, #f3fbf6) !important;
+  box-shadow: 0 7px 22px rgba(20, 100, 55, .06) !important;
+  text-align: center;
+  transition: transform .25s ease, box-shadow .25s ease,
+    border-color .25s ease;
+}
+
+#activationWorkspace .sf-level-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, #a7ebc2, #16834b, #a7ebc2);
 }
 
 #activationWorkspace .sf-level-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border-color: #78c99a !important;
+  box-shadow: 0 12px 28px rgba(20, 100, 55, .11) !important;
 }
 
-/* Package labels and prices */
+/* Package names */
+
 #activationWorkspace .sf-level-label {
   color: #16834b !important;
-  font-weight: 800 !important;
+  font-weight: 900 !important;
+  letter-spacing: 1px;
+  font-size: 12px !important;
 }
+
+/* Package prices */
 
 #activationWorkspace .sf-price-main {
   color: #147344 !important;
-  font-size: 1.4rem !important;
+  font-size: 1.35rem !important;
   font-weight: 900 !important;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sf-local-price-note {
+  display: block;
+  margin-top: 5px;
+  color: #84958b;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sf-local-price-unavailable {
+  color: #9b6b27 !important;
+  font-size: 12px !important;
 }
 
 /* Emerald package buttons */
+
 #activationWorkspace .sf-level-button {
   width: 100%;
   min-height: 46px;
+  margin-top: 12px;
   color: #ffffff !important;
-  background: #16834b !important;
+  background: linear-gradient(135deg, #159653, #087344) !important;
   border: none !important;
-  border-radius: 12px !important;
+  border-radius: 13px !important;
   font-weight: 800 !important;
+  box-shadow: 0 5px 12px rgba(8, 115, 68, .15);
+  transition: transform .2s ease, box-shadow .2s ease;
 }
 
-/* Test tube */
-.sf-liquid-tube {
-  position: relative;
-  width: 34px;
-  height: 76px;
-  margin: 4px auto 13px;
-  overflow: hidden;
-  border: 2px solid rgba(22, 131, 75, .35);
-  border-radius: 17px 17px 12px 12px;
-  background: linear-gradient(
-    90deg,
-    rgba(255,255,255,.95),
-    rgba(218,244,228,.45),
-    rgba(255,255,255,.9)
-  );
-  box-shadow: inset 0 0 8px rgba(22, 131, 75, .08);
+#activationWorkspace .sf-level-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 17px rgba(8, 115, 68, .22);
 }
 
-/* Glass reflection */
-.sf-liquid-tube::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: 7px;
-  left: 7px;
-  width: 4px;
-  height: 55px;
-  border-radius: 5px;
-  background: rgba(255,255,255,.85);
+#activationWorkspace .sf-level-button:disabled {
+  opacity: .65;
+  cursor: wait;
 }
 
-/* Flowing green liquid */
+/* =========================================
+   EMERALD ENERGY ORB
+========================================= */
+
+.sf-liquid-tube,
 .sf-liquid-fill {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 55%;
-  border-radius: 40% 40% 8px 8px;
-  background: linear-gradient(
-    180deg,
-    #72e3a0,
-    #21a45e 65%,
-    #08733d
-  );
-  animation: sfWaterRise 3.8s ease-in-out infinite alternate;
+  display: none !important;
 }
 
-/* Moving water surface */
-.sf-liquid-fill::before {
+.sf-energy-orb {
+  width: 76px;
+  height: 76px;
+  margin: 5px auto 19px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 34% 28%,
+      #ffffff 0%,
+      #c8f9da 10%,
+      #55dc91 28%,
+      #18a95f 53%,
+      #087344 78%,
+      #03452e 100%
+    );
+  box-shadow:
+    0 0 13px rgba(20, 190, 105, .32),
+    0 0 30px rgba(20, 190, 105, .20),
+    inset -8px -10px 18px rgba(0, 55, 35, .25);
+  animation: sfOrbBreathe 3.2s ease-in-out infinite;
+}
+
+.sf-energy-orb::before,
+.sf-energy-orb::after {
   content: "";
   position: absolute;
-  top: -6px;
-  left: -35%;
-  width: 170%;
-  height: 13px;
+  inset: -9px;
+  border: 2px solid rgba(22, 163, 94, .55);
   border-radius: 50%;
-  background: rgba(190,255,215,.8);
-  animation: sfWaterWave 2.4s ease-in-out infinite alternate;
+  transform: rotate(-25deg) scaleY(.48);
+  animation: sfOrbOrbit 5.5s linear infinite;
 }
 
-@keyframes sfWaterRise {
-  from { height: 43%; }
-  to { height: 73%; }
+.sf-energy-orb::after {
+  inset: -15px;
+  border-color: rgba(80, 190, 130, .32);
+  transform: rotate(55deg) scaleY(.58);
+  animation-duration: 7s;
+  animation-direction: reverse;
 }
 
-@keyframes sfWaterWave {
-  from { transform: translateX(-5px) rotate(-5deg); }
-  to { transform: translateX(5px) rotate(5deg); }
+.sf-energy-orb span {
+  width: 13px;
+  height: 13px;
+  position: absolute;
+  top: 16px;
+  left: 19px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .9);
+  filter: blur(2px);
+}
+
+@keyframes sfOrbBreathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+
+  50% {
+    transform: scale(1.07);
+    filter: brightness(1.16);
+  }
+}
+
+@keyframes sfOrbOrbit {
+  from {
+    rotate: 0deg;
+  }
+
+  to {
+    rotate: 360deg;
+  }
 }
 
 /* Payment proof section */
+
 #sfPaymentProofEntry {
-  margin-bottom: 18px !important;
-  padding: 15px !important;
+  margin-bottom: 20px !important;
+  padding: 16px !important;
   border: 1px solid #cfe7d7 !important;
-  border-radius: 16px !important;
+  border-radius: 17px !important;
   background: #f3faf5 !important;
   box-shadow: none !important;
 }
@@ -165,24 +248,49 @@
   border: none !important;
   border-radius: 12px !important;
   min-height: 45px !important;
+  color: #ffffff !important;
+}
+
+/* Messages */
+
+#activationMessage {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 /* Mobile layout */
+
 @media (max-width: 560px) {
   #activationWorkspace .sf-level-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
   }
 
-  .sf-liquid-tube {
-    height: 66px;
-    width: 29px;
+  #activationWorkspace .sf-level-card {
+    padding: 18px 10px !important;
+  }
+
+  #activationWorkspace .sf-price-main {
+    font-size: 1.05rem !important;
+  }
+
+  .sf-energy-orb {
+    width: 65px;
+    height: 65px;
   }
 }
 
-/* Respect reduced motion */
+/* Accessibility */
+
 @media (prefers-reduced-motion: reduce) {
-  .sf-liquid-fill,
-  .sf-liquid-fill::before {
+  .sf-energy-orb,
+  .sf-energy-orb::before,
+  .sf-energy-orb::after {
     animation: none !important;
+  }
+
+  #activationWorkspace .sf-level-card {
+    transition: none !important;
   }
 }
