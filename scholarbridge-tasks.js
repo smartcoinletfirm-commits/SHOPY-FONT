@@ -792,4 +792,706 @@
       </div>
     `;
 
-    const format = target.querySelector('[data-format]')
+    
+    const format = target.querySelector('[data-format]');
+    const textArea = target.querySelector('[data-text-area]');
+    const pdfArea = target.querySelector('[data-pdf-area]');
+
+    function updateFormat() {
+      const isPdf = format.value === 'pdf';
+      textArea.classList.toggle('sftb-hidden', isPdf);
+      pdfArea.classList.toggle('sftb-hidden', !isPdf);
+    }
+
+    format.addEventListener('change', updateFormat);
+    updateFormat();
+
+    target.querySelectorAll('[data-cmd]').forEach(button => {
+      button.addEventListener('click', () => {
+        target.querySelector('[data-work-editor]').focus();
+
+        document.execCommand(
+          button.dataset.cmd,
+          false,
+          button.dataset.value || null
+        );
+      });
+    });
+
+    target.querySelector('[data-action="print"]')
+      .addEventListener('click', () => {
+        const editor = target.querySelector('[data-work-editor]');
+        const content = editor.innerHTML;
+
+        if (!editor.innerText.trim()) {
+          notify('Write your work before exporting it.', true);
+          return;
+        }
+
+        const printWindow = window.open('', '_blank');
+
+        if (!printWindow) {
+          notify('Allow pop-ups to export your work as PDF.', true);
+          return;
+        }
+
+        printWindow.document.write(`
+          <!doctype html>
+          <html>
+            <head>
+              <title>${esc(task.title)}</title>
+              <style>
+                body {
+                  font:12pt/1.65 Arial,sans-serif;
+                  padding:22mm;
+                  color:#111;
+                }
+                img { max-width:100%; }
+              </style>
+            </head>
+            <body>
+              <h1>${esc(task.title)}</h1>
+              ${content}
+            </body>
+          </html>
+        `);
+
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+      });
+
+    const countdown = target.querySelector('[data-countdown]');
+    const submitButton = target.querySelector(
+      '[data-action="submit-work"]'
+    );
+
+    const tick = () => {
+      const remaining = Math.max(
+        0,
+        new Date(claim.expires_at).getTime() - Date.now()
+      );
+
+      const seconds = Math.floor(remaining / 1000);
+      const minutes = Math.floor(seconds / 60);
+      const remainder = seconds % 60;
+
+      countdown.textContent =
+        `${String(minutes).padStart(2, '0')}:` +
+        `${String(remainder).padStart(2, '0')}`;
+
+      if (remaining <= 0) {
+        stopCountdown();
+        countdown.textContent = 'EXPIRED';
+        submitButton.disabled = true;
+
+        notify(
+          'Your 70-minute claim has expired. This task can no longer be submitted.',
+          true
+        );
+
+        db.rpc('sf_scholarbridge_expire_my_task_claims')
+          .then(() => refreshAll())
+          .catch(error => console.error(error));
+      }
+    };
+
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
+
+  async function claimTask(taskId) {
+    const { data, error } = await db.rpc(
+      'sf_scholarbridge_claim_task',
+      { p_task_id: taskId }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success) {
+      throw new Error(data?.message || 'Could not claim this task.');
+    }
+
+    const [taskResult, claimResult] = await Promise.all([
+      db.from('sf_scholarbridge_tasks')
+        .select('*')
+        .eq('id', taskId)
+        .single(),
+
+      db.from('sf_scholarbridge_task_claims')
+        .select('*')
+        .eq('id', data.claim_id)
+        .single()
+    ]);
+
+    if (taskResult.error) throw taskResult.error;
+    if (claimResult.error) throw claimResult.error;
+
+    await openEditor(claimResult.data, taskResult.data);
+  }
+
+  async function resumeClaim(claimId) {
+    const { data: claim, error: claimError } = await db
+      .from('sf_scholarbridge_task_claims')
+      .select('*')
+      .eq('id', claimId)
+      .eq('user_id', currentUserId)
+      .single();
+
+    if (claimError) throw claimError;
+
+    if (claim.status !== 'claimed') {
+      throw new Error('This task claim is no longer active.');
+    }
+
+    if (new Date(claim.expires_at).getTime() <= Date.now()) {
+      await db.rpc('sf_scholarbridge_expire_my_task_claims');
+      throw new Error('Your 70-minute task claim has expired.');
+    }
+
+    const { data: task, error: taskError } = await db
+      .from('sf_scholarbridge_tasks')
+      .select('*')
+      .eq('id', claim.task_id)
+      .single();
+
+    if (taskError) throw taskError;
+
+    await openEditor(claim, task);
+  }
+
+  async function submitWork() {
+    if (!activeClaim || !activeTask) {
+      throw new Error('No active task was found.');
+    }
+
+    if (new Date(activeClaim.expires_at).getTime() <= Date.now()) {
+      await db.rpc('sf_scholarbridge_expire_my_task_claims');
+      throw new Error('Your 70-minute task claim has expired.');
+    }
+
+    const target = document.querySelector(
+      `#${MODULE_ID} [data-sftb-editor]`
+    );
+
+    const format = target.querySelector('[data-format]');
+    const submitButton = target.querySelector(
+      '[data-action="submit-work"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting...';
+
+    try {
+      let args;
+
+      if (format.value === 'text') {
+        const editor = target.querySelector('[data-work-editor]');
+        const content = editor.innerText.trim();
+
+        if (content.length < 20) {
+          throw new Error('Please enter your complete work.');
+        }
+
+        if (/(https?:\/\/|www\.)/i.test(content)) {
+          throw new Error(
+            'External links are not accepted. Submit your actual work as text or PDF.'
+          );
+        }
+
+        args = {
+          p_claim_id: activeClaim.id,
+          p_submission_type: 'text',
+          p_content_text: content,
+          p_pdf_file_path: null
+        };
+      } else {
+        const file = target.querySelector('[data-pdf]').files[0];
+
+        if (!file) {
+          throw new Error('Choose your PDF file first.');
+        }
+
+        if (
+          file.type !== 'application/pdf' ||
+          file.size > 10 * 1024 * 1024
+        ) {
+          throw new Error('Choose a valid PDF no larger than 10 MB.');
+        }
+
+        const safeName = file.name.replace(
+          /[^a-zA-Z0-9._-]/g,
+          '_'
+        );
+
+        const path =
+          `submissions/${currentUserId}/${activeClaim.id}/` +
+          `${Date.now()}-${safeName}`;
+
+        const { error: uploadError } = await db.storage
+          .from(BUCKET)
+          .upload(path, file, {
+            contentType: 'application/pdf',
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        args = {
+          p_claim_id: activeClaim.id,
+          p_submission_type: 'pdf',
+          p_content_text: null,
+          p_pdf_file_path: path
+        };
+      }
+
+      const { data, error } = await db.rpc(
+        'sf_scholarbridge_submit_task',
+        args
+      );
+
+      if (error) throw error;
+
+      if (!data?.success) {
+        throw new Error(
+          data?.message || 'Your submission could not be completed.'
+        );
+      }
+
+      stopCountdown();
+      activeClaim = null;
+      activeTask = null;
+
+      notify('Your task has been submitted successfully and is awaiting admin review.');
+
+      await refreshAll();
+      showPanel('my');
+
+    } catch (error) {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Submit task';
+      throw error;
+    }
+  }
+
+  async function renderAdmin() {
+    const target = document.querySelector(
+      `#${MODULE_ID} [data-sftb-admin]`
+    );
+
+    if (!target) return;
+
+    target.innerHTML = `
+      <div class="sftb-card">
+        <h3>Create ScholarBridge task</h3>
+
+        <form data-create-task>
+          <label>Task title</label>
+          <input name="title" required maxlength="180">
+
+          <label>Category</label>
+          <input name="category" value="General">
+
+          <label>Description</label>
+          <textarea name="description" required></textarea>
+
+          <label>Instructions</label>
+          <textarea name="instructions" required></textarea>
+
+          <label>Reward (USD)</label>
+          <input name="reward_usd"
+                 type="number"
+                 min="0.01"
+                 step="0.01"
+                 required>
+
+          <label>Deadline</label>
+          <input name="deadline"
+                 type="datetime-local"
+                 required>
+
+          <label>Maximum claims</label>
+          <input name="max_claims"
+                 type="number"
+                 min="1"
+                 value="10"
+                 required>
+
+          <label>Required submission format</label>
+          <select name="required_format">
+            <option value="either">PDF or typed text</option>
+            <option value="pdf">PDF only</option>
+            <option value="text">Typed text only</option>
+          </select>
+
+          <label>Task source document (optional PDF)</label>
+          <input name="source_file"
+                 type="file"
+                 accept="application/pdf,.pdf">
+
+          <label>Task preview image (optional)</label>
+          <input name="preview_image"
+                 type="file"
+                 accept="image/png,image/jpeg,image/webp">
+
+          <button class="sftb-btn" type="submit">
+            Create and publish task
+          </button>
+        </form>
+      </div>
+
+      <div class="sftb-card">
+        <h3>Manage ScholarBridge tasks</h3>
+        <div data-admin-task-list>Loading tasks...</div>
+      </div>
+
+      <div class="sftb-card">
+        <h3>Review member submissions</h3>
+        <div data-admin-submission-list>Loading submissions...</div>
+      </div>
+    `;
+
+    const createForm = target.querySelector('[data-create-task]');
+
+    createForm.addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const button = createForm.querySelector('[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Creating task...';
+
+      let createdTaskId = null;
+
+      try {
+        const form = new FormData(createForm);
+
+        const title = String(form.get('title') || '').trim();
+        const category = String(form.get('category') || 'General').trim();
+        const description = String(form.get('description') || '').trim();
+        const instructions = String(form.get('instructions') || '').trim();
+        const reward = Number(form.get('reward_usd'));
+        const deadlineValue = form.get('deadline');
+        const deadline = new Date(deadlineValue);
+        const maxClaims = Number(form.get('max_claims'));
+        const requiredFormat = String(
+          form.get('required_format') || 'either'
+        );
+
+        if (!title || !description || !instructions) {
+          throw new Error('Complete the title, description and instructions.');
+        }
+
+        if (!Number.isFinite(reward) || reward <= 0) {
+          throw new Error('Enter a valid task reward.');
+        }
+
+        if (!Number.isInteger(maxClaims) || maxClaims < 1) {
+          throw new Error('Maximum claims must be at least 1.');
+        }
+
+        if (
+          !deadlineValue ||
+          Number.isNaN(deadline.getTime()) ||
+          deadline.getTime() <= Date.now()
+        ) {
+          throw new Error('Choose a future deadline.');
+        }
+
+        if (!['either', 'pdf', 'text'].includes(requiredFormat)) {
+          throw new Error('Choose a valid submission format.');
+        }
+
+        const { data: task, error: insertError } = await db
+          .from('sf_scholarbridge_tasks')
+          .insert({
+            title,
+            category: category || 'General',
+            description,
+            instructions,
+            reward_usd: reward,
+            deadline: deadline.toISOString(),
+            max_claims: maxClaims,
+            required_format: requiredFormat,
+            status: 'draft',
+            created_by: currentUserId
+          })
+          .select()
+          .single();
+
+        if (insertError) throw insertError;
+
+        createdTaskId = task.id;
+
+        const sourceFile = form.get('source_file');
+        const previewImage = form.get('preview_image');
+
+        if (sourceFile && sourceFile.size > 0) {
+          if (
+            sourceFile.type !== 'application/pdf' ||
+            sourceFile.size > 10 * 1024 * 1024
+          ) {
+            throw new Error('Source document must be a PDF up to 10 MB.');
+          }
+
+          const sourcePath =
+            `tasks/${task.id}/source-${Date.now()}.pdf`;
+
+          const { error } = await db.storage
+            .from(BUCKET)
+            .upload(sourcePath, sourceFile, {
+              contentType: 'application/pdf',
+              upsert: false
+            });
+
+          if (error) throw error;
+
+          const { error: updateError } = await db
+            .from('sf_scholarbridge_tasks')
+            .update({ source_file_path: sourcePath })
+            .eq('id', task.id);
+
+          if (updateError) throw updateError;
+        }
+
+        if (previewImage && previewImage.size > 0) {
+          if (
+            !['image/jpeg', 'image/png', 'image/webp']
+              .includes(previewImage.type) ||
+            previewImage.size > 5 * 1024 * 1024
+          ) {
+            throw new Error('Preview must be JPG, PNG or WEBP up to 5 MB.');
+          }
+
+          const extension =
+            previewImage.type === 'image/png'
+              ? 'png'
+              : previewImage.type === 'image/webp'
+                ? 'webp'
+                : 'jpg';
+
+          const previewPath =
+            `tasks/${task.id}/preview-${Date.now()}.${extension}`;
+
+          const { error } = await db.storage
+            .from(BUCKET)
+            .upload(previewPath, previewImage, {
+              contentType: previewImage.type,
+              upsert: false
+            });
+
+          if (error) throw error;
+
+          const { error: updateError } = await db
+            .from('sf_scholarbridge_tasks')
+            .update({ preview_image_path: previewPath })
+            .eq('id', task.id);
+
+          if (updateError) throw updateError;
+        }
+
+        const { error: publishError } = await db
+          .from('sf_scholarbridge_tasks')
+          .update({ status: 'published' })
+          .eq('id', task.id);
+
+        if (publishError) throw publishError;
+
+        notify('Task created and published successfully.');
+        createForm.reset();
+
+        await loadAdminTasks();
+        await renderTasks(true);
+
+      } catch (error) {
+        console.error('ScholarBridge task creation failed:', error);
+
+        notify(
+          createdTaskId
+            ? `Task was not published. A draft may remain in the admin manager. ${error.message}`
+            : error.message || 'Could not create the task.',
+          true
+        );
+
+        await loadAdminTasks();
+
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Create and publish task';
+      }
+    });
+
+    await loadAdminTasks();
+    await loadAdminSubmissions();
+  }
+
+  async function loadAdminTasks() {
+    const list = document.querySelector(
+      `#${MODULE_ID} [data-admin-task-list]`
+    );
+
+    if (!list) return;
+
+    const { data, error } = await db
+      .from('sf_scholarbridge_tasks')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      list.textContent = `Could not load tasks: ${error.message}`;
+      return;
+    }
+
+    if (!data?.length) {
+      list.textContent = 'No tasks have been created yet.';
+      return;
+    }
+
+    list.innerHTML = data.map(task => `
+      <div class="sftb-row">
+        <strong>${esc(task.title)}</strong>
+        <p>${esc(task.category || 'General')}</p>
+        <p>Reward: ${money(task.reward_usd)}</p>
+        <p>Status: <strong>${esc(task.status)}</strong></p>
+        <p>Deadline: ${esc(new Date(task.deadline).toLocaleString())}</p>
+
+        <div>
+          ${
+            task.status === 'published'
+              ? `<button class="sftb-btn secondary"
+                         data-task-action="paused"
+                         data-task-id="${esc(task.id)}">Pause</button>`
+              : ''
+          }
+
+          ${
+            task.status === 'paused'
+              ? `<button class="sftb-btn"
+                         data-task-action="published"
+                         data-task-id="${esc(task.id)}">Publish</button>`
+              : ''
+          }
+
+          ${
+            task.status !== 'closed'
+              ? `<button class="sftb-btn danger"
+                         data-task-action="closed"
+                         data-task-id="${esc(task.id)}">Close</button>`
+              : ''
+          }
+        </div>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('[data-task-action]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const taskId = button.dataset.taskId;
+        const newStatus = button.dataset.taskAction;
+
+        if (!confirm(`Change this task status to ${newStatus}?`)) {
+          return;
+        }
+
+        button.disabled = true;
+
+        const { error: updateError } = await db
+          .from('sf_scholarbridge_tasks')
+          .update({ status: newStatus })
+          .eq('id', taskId);
+
+        if (updateError) {
+          notify(updateError.message, true);
+          button.disabled = false;
+          return;
+        }
+
+        notify(`Task status changed to ${newStatus}.`);
+
+        await loadAdminTasks();
+        await renderTasks(true);
+      });
+    });
+  }
+
+  async function loadAdminSubmissions() {
+    const list = document.querySelector(
+      `#${MODULE_ID} [data-admin-submission-list]`
+    );
+
+    if (!list) return;
+
+    const { data, error } = await db
+      .from('sf_scholarbridge_task_submissions')
+      .select(`
+        id,
+        task_id,
+        user_id,
+        submission_type,
+        content_text,
+        pdf_file_path,
+        status,
+        feedback,
+        submitted_at,
+        sf_scholarbridge_tasks(title,reward_usd)
+      `)
+      .order('submitted_at', { ascending: false });
+
+    if (error) {
+      list.textContent = `Could not load submissions: ${error.message}`;
+      return;
+    }
+
+    if (!data?.length) {
+      list.textContent = 'No submissions have been received.';
+      return;
+    }
+
+    list.innerHTML = data.map(submission => `
+      <div class="sftb-row">
+        <strong>
+          ${esc(submission.sf_scholarbridge_tasks?.title || 'ScholarBridge task')}
+        </strong>
+
+        <p>Member ID: ${esc(submission.user_id)}</p>
+        <p>Type: ${esc(submission.submission_type)}</p>
+        <p>Status: ${esc(submission.status)}</p>
+        <p>Submitted: ${
+          submission.submitted_at
+            ? esc(new Date(submission.submitted_at).toLocaleString())
+            : 'Not available'
+        }</p>
+
+        ${
+          submission.submission_type === 'text'
+            ? `<pre>${esc(submission.content_text || '')}</pre>`
+            : `<button class="sftb-btn secondary"
+                       data-view-pdf="${esc(submission.id)}">
+                 View submitted PDF
+               </button>`
+        }
+
+        ${
+          submission.status === 'pending_review'
+            ? `
+              <label>Feedback</label>
+              <textarea data-feedback="${esc(submission.id)}"
+                        placeholder="Feedback (required when rejecting)"></textarea>
+
+              <button class="sftb-btn"
+                      data-review="approved"
+                      data-submission-id="${esc(submission.id)}">
+                Approve and pay
+              </button>
+
+              <button class="sftb-btn danger"
+                      data-review="rejected"
+                      data-submission-id="${esc(submission.id)}">
+                Reject
+              </button>
+            `
+            : `<p>Feedback: ${esc(submission.feedback || 'None')}</p>`
+        }
+      </div>
+    `).join('');
+
+    list.querySelectorAll('[data-view-pdf]').forEach(button => {
+      button.addE
