@@ -55,7 +55,7 @@ SF.loadDashboard = async () => {
       ?.classList.add("hidden");
   };
 
-  // Approved members retain the existing dashboard.
+  // APPROVED MEMBERS
   if (
     status === "approved" &&
     typeof SF_originalLoadDashboard === "function"
@@ -67,11 +67,17 @@ SF.loadDashboard = async () => {
 
     const result = await SF_originalLoadDashboard();
 
+    // Load wallet services
     SF.wallet?.addStyles?.();
     SF.wallet?.mount?.();
 
     if (typeof SF.wallet?.render === "function") {
       await SF.wallet.render();
+    }
+
+    // IMPORTANT: Render the actual member workspace
+    if (typeof SF.renderMemberDashboard === "function") {
+      SF.renderMemberDashboard();
     }
 
     return result;
@@ -84,7 +90,7 @@ SF.loadDashboard = async () => {
   show("rejectedWorkspace", false);
   hideReview();
 
-  // Find the latest activation request.
+  // Find the latest activation request
   const requestResult = await db
     .from("activation_requests")
     .select("id,full_name,phone,membership_level,status,created_at")
@@ -100,7 +106,7 @@ SF.loadDashboard = async () => {
     .trim()
     .toLowerCase();
 
-  // Retrieve payment evidence.
+  // Retrieve payment evidence
   const paymentResult = await db
     .from("payment_submissions")
     .select(
@@ -116,7 +122,7 @@ SF.loadDashboard = async () => {
 
   const requestedLevel = Number(request?.membership_level || 0);
 
-  // Only count proof matching the current activation package.
+  // Only count proof matching the current activation package
   const matchingPayments = request
     ? payments.filter(payment => {
         const paymentLevel = Number(
@@ -144,7 +150,7 @@ SF.loadDashboard = async () => {
     String(payment.status || "").trim().toLowerCase() === "rejected"
   );
 
-  // Rejected applications retain their rejection screen.
+  // REJECTED APPLICATIONS
   if (
     status === "rejected" ||
     requestStatus === "rejected" ||
@@ -152,11 +158,8 @@ SF.loadDashboard = async () => {
   ) {
     show("rejectedWorkspace", true);
 
-    const reason =
-      rejectedPayment?.review_reason || "";
-
-    const reviewDate =
-      rejectedPayment?.reviewed_at || "";
+    const reason = rejectedPayment?.review_reason || "";
+    const reviewDate = rejectedPayment?.reviewed_at || "";
 
     put(
       "rejectionDetails",
@@ -179,9 +182,7 @@ Please contact SHOPY FONT support for clarification and the next steps.`
     return;
   }
 
-  // CRITICAL GATE:
-  // No matching submitted proof means Activation page.
-  // This also returns old pending members who never submitted proof.
+  // NO PAYMENT PROOF = RETURN TO ACTIVATION
   if (!request || !validPayment) {
     hideReview();
     show("rejectedWorkspace", false);
@@ -192,7 +193,7 @@ Please contact SHOPY FONT support for clarification and the next steps.`
     return;
   }
 
-  // Proof exists: show the Under Review screen.
+  // PAYMENT PROOF EXISTS = UNDER REVIEW
   let reviewPanel = document.getElementById("sfMembershipReview");
 
   if (!reviewPanel) {
@@ -284,7 +285,6 @@ document.addEventListener("DOMContentLoaded", () => {
       message.includes("submitted successfully")
     ) {
       alreadyNavigated = true;
-
       observer.disconnect();
 
       if (
@@ -302,4 +302,4 @@ document.addEventListener("DOMContentLoaded", () => {
     subtree: true
   });
 });
-                      
+     
