@@ -100,8 +100,6 @@
       color:#fff;
     }
 
-    /* EARNING OPPORTUNITIES */
-
     .sf-earning-opportunities {
       margin-top:16px;
       padding:18px;
@@ -176,8 +174,6 @@
       font-weight:900;
       letter-spacing:.4px;
     }
-
-    /* REFERRALS */
 
     .sf-dash-referral {
       margin-top:16px;
@@ -278,8 +274,6 @@
       color:#174b37;
       font-size:20px;
     }
-
-    /* MEMBER WORKSPACE */
 
     .sf-dash-workspace {
       margin-top:22px;
@@ -463,53 +457,69 @@
   }
 
   function hideApprovedActivationForms() {
-  // Hide package selection and activation sections
-  const activationSections = [
-  ".sf-activation-heading",
-  ".sf-progress",
-  ".sf-package-intro",
-  ".sf-level-grid",
-  ".sf-level-card",
-  "#communityRequestWorkspace",
-  "#sfRegistrationDetails",
-  ".sf-registration-card",
-  "#activationForm"
-];
+    const activationSections = [
+      ".sf-activation-heading",
+      ".sf-progress",
+      ".sf-package-intro",
+      ".sf-level-grid",
+      ".sf-level-card",
+      "#communityRequestWorkspace",
+      "#sfRegistrationDetails",
+      ".sf-registration-card",
+      "#activationForm"
+    ];
 
-  activationSections.forEach(selector => {
-    document.querySelectorAll(
-      `#activationWorkspace ${selector}`
-    ).forEach(element => {
-      element.style.display = "none";
+    activationSections.forEach(selector => {
+      document.querySelectorAll(
+        `#activationWorkspace ${selector}`
+      ).forEach(element => {
+        element.style.display = "none";
+      });
     });
-  });
 
-  // Hide payment proof entry for approved members
-  const proofEntry = $("sfPaymentProofEntry");
+    const proofEntry = $("sfPaymentProofEntry");
 
-  if (proofEntry) {
-    proofEntry.style.display = "none";
+    if (proofEntry) {
+      proofEntry.style.display = "none";
+    }
+
+    const dashboard = $("approvedDashboard");
+
+    if (dashboard) {
+      dashboard.style.display = "";
+      dashboard.classList.remove("hidden");
+    }
   }
 
-  // Keep the approved dashboard visible
-  const dashboard = $("approvedDashboard");
-
-  if (dashboard) {
-    dashboard.style.display = "";
-    dashboard.classList.remove("hidden");
-  }
-  }
-   
   function render() {
     const root = $("approvedDashboard");
 
-    if (!root || root.classList.contains("hidden")) return;
+    // Never render the member workspace for non-approved accounts.
+    const accountStatus = String(
+      SF.profile?.account_status || ""
+    ).trim().toLowerCase();
+
+    if (!root || accountStatus !== "approved") return;
+
+    // The dashboard is nested inside activationWorkspace.
+    // Make both containers visible before rendering.
+    const parent = $("activationWorkspace");
+
+    if (parent) {
+      parent.style.display = "";
+      parent.classList.remove("hidden");
+    }
+
+    root.style.display = "";
+    root.classList.remove("hidden");
 
     hideApprovedActivationForms();
 
     const oldStats = root.querySelector(".stats-grid");
 
-    if (oldStats) oldStats.style.display = "none";
+    if (oldStats) {
+      oldStats.style.display = "none";
+    }
 
     if ($("sfMemberOverview")) {
       if ($("sfDashWalletValue")) {
@@ -533,6 +543,28 @@
       SF.profile?.full_name || "Member"
     ).trim().split(/\s+/)[0];
 
+    const escapeHTML = value => {
+      if (typeof SF.escapeHtml === "function") {
+        return SF.escapeHtml(value);
+      }
+
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    };
+
+    const escapeAttr = value => {
+      if (typeof SF.escapeAttr === "function") {
+        return SF.escapeAttr(value);
+      }
+
+      return escapeHTML(value);
+    };
+
     const section = document.createElement("section");
     section.id = "sfMemberOverview";
 
@@ -540,7 +572,7 @@
       <div class="sf-dash-welcome">
         <div>
           <small>SHOPY FONT · MEMBER SPACE</small>
-          <h2>Welcome back, ${SF.escapeHtml(name)}.</h2>
+          <h2>Welcome back, ${escapeHTML(name)}.</h2>
           <p>Your global workspace is ready. Choose a service or share your link.</p>
         </div>
         <span class="sf-dash-status">✓ APPROVED MEMBER</span>
@@ -558,51 +590,31 @@
         </article>
       </div>
 
-      <!-- EARNING OPPORTUNITIES -->
       <section class="sf-earning-opportunities">
         <h3>EARNING OPPORTUNITIES</h3>
         <p>Explore ways to earn rewards on SHOPY FONT.</p>
 
         <div class="sf-earning-grid">
-
           <button type="button"
             class="sf-earning-card know"
             data-sf-dashboard-action="know-earn">
-
             <span class="sf-earning-icon">🧠</span>
             <strong>KNOW &amp; EARN</strong>
-
-            <small>
-              Answer questions, test your knowledge
-              and earn USD rewards.
-            </small>
-
-            <span class="sf-earning-cta">
-              START NOW →
-            </span>
+            <small>Answer questions, test your knowledge and earn USD rewards.</small>
+            <span class="sf-earning-cta">START NOW →</span>
           </button>
 
           <button type="button"
             class="sf-earning-card"
             data-sf-dashboard-view="opportunities">
-
             <span class="sf-earning-icon">📣</span>
             <strong>MARKETING PUSH</strong>
-
-            <small>
-              Promote products and submit your promotion
-              for reward review.
-            </small>
-
-            <span class="sf-earning-cta">
-              START PUSH →
-            </span>
+            <small>Promote products and submit your promotion for reward review.</small>
+            <span class="sf-earning-cta">START PUSH →</span>
           </button>
-
         </div>
       </section>
 
-      <!-- REFERRALS -->
       <div class="sf-dash-referral">
         <div class="sf-dash-section-head">
           <div>
@@ -616,20 +628,16 @@
           <input id="sfDashboardReferralLink"
             readonly
             aria-label="Your referral link"
-            value="${SF.escapeAttr(referralLink)}"
+            value="${escapeAttr(referralLink)}"
             placeholder="Your referral link will appear here">
 
           <button type="button"
             class="sf-dash-btn green"
-            data-sf-dashboard-action="copy">
-            Copy link
-          </button>
+            data-sf-dashboard-action="copy">Copy link</button>
 
           <button type="button"
             class="sf-dash-btn"
-            data-sf-dashboard-action="share">
-            Share
-          </button>
+            data-sf-dashboard-action="share">Share</button>
         </div>
 
         <div class="sf-dash-ref-stats">
@@ -637,12 +645,10 @@
             <span>Total sign-ups</span>
             <strong id="sfDashRefTotal">—</strong>
           </article>
-
           <article>
             <span>Eligible / rewarded</span>
             <strong id="sfDashRefConfirmed">—</strong>
           </article>
-
           <article>
             <span>Pending</span>
             <strong id="sfDashRefPending">—</strong>
@@ -650,39 +656,29 @@
         </div>
       </div>
 
-      <!-- MEMBER WORKSPACE -->
       <div class="sf-dash-workspace">
         <h3>Your workspace</h3>
         <p>Quick access to your SHOPY FONT services.</p>
 
         <div class="sf-quick-grid">
-
           ${makeCard("marketplace","▦","Marketplace","Discover products and seller services.")}
-
           ${makeCard("opportunities","↗","Opportunities","Explore campaigns and opportunities.")}
-
           ${makeCard("scholarbridge","✎","ScholarBridge","Access academic support services.")}
-
           ${makeCard("referrals","♧","Referral centre","See your referral activity and link.")}
-
           ${makeCard("tasks","✓","Tasks centre","View tasks and your submissions.")}
 
           <button type="button"
             class="sf-quick-card"
             data-sf-dashboard-action="bonus">
-
             <span class="sf-quick-icon">★</span>
             <strong>Welcome bonus</strong>
-            <small>
-              Open your wallet to view and claim your available welcome bonus.
-            </small>
+            <small>Open your wallet to view and claim your available welcome bonus.</small>
           </button>
 
           ${isCommunityMember() ? `
             <button type="button"
               class="sf-quick-card"
               data-sf-dashboard-action="upgrade">
-
               <span class="sf-quick-icon">↑</span>
               <strong>Upgrade account</strong>
               <small>Choose a full SHOPY FONT membership package.</small>
@@ -692,7 +688,6 @@
           <button type="button"
             class="sf-quick-card"
             data-sf-dashboard-action="wallet">
-
             <span class="sf-quick-icon">$</span>
             <strong>My wallet</strong>
             <small>View your balance and transactions.</small>
@@ -701,12 +696,10 @@
           <button type="button"
             class="sf-quick-card"
             data-sf-dashboard-action="withdraw">
-
             <span class="sf-quick-icon">⇧</span>
             <strong>Withdraw funds</strong>
             <small>Open your withdrawal request form.</small>
           </button>
-
         </div>
       </div>
     `;
@@ -721,13 +714,13 @@
       $("sfDashWalletValue").textContent = getWalletBalance();
     }
 
-        loadReferralNumbers();
+    loadReferralNumbers();
   }
 
-  // Make dashboard renderer accessible
+  // Make the renderer available to activation-status.js.
   SF.renderMemberDashboard = render;
 
-  async function handleDashboardClick(event)  {
+  async function handleDashboardClick(event) {
     const button = event.target.closest(
       "#sfMemberOverview button"
     );
@@ -745,14 +738,7 @@
     button.disabled = true;
 
     try {
-
-      /* ==========================================
-         KNOW & EARN — DIRECT OPEN
-         Does not route through the Tasks Centre.
-      ========================================== */
-
       if (action === "know-earn") {
-
         if (typeof SF.openKnowEarn !== "function") {
           throw new Error(
             "KNOW & EARN is not loaded. Please refresh the page."
@@ -763,10 +749,6 @@
         return;
       }
 
-      /* ==========================================
-         NORMAL DASHBOARD NAVIGATION
-      ========================================== */
-
       if (view) {
         if (typeof SF.navigate !== "function") {
           throw new Error("Navigation is not ready. Reload the page.");
@@ -775,10 +757,6 @@
         await SF.navigate(view);
         return;
       }
-
-      /* ==========================================
-         REFERRAL ACTIONS
-      ========================================== */
 
       if (action === "copy") {
         if (typeof SF.copyReferralLink !== "function") {
@@ -797,10 +775,6 @@
         await SF.shareReferralLink();
         return;
       }
-
-      /* ==========================================
-         WALLET ACTIONS
-      ========================================== */
 
       if (["wallet", "bonus", "withdraw"].includes(action)) {
         const wallet = $("sfWalletPanel");
@@ -845,10 +819,6 @@
         return;
       }
 
-      /* ==========================================
-         COMMUNITY UPGRADE
-      ========================================== */
-
       if (action === "upgrade") {
         const workspace = $("activationWorkspace");
         const details = $("sfRegistrationDetails");
@@ -860,74 +830,4 @@
         }
 
         workspace.style.display = "";
-        workspace.classList.remove("hidden");
-
-        details.style.display = "";
-        details.classList.remove("hidden");
-
-        details.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-
-        SF.showToast(
-          "Select your full membership package and follow the payment instructions."
-        );
-      }
-
-        } catch (error) {
-      console.error("Dashboard button error:", error);
-
-      SF.showToast(
-        error.message || "This action could not be completed."
-      );
-
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  /* ==========================================
-     INSTALL DASHBOARD
-  ========================================== */
-
-  function install() {
-
-    if (!SF.__memberDashboardClickHandler) {
-      document.addEventListener(
-        "click",
-        handleDashboardClick,
-        true
-      );
-
-      SF.__memberDashboardClickHandler = true;
-    }
-
-    if (
-      typeof SF.loadDashboard === "function" &&
-      !SF.__updatedMemberDashboardWrapped
-    ) {
-      const originalLoadDashboard = SF.loadDashboard;
-
-      SF.loadDashboard = async function (...args) {
-        const result = await originalLoadDashboard.apply(this, args);
-        render();
-        return result;
-      };
-
-      SF.__updatedMemberDashboardWrapped = true;
-    }
-
-    render();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      install
-    );
-  } else {
-    install();
-  }
-
-})();
+        workspace.
