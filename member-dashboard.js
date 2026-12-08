@@ -819,6 +819,7 @@
         return;
       }
 
+      
       if (action === "upgrade") {
         const workspace = $("activationWorkspace");
         const details = $("sfRegistrationDetails");
@@ -830,4 +831,87 @@
         }
 
         workspace.style.display = "";
-        workspace.
+        workspace.classList.remove("hidden");
+
+        details.style.display = "";
+        details.classList.remove("hidden");
+
+        details.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+        SF.showToast(
+          "Select your full membership package and follow the payment instructions."
+        );
+
+        return;
+      }
+
+    } catch (error) {
+      console.error("Dashboard button error:", error);
+
+      if (typeof SF.showToast === "function") {
+        SF.showToast(
+          error.message || "This action could not be completed."
+        );
+      } else {
+        alert(error.message || "This action could not be completed.");
+      }
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function install() {
+    if (!SF.__memberDashboardClickHandler) {
+      document.addEventListener(
+        "click",
+        handleDashboardClick,
+        true
+      );
+
+      SF.__memberDashboardClickHandler = true;
+    }
+
+    if (
+      typeof SF.loadDashboard === "function" &&
+      !SF.__updatedMemberDashboardWrapped
+    ) {
+      const originalLoadDashboard = SF.loadDashboard;
+
+      SF.loadDashboard = async function (...args) {
+        const result = await originalLoadDashboard.apply(this, args);
+
+        if (
+          String(SF.profile?.account_status || "").toLowerCase() === "approved"
+        ) {
+          render();
+        }
+
+        return result;
+      };
+
+      SF.__updatedMemberDashboardWrapped = true;
+    }
+
+    // Render only when the approved dashboard is ready.
+    if (
+      String(SF.profile?.account_status || "").toLowerCase() === "approved"
+    ) {
+      render();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      install
+    );
+  } else {
+    install();
+  }
+
+})();
+
