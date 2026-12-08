@@ -721,10 +721,13 @@
       $("sfDashWalletValue").textContent = getWalletBalance();
     }
 
-    loadReferralNumbers();
+        loadReferralNumbers();
   }
 
-  async function handleDashboardClick(event) {
+  // Make dashboard renderer accessible
+  SF.renderMemberDashboard = render;
+
+  async function handleDashboardClick(event)  {
     const button = event.target.closest(
       "#sfMemberOverview button"
     );
