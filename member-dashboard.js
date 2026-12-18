@@ -799,4 +799,142 @@
         return;
       }
 
-      if (["wallet",
+            if (["wallet", "bonus", "withdraw"].includes(action)) {
+        const walletPanel = $("sfWalletPanel");
+
+        if (walletPanel) {
+          walletPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+
+        if (action === "bonus") {
+          const bonusButton = $("sfClaimWelcomeBonus");
+
+          if (bonusButton) {
+            bonusButton.click();
+          } else {
+            throw new Error(
+              "Welcome bonus is currently unavailable."
+            );
+          }
+
+          return;
+        }
+
+        if (action === "withdraw") {
+          if (isCommunityMember()) {
+            throw new Error(
+              "Withdrawals are not available for this account."
+            );
+          }
+
+          const withdrawButton = $("sfOpenWithdraw");
+
+          if (withdrawButton) {
+            withdrawButton.click();
+          } else {
+            throw new Error(
+              "Withdrawal panel is currently unavailable."
+            );
+          }
+
+          return;
+        }
+
+        return;
+      }
+
+      if (action === "upgrade") {
+        const services = $("sfAllServices");
+
+        if (services) {
+          services.open = true;
+        }
+
+        const upgradeCard = $("sfMembershipUpgradeCard");
+
+        if (upgradeCard) {
+          upgradeCard.click();
+          return;
+        }
+
+        throw new Error(
+          "Membership upgrade is unavailable. Please refresh the page."
+        );
+      }
+
+    } catch (error) {
+      console.error("Dashboard action error:", error);
+
+      if (typeof SF.showToast === "function") {
+        SF.showToast(
+          error.message || "Unable to complete this action.",
+          "error"
+        );
+      } else {
+        alert(
+          error.message || "Unable to complete this action."
+        );
+      }
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.addEventListener(
+    "click",
+    handleDashboardClick
+  );
+
+  if (typeof SF.loadDashboard === "function") {
+    const originalLoadDashboard = SF.loadDashboard;
+
+    SF.loadDashboard = async function (...args) {
+      const result = await originalLoadDashboard.apply(
+        this,
+        args
+      );
+
+      try {
+        render();
+      } catch (error) {
+        console.error(
+          "Member dashboard rendering error:",
+          error
+        );
+      }
+
+      return result;
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      () => {
+        try {
+          render();
+        } catch (error) {
+          console.error(
+            "Member dashboard initialization error:",
+            error
+          );
+        }
+      },
+      { once: true }
+    );
+  } else {
+    try {
+      render();
+    } catch (error) {
+      console.error(
+        "Member dashboard initialization error:",
+        error
+      );
+    }
+  }
+
+})();
