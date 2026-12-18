@@ -671,6 +671,7 @@
       return;
     }
 
+    
     box.innerHTML = (typeof SF.adminTabs === "function" ? SF.adminTabs() : "") +
       '<p class="sf-upgrade-muted">Loading membership upgrade requests…</p>';
 
@@ -683,5 +684,309 @@
 
       if (error) throw error;
 
-      const ids = [...new Set((requests || []).map(row => row.user_id).filter(Boolean))];
-      let
+      const ids = [
+        ...new Set((requests || []).map(row => row.user_id).filter(Boolean))
+      ];
+
+      let profiles = [];
+
+      if (ids.length) {
+        const result = await db()
+          .from("profiles")
+          .select("id,full_name,email,country")
+          .in("id", ids);
+
+        if (result.error) throw result.error;
+        profiles = result.data || [];
+      }
+
+      const profileMap = new Map(
+        profiles.map(profile => [profile.id, profile])
+      );
+
+      const content = requests?.length ? `
+        <div class="sf-upgrade-admin">
+          <h2>Membership upgrade requests</h2>
+          <p class="sf-upgrade-muted">
+            Review payment evidence before approving a membership upgrade.
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Upgrade</th>
+                <th>Payment</th>
+                <th>Submitted</th>
+                <th>Review</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${requests.map(row => {
+                const profile = profileMap.get(row.user_id) || {};
+                const pending = row.status === "pending_review";
+
+                return `
+                  <tr>
+                    <td>
+                      <strong>${esc(profile.full_name || "Member")}</strong><br>
+                      <small>${esc(profile.email || "")}</small><br>
+                      <small>${esc(profile.country || row.country || "")}</small>
+                    </td>
+
+                    <td>
+                      ${esc(levelName(row.current_level))}
+                      →
+                      <strong>${esc(levelName(row.requested_level))}</strong>
+                    </td>
+
+                    <td>
+                      ${esc(row.payment_provider || "")}<br>
+
+                      ${
+                        row.amount_kes
+                          ? `KES ${Number(row.amount_kes).toLocaleString("en-KE")}<br>`
+                          : ""
+                      }
+
+                      Reference: ${esc(row.payment_reference || "Not provided")}<br>
+
+                      ${
+                        row.proof_path
+                          ? `<button
+                              type="button"
+                              class="sf-upgrade-btn secondary"
+                              data-upgrade-proof="${esc(row.proof_path)}">
+                              View receipt
+                            </button>`
+                          : ""
+                      }
+                    </td>
+
+                    <td>
+                      ${
+                        row.submitted_at
+                          ? new Date(row.submitted_at).toLocaleString()
+                          : "—"
+                      }
+                    </td>
+
+                    <td>
+                      <span class="sf-upgrade-status ${esc(row.status)}">
+                        ${esc(String(row.status || "").replace("_", " "))}
+                      </span>
+
+                      ${
+                        pending
+                          ? `
+                            <textarea
+                              id="sfUpgradeNote_${esc(row.id)}"
+                              placeholder="Optional admin note">
+                            </textarea>
+
+                            <button
+                              type="button"
+                              class="sf-upgrade-btn"
+                              data-upgrade-decision="approved"
+                              data-upgrade-id="${esc(row.id)}">
+                              Approve
+                            </button>
+
+                            <button
+                              type="button"
+                              class="sf-upgrade-btn secondary"
+                              data-upgrade-decision="rejected"
+                              data-upgrade-id="${esc(row.id)}">
+                              Reject
+                            </button>
+                          `
+                          : `
+                            ${
+                              row.admin_note
+                                ? `<p><small>${esc(row.admin_note)}</small></p>`
+                                : ""
+                            }
+                          `
+                      }
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="sf-upgrade-admin">
+          <h2>Membership upgrade requests</h2>
+          <p class="sf-upgrade-muted">
+            There are currently no upgrade requests.
+          </p>
+        </div>
+      `;
+
+      box.innerHTML =
+        (typeof SF.adminTabs === "function" ? SF.adminTabs() : "") +
+        content;
+
+      /* APPROVE AND REJECT REQUESTS */
+
+      box.querySelectorAll("[data-upgrade-decision]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const id = button.dataset.upgradeId;
+          const decision = button.dataset.upgradeDecision;
+
+          const noteElement = box.querySelector(
+            `#sfUpgradeNote_${CSS.escape(id)}`
+          );
+
+          const note = noteElement
+            ? noteElement.value.trim()
+            : "";
+
+          const confirmed = window.confirm(
+            decision === "approved"
+              ? "Confirm that payment has been verified and approve this membership upgrade?"
+              : "Are you sure you want to reject this membership upgrade?"
+          );
+
+          if (!confirmed) return;
+
+          button.disabled = true;
+          button.textContent = "Processing…";
+
+          try {
+            const { data, error } = await db().rpc(
+              "sf_admin_review_membership_upgrade",
+              {
+                p_request_id: id,
+                p_decision: decision,
+                p_admin_note: note || null
+              }
+            );
+
+            if (error) throw error;
+
+            if (!data || data.success !== true) {
+              throw new Error(
+                data?.message || "The review could not be completed."
+              );
+            }
+
+            alert(
+              decision === "approved"
+                ? "Membership upgrade approved successfully."
+                : "Membership upgrade rejected."
+            );
+
+            await renderAdminUpgrades();
+
+          } catch (error) {
+            console.error("Membership upgrade review:", error);
+
+            alert(
+              error.message ||
+              "Could not process this membership upgrade."
+            );
+
+            button.disabled = false;
+            button.textContent =
+              decision === "approved" ? "Approve" : "Reject";
+          }
+        });
+      });
+
+      /* VIEW PRIVATE PAYMENT RECEIPTS */
+
+      box.querySelectorAll("[data-upgrade-proof]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const path = button.dataset.upgradeProof;
+
+          button.disabled = true;
+          button.textContent = "Opening…";
+
+          try {
+            const { data, error } = await db()
+              .storage
+              .from(STORAGE_BUCKET)
+              .createSignedUrl(path, 300);
+
+            if (error) throw error;
+
+            if (!data?.signedUrl) {
+              throw new Error("Receipt link could not be created.");
+            }
+
+            window.open(
+              data.signedUrl,
+              "_blank",
+              "noopener,noreferrer"
+            );
+
+          } catch (error) {
+            console.error("Payment receipt:", error);
+
+            alert(
+              error.message ||
+              "Could not open the payment receipt."
+            );
+
+          } finally {
+            button.disabled = false;
+            button.textContent = "View receipt";
+          }
+        });
+      });
+
+    } catch (error) {
+      console.error("Admin membership upgrades:", error);
+
+      box.innerHTML =
+        (typeof SF.adminTabs === "function" ? SF.adminTabs() : "") +
+        `<p class="sf-upgrade-message error">
+          ${esc(error.message || "Could not load upgrade requests.")}
+        </p>`;
+    }
+  }
+
+  /* INSTALLATION */
+
+  function install() {
+    injectStyles();
+    installAdminTab();
+
+    if (
+      typeof SF.renderMemberDashboard === "function" &&
+      !SF._upgradeDashboardWrapped
+    ) {
+      const originalRender = SF.renderMemberDashboard;
+
+      SF.renderMemberDashboard = function (...args) {
+        const result = originalRender.apply(this, args);
+
+        Promise.resolve(result).finally(() => {
+          addDashboardCard();
+        });
+
+        return result;
+      };
+
+      SF._upgradeDashboardWrapped = true;
+    }
+
+    addDashboardCard();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", install);
+  } else {
+    install();
+  }
+
+  window.addEventListener("load", () => {
+    install();
+    addDashboardCard();
+  });
+
+})();
+
