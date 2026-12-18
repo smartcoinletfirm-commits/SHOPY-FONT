@@ -1211,70 +1211,76 @@
 
           </div>
 
+
 <!-- INTERNATIONAL WITHDRAWAL FORM -->
 <div class="panel" id="withdrawalSection" hidden style="margin-top:20px">
 
   <h2>Withdraw Funds</h2>
-  <p>Select your destination and payout method.</p>
+  <p>Select your country, payout method and amount.</p>
 
-  <form id="withdrawalForm" onsubmit="return false;">
+  <form id="withdrawalForm">
 
     <label for="withdrawCountry">Destination country</label>
     <select id="withdrawCountry" required>
-      <option value="">Loading countries...</option>
+      <option value="">Loading supported countries...</option>
     </select>
 
-    <label for="withdrawCurrency">Destination currency</label>
-    <input id="withdrawCurrency" type="text" readonly
-      placeholder="Selected automatically">
+    <label for="withdrawCurrency">Your payout currency</label>
+    <input id="withdrawCurrency" type="text"
+      readonly placeholder="Selected automatically">
 
     <label for="withdrawMethod">Payout method</label>
     <select id="withdrawMethod" required>
       <option value="">Choose payout method</option>
-      <option value="mobile_money">Mobile Money</option>
-      <option value="bank">Bank Transfer</option>
+      <option value="mpesa">M-Pesa</option>
+      <option value="airtel_money">Airtel Money</option>
+      <option value="mtn_momo">MTN MoMo</option>
       <option value="minipay">MiniPay</option>
+      <option value="bank">Bank Transfer</option>
+      <option value="other">Other supported provider</option>
     </select>
 
-    <label for="withdrawAmount">Amount in destination currency</label>
+    <label for="withdrawAmount">Amount to withdraw</label>
     <input id="withdrawAmount" type="number"
       min="0.01" step="0.01"
-      placeholder="Enter amount" required>
+      placeholder="Enter amount in your local currency"
+      required>
 
     <p id="withdrawUsdEstimate">
-      Estimated USD: $0.00
+      Estimated wallet deduction: $0.00 USD
     </p>
 
     <label for="withdrawAccountName">Account holder name</label>
     <input id="withdrawAccountName" type="text"
       maxlength="120"
-      placeholder="Enter account holder name">
+      autocomplete="name"
+      placeholder="Name registered with your provider">
 
     <label for="withdrawDestinationDetails">
-      Payout details
+      Phone number or bank account details
     </label>
     <textarea id="withdrawDestinationDetails"
       rows="3" maxlength="300"
-      placeholder="Mobile Money number, bank account details, or MiniPay phone/Celo wallet address"
+      placeholder="Enter your payout phone number or bank details. For Other, include the provider name."
       required></textarea>
 
     <p class="muted">
       Minimum withdrawal: $5 USD equivalent.
-      Your main wallet balance is maintained in USD.
+      Your wallet balance is maintained in USD.
+      Normal processing may take up to 24 hours.
     </p>
 
     <button class="btn btn-gold"
-      type="button" id="withdrawSubmitButton">
+      type="submit" id="withdrawSubmitButton">
       Submit Withdrawal Request
     </button>
 
-    <p id="withdrawMessage" role="status"></p>
+    <p id="withdrawMessage" role="status" aria-live="polite"></p>
 
   </form>
 </div>
 <!-- END INTERNATIONAL WITHDRAWAL FORM -->
-          
-      </div>
+
       <!-- END ACTIVATION -->
 
       <!-- PAYMENT PROOF SUBMISSION -->
