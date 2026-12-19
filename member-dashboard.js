@@ -560,3 +560,527 @@
       dashboard.classList.remove("hidden");
     }
   }
+  function render() {
+    const root = $("approvedDashboard");
+
+    const accountStatus = String(
+      SF.profile?.account_status || ""
+    ).trim().toLowerCase();
+
+    if (!root || accountStatus !== "approved") return;
+
+    const parent = $("activationWorkspace");
+
+    if (parent) {
+      parent.style.display = "";
+      parent.classList.remove("hidden");
+    }
+
+    root.style.display = "";
+    root.classList.remove("hidden");
+
+    hideApprovedActivationForms();
+
+    const oldStats = root.querySelector(".stats-grid");
+
+    if (oldStats) {
+      oldStats.style.display = "none";
+    }
+
+    if ($("sfMemberOverview")) {
+      if ($("sfDashWalletValue")) {
+        $("sfDashWalletValue").textContent = getWalletBalance();
+      }
+
+      loadReferralNumbers();
+      return;
+    }
+
+    if (!$("sfMemberDashboardStyles")) {
+      const style = document.createElement("style");
+      style.id = "sfMemberDashboardStyles";
+      style.textContent = styles;
+      document.head.appendChild(style);
+    }
+
+    const referralLink = SF.buildReferralLink?.() || "";
+
+    const name = String(
+      SF.profile?.full_name || "Member"
+    ).trim().split(/\s+/)[0];
+
+    const section = document.createElement("section");
+    section.id = "sfMemberOverview";
+
+    section.innerHTML = `
+      <div class="sf-compact-welcome">
+        <div>
+          <small>SHOPY FONT · MEMBER SPACE</small>
+          <h2>Welcome back, ${escapeHTML(name)}.</h2>
+          <p>Your member workspace is ready.</p>
+        </div>
+        <span class="sf-dash-status">✓ APPROVED</span>
+      </div>
+
+      <div class="sf-compact-wallet">
+        <div>
+          <span class="sf-wallet-label">Available wallet balance</span>
+          <strong class="sf-wallet-value" id="sfDashWalletValue">$0.00</strong>
+        </div>
+
+        <button type="button"
+          class="sf-wallet-action"
+          data-sf-dashboard-action="wallet">
+          My wallet →
+        </button>
+      </div>
+
+      <h3 class="sf-compact-heading">Quick access</h3>
+
+      <div class="sf-main-shortcuts">
+        <button type="button"
+          class="sf-main-shortcut primary"
+          data-sf-dashboard-action="know-earn">
+          <span class="sf-shortcut-icon">🧠</span>
+          <span>
+            <strong>Know & Earn</strong>
+            <small>Learn and earn rewards</small>
+          </span>
+        </button>
+
+        <button type="button"
+          class="sf-main-shortcut"
+          data-sf-dashboard-view="opportunities">
+          <span class="sf-shortcut-icon">↗</span>
+          <span>
+            <strong>Marketing Push</strong>
+            <small>Promote and earn</small>
+          </span>
+        </button>
+      </div>
+
+      <button type="button"
+        class="sf-calendar-launch"
+        data-sf-dashboard-action="money-calendar">
+        <span class="sf-calendar-icon">▦</span>
+        <span>
+          <strong>Money Calendar</strong>
+          <small>Open your earning target, progress and activity graph.</small>
+        </span>
+        <span class="sf-calendar-arrow">→</span>
+      </button>
+
+      <details class="sf-compact-panel" id="sfAllServices">
+        <summary>All services and account tools</summary>
+
+        <div class="sf-panel-content">
+          <div class="sf-quick-grid">
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-view="marketplace">
+              <span class="sf-quick-icon">▦</span>
+              <strong>Marketplace</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-view="opportunities">
+              <span class="sf-quick-icon">↗</span>
+              <strong>Opportunities</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-view="scholarbridge">
+              <span class="sf-quick-icon">✎</span>
+              <strong>ScholarBridge</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-view="referrals">
+              <span class="sf-quick-icon">♧</span>
+              <strong>Referral centre</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-view="tasks">
+              <span class="sf-quick-icon">✓</span>
+              <strong>Tasks centre</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-action="bonus">
+              <span class="sf-quick-icon">★</span>
+              <strong>Welcome bonus</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-action="wallet">
+              <span class="sf-quick-icon">$</span>
+              <strong>My wallet</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-action="withdraw">
+              <span class="sf-quick-icon">⇧</span>
+              <strong>Withdraw funds</strong>
+            </button>
+
+            <button type="button"
+              class="sf-quick-card"
+              data-sf-dashboard-action="upgrade">
+              <span class="sf-quick-icon">↑</span>
+              <strong>Upgrade account</strong>
+            </button>
+
+          </div>
+        </div>
+      </details>
+
+      <details class="sf-compact-panel" id="sfReferralCentre">
+        <summary>Referral centre and sharing link</summary>
+
+        <div class="sf-panel-content">
+          <p class="sf-referral-intro">
+            Share your personal referral link and follow your network's progress.
+          </p>
+
+          <div class="sf-dash-linkrow">
+            <input id="sfDashboardReferralLink"
+              readonly
+              aria-label="Your referral link"
+              value="${escapeAttr(referralLink)}"
+              placeholder="Your referral link will appear here">
+
+            <button type="button"
+              class="sf-dash-btn green"
+              data-sf-dashboard-action="copy">
+              Copy link
+            </button>
+
+            <button type="button"
+              class="sf-dash-btn"
+              data-sf-dashboard-action="share">
+              Share
+            </button>
+          </div>
+
+          <div class="sf-dash-ref-stats">
+            <article>
+              <span>Total sign-ups</span>
+              <strong id="sfDashRefTotal">—</strong>
+            </article>
+
+            <article>
+              <span>Eligible / rewarded</span>
+              <strong id="sfDashRefConfirmed">—</strong>
+            </article>
+
+            <article>
+              <span>Pending</span>
+              <strong id="sfDashRefPending">—</strong>
+            </article>
+          </div>
+        </div>
+      </details>
+    `;
+
+    if (oldStats) {
+      oldStats.insertAdjacentElement("afterend", section);
+    } else {
+      root.prepend(section);
+    }
+
+    if ($("sfDashWalletValue")) {
+      $("sfDashWalletValue").textContent = getWalletBalance();
+    }
+
+    loadReferralNumbers();
+  }
+
+  SF.renderMemberDashboard = render;
+
+  async function openMoneyCalendar() {
+    // Prefer the public entry points supplied by the existing calendar module.
+    const openers = [
+      SF.openMoneyCalendar,
+      SF.openMoneyCalendarWorkspace,
+      SF.showMoneyCalendar,
+      window.openMoneyCalendar
+    ];
+
+    for (const opener of openers) {
+      if (typeof opener === "function") {
+        await opener.call(SF);
+        return;
+      }
+    }
+
+    // Compatibility fallback: locate the calendar section injected by the
+    // existing money-calendar scripts and bring it into view.
+    const selectors = [
+      "#sfMoneyCalendar",
+      "#sfMoneyCalendarWorkspace",
+      "#moneyCalendar",
+      "#moneyCalendarWorkspace",
+      "#money-calendar",
+      "[data-money-calendar]",
+      ".sf-money-calendar",
+      ".money-calendar"
+    ];
+
+    let calendar = null;
+    for (const selector of selectors) {
+      calendar = document.querySelector(selector);
+      if (calendar) break;
+    }
+
+    if (!calendar) {
+      const headings = Array.from(
+        document.querySelectorAll("h1,h2,h3,h4,[role=heading]")
+      );
+      const heading = headings.find(element =>
+        /money\s*calendar/i.test(element.textContent || "")
+      );
+      if (heading) {
+        calendar = heading.closest(
+          "section,article,.panel,.card,[data-section],.workspace"
+        ) || heading;
+      }
+    }
+
+    if (calendar) {
+      calendar.hidden = false;
+      calendar.style.display = "";
+      calendar.classList.remove("hidden");
+      calendar.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    // Last compatibility route for calendar modules registered as a view.
+    if (typeof SF.navigate === "function") {
+      await SF.navigate("money-calendar");
+      return;
+    }
+
+    throw new Error(
+      "Money Calendar is not available yet. Please refresh the page and try again."
+    );
+  }
+
+  async function handleDashboardClick(event) {
+    const button = event.target.closest(
+      "#sfMemberOverview button"
+    );
+
+    if (!button || button.disabled) return;
+
+    const view = button.dataset.sfDashboardView;
+    const action = button.dataset.sfDashboardAction;
+
+    if (!view && !action) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    button.disabled = true;
+
+    try {
+      if (action === "money-calendar") {
+        await openMoneyCalendar();
+        return;
+      }
+
+      if (action === "know-earn") {
+        if (typeof SF.openKnowEarn !== "function") {
+          throw new Error(
+            "KNOW & EARN is not loaded. Please refresh the page."
+          );
+        }
+
+        await SF.openKnowEarn();
+        return;
+      }
+
+      if (view) {
+        if (typeof SF.navigate !== "function") {
+          throw new Error(
+            "Navigation is not ready. Reload the page."
+          );
+        }
+
+        await SF.navigate(view);
+        return;
+      }
+
+      if (action === "copy") {
+        if (typeof SF.copyReferralLink !== "function") {
+          throw new Error("Referral link service is unavailable.");
+        }
+
+        await SF.copyReferralLink();
+        return;
+      }
+
+      if (action === "share") {
+        if (typeof SF.shareReferralLink !== "function") {
+          throw new Error("Referral sharing is unavailable.");
+        }
+
+        await SF.shareReferralLink();
+        return;
+      }
+
+      if (["wallet", "bonus", "withdraw"].includes(action)) {
+        const walletPanel = $("sfWalletPanel");
+
+        if (walletPanel) {
+          walletPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+
+        if (action === "bonus") {
+          const bonusButton = $("sfClaimWelcomeBonus");
+
+          if (bonusButton) {
+            bonusButton.click();
+          } else {
+            throw new Error(
+              "Welcome bonus is currently unavailable."
+            );
+          }
+
+          return;
+        }
+
+        if (action === "withdraw") {
+          if (isCommunityMember()) {
+            throw new Error(
+              "Withdrawals are not available for this account."
+            );
+          }
+
+          const withdrawButton = $("sfOpenWithdraw");
+
+          if (withdrawButton) {
+            withdrawButton.click();
+          } else {
+            throw new Error(
+              "Withdrawal panel is currently unavailable."
+            );
+          }
+
+          return;
+        }
+
+        return;
+      }
+
+      if (action === "upgrade") {
+        const services = $("sfAllServices");
+
+        if (services) {
+          services.open = true;
+        }
+
+        // Prefer the public upgrade-workspace function. The injected card
+        // is optional and may not exist yet when this dashboard is clicked.
+        if (typeof SF.openMembershipUpgradeWorkspace === "function") {
+          await SF.openMembershipUpgradeWorkspace();
+          return;
+        }
+
+        // Compatibility fallback for older membership-upgrades.js builds.
+        const upgradeCard = $("sfMembershipUpgradeCard");
+
+        if (upgradeCard) {
+          upgradeCard.click();
+          return;
+        }
+
+        throw new Error(
+          "Membership upgrade is still loading. Please refresh the page."
+        );
+      }
+
+    } catch (error) {
+      console.error("Dashboard action error:", error);
+
+      if (typeof SF.showToast === "function") {
+        SF.showToast(
+          error.message || "Unable to complete this action.",
+          "error"
+        );
+      } else {
+        alert(
+          error.message || "Unable to complete this action."
+        );
+      }
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.addEventListener(
+    "click",
+    handleDashboardClick
+  );
+
+  if (typeof SF.loadDashboard === "function") {
+    const originalLoadDashboard = SF.loadDashboard;
+
+    SF.loadDashboard = async function (...args) {
+      const result = await originalLoadDashboard.apply(
+        this,
+        args
+      );
+
+      try {
+        render();
+      } catch (error) {
+        console.error(
+          "Member dashboard rendering error:",
+          error
+        );
+      }
+
+      return result;
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      () => {
+        try {
+          render();
+        } catch (error) {
+          console.error(
+            "Member dashboard initialization error:",
+            error
+          );
+        }
+      },
+      { once: true }
+    );
+  } else {
+    try {
+      render();
+    } catch (error) {
+      console.error(
+        "Member dashboard initialization error:",
+        error
+      );
+    }
+  }
+
+})();
