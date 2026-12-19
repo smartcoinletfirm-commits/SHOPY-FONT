@@ -809,5 +809,49 @@
           error.message || "Unable to complete this action.",
           "error"
         );
+      
       } else {
         alert(error.message || "Unable to complete this action.");
+      }
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.addEventListener("click", handleDashboardClick);
+
+  if (typeof SF.loadDashboard === "function") {
+    const originalLoadDashboard = SF.loadDashboard;
+
+    SF.loadDashboard = async function (...args) {
+      const result = await originalLoadDashboard.apply(this, args);
+
+      try {
+        render();
+      } catch (error) {
+        console.error("Member dashboard rendering error:", error);
+      }
+
+      return result;
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        render();
+      } catch (error) {
+        console.error("Member dashboard initialization error:", error);
+      }
+    }, { once: true });
+  } else {
+    try {
+      render();
+    } catch (error) {
+      console.error("Member dashboard initialization error:", error);
+    }
+  }
+
+})();
+
