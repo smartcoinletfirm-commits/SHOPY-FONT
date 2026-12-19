@@ -1,4 +1,3 @@
-
 /* =====================================================
    SHOPY FONT — USD MEMBER WALLET
    Emerald design, USD ledger and wallet transactions
@@ -232,6 +231,13 @@ SF.wallet.render = async () => {
     const balance = document.getElementById("walletBalance");
     if (balance) {
       balance.textContent = SF.wallet.money(wallet.available_usd);
+    }
+
+    // Keep the compact dashboard balance in sync with the official USD wallet.
+    // wallet-currency.js may subsequently convert this display amount.
+    const dashboardBalance = document.getElementById("sfDashWalletValue");
+    if (dashboardBalance) {
+      dashboardBalance.textContent = SF.wallet.money(wallet.available_usd);
     }
 
     const reserved = document.getElementById("walletReserved");
@@ -621,7 +627,7 @@ SF.wallet.addStyles = () => {
 
 SF.wallet.mount = () => {
   const dashboard = document.getElementById("approvedDashboard");
-  if (!dashboard) return;
+  if (!dashboard) return null;
 
   let panel = document.getElementById("sfWalletPanel");
 
@@ -629,15 +635,16 @@ SF.wallet.mount = () => {
     panel = document.createElement("section");
     panel.id = "sfWalletPanel";
     panel.className = "sf-wallet-panel";
-
-    const grid = dashboard.querySelector(".dashboard-grid");
-
-    if (grid) {
-      dashboard.insertBefore(panel, grid);
-    } else {
-      dashboard.appendChild(panel);
-    }
   }
+
+  // Reattach the wallet if dashboard rendering replaced its parent contents.
+  if (panel.parentElement !== dashboard) {
+    const grid = dashboard.querySelector(".dashboard-grid");
+    if (grid) dashboard.insertBefore(panel, grid);
+    else dashboard.appendChild(panel);
+  }
+
+  return panel;
 };
 
 /* WRAP DASHBOARD LOADER SAFELY */
@@ -667,4 +674,3 @@ document.addEventListener("DOMContentLoaded", () => {
   SF.wallet.addStyles();
   SF.wallet.mount();
 });
-   
