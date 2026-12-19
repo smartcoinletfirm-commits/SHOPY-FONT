@@ -1,22 +1,28 @@
 
 /* =====================================================
-   SHOPY FONT — INTERNATIONAL WITHDRAWALS
-   Country/currency loading, USD estimate, secure request,
-   loading overlay and personal notification after 8 seconds.
-   ===================================================== */
+   SHOPY FONT — SIMPLIFIED INTERNATIONAL WITHDRAWALS
+   Three fields: Phone, Provider, Amount
+   Automatic country and currency detection
+   Existing secure RPC and wallet reservation preserved
+===================================================== */
 
 (function () {
   "use strict";
 
   window.SF = window.SF || {};
+  const SF = window.SF;
 
   const MINIMUM_USD = 5;
-  let withdrawalCountries = [];
-  let selectedRate = null;
+  const MINIMUM_KES = 750;
 
-  /* -----------------------------
+  let withdrawalCountry = null;
+  let profilePhone = "";
+  let selectedRate = null;
+  let submitting = false;
+
+  /* =====================================================
      STYLES
-  ----------------------------- */
+  ===================================================== */
 
   function addStyles() {
     if (document.getElementById("sfWithdrawalPopupStyles")) return;
@@ -25,6 +31,72 @@
     style.id = "sfWithdrawalPopupStyles";
 
     style.textContent = `
+      #withdrawalSection .sf-withdraw-form {
+        display: grid;
+        gap: 13px;
+        max-width: 480px;
+      }
+
+      #withdrawalSection .sf-withdraw-form label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: -7px;
+      }
+
+      #withdrawalSection .sf-withdraw-form input,
+      #withdrawalSection .sf-withdraw-form select {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 48px;
+        padding: 12px 14px;
+        border: 1px solid #dbe2ea;
+        border-radius: 12px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 15px;
+        outline: none;
+      }
+
+      #withdrawalSection .sf-withdraw-form input:focus,
+      #withdrawalSection .sf-withdraw-form select:focus {
+        border-color: #2563eb;
+        background: #fff;
+      }
+
+      #withdrawalSection .sf-withdraw-estimate {
+        padding: 12px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #1e40af;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      #withdrawalSection .sf-withdraw-note {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      #withdrawalSection #withdrawSubmitButton {
+        width: 100%;
+        min-height: 48px;
+        border: 0;
+        border-radius: 13px;
+        background: #172554;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      #withdrawalSection #withdrawSubmitButton:disabled {
+        opacity: .6;
+        cursor: wait;
+      }
+
       .sf-wp-overlay {
         position: fixed;
         inset: 0;
@@ -37,27 +109,6 @@
         backdrop-filter: blur(5px);
       }
 
-      .sf-wp-card {
-        width: 100%;
-        max-width: 390px;
-        background: #fff;
-        border-radius: 22px;
-        overflow: hidden;
-        text-align: center;
-        box-shadow: 0 20px 70px rgba(0,0,0,.3);
-        animation: sfWpAppear .3s ease;
-      }
-
-      .sf-wp-spinner {
-        width: 48px;
-        height: 48px;
-        border: 4px solid #dceee7;
-        border-top-color: #059669;
-        border-radius: 50%;
-        animation: sfWpSpin .8s linear infinite;
-        margin: 0 auto 20px;
-      }
-
       .sf-wp-loading-content {
         color: white;
         text-align: center;
@@ -67,7 +118,7 @@
       .sf-wp-loading-content h3 {
         margin: 0 0 8px;
         font-size: 19px;
-        color: #fff;
+        color: white;
       }
 
       .sf-wp-loading-content p {
@@ -75,6 +126,27 @@
         color: #dbeafe;
         font-size: 13px;
         line-height: 1.6;
+      }
+
+      .sf-wp-spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #dceee7;
+        border-top-color: #2563eb;
+        border-radius: 50%;
+        animation: sfWpSpin .8s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      .sf-wp-card {
+        width: 100%;
+        max-width: 390px;
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        text-align: center;
+        box-shadow: 0 20px 70px rgba(0,0,0,.3);
+        animation: sfWpAppear .3s ease;
       }
 
       .sf-wp-image {
@@ -107,7 +179,7 @@
         width: 100%;
         border: 0;
         border-radius: 12px;
-        background: #059669;
+        background: #172554;
         color: white;
         padding: 14px;
         font-weight: 700;
@@ -134,9 +206,22 @@
     document.head.appendChild(style);
   }
 
-  /* -----------------------------
+  /* =====================================================
+     MESSAGES
+  ===================================================== */
+
+  function setMessage(message, success = false) {
+    const holder = document.getElementById("withdrawMessage");
+    if (!holder) return;
+
+    holder.textContent = message;
+    holder.style.color = success ? "#047857" : "#dc2626";
+    holder.style.fontWeight = "600";
+  }
+
+  /* =====================================================
      LOADING OVERLAY
-  ----------------------------- */
+  ===================================================== */
 
   function hideOverlay() {
     document.getElementById("sfWithdrawalOverlay")?.remove();
@@ -160,16 +245,16 @@
 
     const paragraph = document.createElement("p");
     paragraph.textContent =
-      "Your withdrawal request is being submitted securely. Please do not close this page.";
+      "Your withdrawal request is being submitted securely.";
 
     content.append(spinner, heading, paragraph);
     overlay.appendChild(content);
     document.body.appendChild(overlay);
   }
 
-  /* -----------------------------
+  /* =====================================================
      PERSONAL NOTIFICATION
-  ----------------------------- */
+  ===================================================== */
 
   function showNotification(notification) {
     if (!notification || !notification.image_url) return;
@@ -234,119 +319,251 @@
     document.body.appendChild(overlay);
   }
 
-  /* -----------------------------
-     LOAD AVAILABLE COUNTRIES
-  ----------------------------- */
+  /* =====================================================
+     BUILD SIMPLE FORM
+  ===================================================== */
 
-  SF.loadWithdrawalCountries = async function () {
-    const countrySelect =
-      document.getElementById("withdrawCountry");
+  function buildWithdrawalForm() {
+    const section = document.getElementById("withdrawalSection");
+    if (!section) return;
 
-    const currencyInput =
-      document.getElementById("withdrawCurrency");
+    section.innerHTML = `
+      <h2>Withdraw Funds</h2>
 
-    if (!countrySelect) return;
+      <p id="sfWithdrawalCountryLabel"
+         style="font-size:13px;color:#64748b">
+        Detecting your country and currency...
+      </p>
 
-    countrySelect.innerHTML =
-      '<option value="">Loading countries...</option>';
+      <form id="withdrawalForm"
+            class="sf-withdraw-form"
+            onsubmit="return false;">
 
-    try {
-      const db = SF.getClient();
+        <label for="withdrawPhone">
+          Phone number
+        </label>
 
-      const [countryResult, rateResult] = await Promise.all([
-        db.from("sf_withdrawal_countries")
-          .select("country_code,country_name,currency_code,currency_name,is_active")
-          .eq("is_active", true)
-          .order("country_name"),
+        <input
+          id="withdrawPhone"
+          type="tel"
+          inputmode="tel"
+          maxlength="30"
+          autocomplete="tel"
+          placeholder="Enter payment phone number"
+          required>
 
-        db.from("sf_currency_rates")
-          .select("currency_code,rate")
-          .eq("is_active", true)
-      ]);
+        <label for="withdrawMethod">
+          Payment provider
+        </label>
 
-      if (countryResult.error) throw countryResult.error;
-      if (rateResult.error) throw rateResult.error;
+        <select id="withdrawMethod" required>
+          <option value="">Choose provider</option>
+          <option value="mpesa">M-Pesa</option>
+          <option value="airtel_money">Airtel Money</option>
+          <option value="mtn_momo">MTN Mobile Money</option>
+          <option value="minipay">MiniPay</option>
+          <option value="other">Other supported provider</option>
+        </select>
 
-      const rates = new Map(
-        (rateResult.data || []).map(rate => [
-          String(rate.currency_code).toUpperCase(),
-          Number(rate.rate)
-        ])
-      );
+        <label for="withdrawAmount">
+          Amount (<span id="sfWithdrawCurrency">Local currency</span>)
+        </label>
 
-      withdrawalCountries = (countryResult.data || [])
-        .filter(country => {
-          const rate = rates.get(
-            String(country.currency_code).toUpperCase()
-          );
+        <input
+          id="withdrawAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="Enter withdrawal amount"
+          required>
 
-          return Number.isFinite(rate) && rate > 0;
-        })
-        .map(country => ({
-          ...country,
-          rate: rates.get(
-            String(country.currency_code).toUpperCase()
-          )
-        }));
+        <div id="withdrawUsdEstimate"
+             class="sf-withdraw-estimate">
+          Estimated USD deduction: $0.00
+        </div>
 
-      countrySelect.innerHTML =
-        '<option value="">Choose your country</option>';
+        <p class="sf-withdraw-note">
+          Minimum withdrawal is KES 750 for Kenya.
+          Other countries require at least $5 USD equivalent.
+          Your wallet balance is maintained in USD.
+        </p>
 
-      withdrawalCountries.forEach(country => {
-        const option = document.createElement("option");
-        option.value = country.country_code;
-        option.textContent = country.country_name;
-        countrySelect.appendChild(option);
-      });
+        <button
+          class="btn"
+          type="button"
+          id="withdrawSubmitButton">
+          Submit Withdrawal Request
+        </button>
 
-      if (!withdrawalCountries.length) {
-        countrySelect.innerHTML =
-          '<option value="">No withdrawal countries available</option>';
-      }
+        <p id="withdrawMessage" role="status"></p>
 
-      if (currencyInput) currencyInput.value = "";
+      </form>
+    `;
 
-      selectedRate = null;
+    const phoneInput = document.getElementById("withdrawPhone");
 
-    } catch (error) {
-      console.error("Withdrawal countries error:", error);
-
-      countrySelect.innerHTML =
-        '<option value="">Could not load countries</option>';
-
-      if (currencyInput) currencyInput.value = "";
+    if (phoneInput) {
+      phoneInput.value = profilePhone || "";
     }
-  };
+  }
 
-  /* -----------------------------
-     COUNTRY SELECTION
-  ----------------------------- */
+  /* =====================================================
+     LOAD MEMBER COUNTRY AND CURRENCY
+  ===================================================== */
 
-  function updateSelectedCountry() {
-    const countrySelect =
-      document.getElementById("withdrawCountry");
+  async function loadWithdrawalCountry() {
+    const db = SF.getClient();
 
-    const currencyInput =
-      document.getElementById("withdrawCurrency");
+    if (!db) throw new Error("Database connection unavailable.");
 
-    const country = withdrawalCountries.find(
-      item => item.country_code === countrySelect?.value
+    const {
+      data: authData,
+      error: authError
+    } = await db.auth.getUser();
+
+    if (authError) throw authError;
+
+    const user = authData?.user;
+
+    if (!user) {
+      throw new Error("Please sign in again.");
+    }
+
+    const {
+      data: profile,
+      error: profileError
+    } = await db
+      .from("profiles")
+      .select("country,phone")
+      .eq("id", user.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    if (!profile?.country) {
+      throw new Error("Your profile country is missing.");
+    }
+
+    profilePhone = profile.phone || "";
+
+    const {
+      data: countries,
+      error: countryError
+    } = await db
+      .from("sf_withdrawal_countries")
+      .select(
+        "country_code,country_name,currency_code,currency_name,is_active"
+      )
+      .eq("is_active", true);
+
+    if (countryError) throw countryError;
+
+    const {
+      data: rates,
+      error: rateError
+    } = await db
+      .from("sf_currency_rates")
+      .select("currency_code,exchange_rate_per_usd")
+      .eq("is_active", true);
+
+    if (rateError) throw rateError;
+
+    const profileCountry = String(profile.country)
+      .trim()
+      .toLowerCase();
+
+    const country = (countries || []).find(item => {
+      return (
+        String(item.country_name).trim().toLowerCase() === profileCountry ||
+        String(item.country_code).trim().toLowerCase() === profileCountry
+      );
+    });
+
+    if (!country) {
+      throw new Error(
+        "Withdrawals are not currently available for your profile country."
+      );
+    }
+
+    const rate = (rates || []).find(item =>
+      String(item.currency_code).toUpperCase() ===
+      String(country.currency_code).toUpperCase()
     );
 
-    selectedRate = country || null;
+    const exchangeRate = Number(rate?.exchange_rate_per_usd);
 
-    if (currencyInput) {
-      currencyInput.value = country
-        ? country.currency_code + " — " + country.currency_name
-        : "";
+    if (!Number.isFinite(exchangeRate) || exchangeRate <= 0) {
+      throw new Error(
+        "The withdrawal exchange rate for your country is unavailable."
+      );
+    }
+
+    withdrawalCountry = country;
+
+    selectedRate = {
+      rate: exchangeRate,
+      currency_code: country.currency_code,
+      currency_name: country.currency_name,
+      country_code: country.country_code,
+      country_name: country.country_name
+    };
+
+    const countryLabel =
+      document.getElementById("sfWithdrawalCountryLabel");
+
+    const currencyLabel =
+      document.getElementById("sfWithdrawCurrency");
+
+    if (countryLabel) {
+      countryLabel.textContent =
+        country.country_name + " · " +
+        country.currency_code;
+    }
+
+    if (currencyLabel) {
+      currencyLabel.textContent = country.currency_code;
+    }
+
+    const amountInput =
+      document.getElementById("withdrawAmount");
+
+    if (amountInput) {
+      amountInput.placeholder =
+        "Enter amount in " + country.currency_code;
+    }
+
+    const phoneInput =
+      document.getElementById("withdrawPhone");
+
+    if (phoneInput) {
+      phoneInput.value = profilePhone;
     }
 
     updateUsdEstimate();
   }
 
-  /* -----------------------------
+  /* =====================================================
+     MINIMUM LOCAL AMOUNT
+  ===================================================== */
+
+  function getMinimumLocalAmount() {
+    if (!selectedRate) return Infinity;
+
+    const fiveUsdEquivalent = MINIMUM_USD * selectedRate.rate;
+
+    if (
+      String(selectedRate.currency_code).toUpperCase() === "KES"
+    ) {
+      return Math.max(MINIMUM_KES, fiveUsdEquivalent);
+    }
+
+    return fiveUsdEquivalent;
+  }
+
+  /* =====================================================
      USD ESTIMATE
-  ----------------------------- */
+  ===================================================== */
 
   function updateUsdEstimate() {
     const amountInput =
@@ -364,123 +581,106 @@
       !Number.isFinite(amount) ||
       amount <= 0
     ) {
-      estimate.textContent = "Estimated USD: $0.00";
+      estimate.textContent = "Estimated USD deduction: $0.00";
       return;
     }
 
     const usd = amount / selectedRate.rate;
+    const minimum = getMinimumLocalAmount();
 
     estimate.textContent =
       "Estimated USD deduction: $" + usd.toFixed(2);
 
-    if (usd < MINIMUM_USD) {
+    if (amount < minimum) {
       estimate.textContent +=
-        " — Minimum withdrawal is $5.00.";
+        " — Minimum: " +
+        selectedRate.currency_code + " " +
+        minimum.toFixed(2);
     }
   }
 
-  /* -----------------------------
-     INTERNATIONAL WITHDRAWAL
-  ----------------------------- */
+  /* =====================================================
+     SUBMIT WITHDRAWAL
+  ===================================================== */
 
   SF.submitWithdrawal = async function () {
+    if (submitting) return;
+
     const amountInput =
       document.getElementById("withdrawAmount");
 
-    const countrySelect =
-      document.getElementById("withdrawCountry");
+    const phoneInput =
+      document.getElementById("withdrawPhone");
 
     const methodSelect =
       document.getElementById("withdrawMethod");
 
-    const accountNameInput =
-      document.getElementById("withdrawAccountName");
-
-    const detailsInput =
-      document.getElementById("withdrawDestinationDetails");
-
-    const message =
-      document.getElementById("withdrawMessage");
-
     const button =
       document.getElementById("withdrawSubmitButton");
 
-    if (!SF.currentUser) {
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "Please sign in first."
+    if (!selectedRate || !withdrawalCountry) {
+      setMessage(
+        "Your country and currency could not be detected. Please refresh and try again."
       );
       return;
     }
-
-    if (button?.disabled) return;
 
     const amountLocal = Number(amountInput?.value);
-    const countryCode = countrySelect?.value || "";
+    const phone = phoneInput?.value?.trim() || "";
     const payoutMethod = methodSelect?.value || "";
-    const destinationDetails = detailsInput?.value?.trim() || "";
-    const accountName = accountNameInput?.value?.trim() || "";
 
-    const country = withdrawalCountries.find(
-      item => item.country_code === countryCode
+    if (
+      !Number.isFinite(amountLocal) ||
+      amountLocal <= 0
+    ) {
+      setMessage("Enter a valid withdrawal amount.");
+      return;
+    }
+
+    if (amountLocal < getMinimumLocalAmount()) {
+      setMessage(
+        "Minimum withdrawal is " +
+        selectedRate.currency_code + " " +
+        getMinimumLocalAmount().toFixed(2) + "."
+      );
+      return;
+    }
+
+    if (!/^[0-9+()\s.-]{5,30}$/.test(phone)) {
+      setMessage("Enter a valid phone number.");
+      return;
+    }
+
+    const supportedProviders = [
+      "mpesa",
+      "airtel_money",
+      "mtn_momo",
+      "minipay",
+      "other"
+    ];
+
+    if (!supportedProviders.includes(payoutMethod)) {
+      setMessage("Please select a supported payment provider.");
+      return;
+    }
+
+    const amountUsd = Number(
+      (amountLocal / selectedRate.rate).toFixed(2)
     );
 
-    if (!country) {
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "Please select an available destination country."
-      );
-      return;
-    }
-
-    if (!Number.isFinite(amountLocal) || amountLocal <= 0) {
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "Enter a valid withdrawal amount."
-      );
-      return;
-    }
-
-    const amountUsd = amountLocal / country.rate;
-
     if (amountUsd < MINIMUM_USD) {
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "The minimum withdrawal is $5 USD equivalent."
-      );
+      setMessage("Minimum withdrawal is $5 USD equivalent.");
       return;
     }
 
-    if (!["mobile_money", "bank", "minipay"].includes(payoutMethod)) {
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "Please select a valid payout method."
-      );
-      return;
-    }
-
-    if (destinationDetails.length < 5) {
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "Enter your correct payout details."
-      );
-      return;
-    }
-
-    if (destinationDetails.length > 300) {
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "Your payout details are too long."
-      );
-      return;
-    }
+    submitting = true;
 
     if (button) {
       button.disabled = true;
       button.textContent = "Submitting...";
     }
 
-    if (message) message.textContent = "";
+    setMessage("");
 
     addStyles();
     showLoading();
@@ -494,10 +694,10 @@
         "sf_request_international_withdrawal",
         {
           p_amount_local: amountLocal,
-          p_country_code: countryCode,
+          p_country_code: withdrawalCountry.country_code,
           p_payout_method: payoutMethod,
-          p_destination_details: destinationDetails,
-          p_destination_account_name: accountName || null
+          p_destination_details: phone,
+          p_destination_account_name: null
         }
       );
 
@@ -505,28 +705,28 @@
 
       submittedSuccessfully = true;
 
-      SF.setDashboardMessage(
-        "withdrawMessage",
-        "Your international withdrawal request has been submitted successfully.",
+      hideOverlay();
+
+      setMessage(
+        "Your withdrawal request has been submitted successfully.",
         true
       );
 
       if (amountInput) amountInput.value = "";
-      if (detailsInput) detailsInput.value = "";
-      if (accountNameInput) accountNameInput.value = "";
 
       updateUsdEstimate();
 
     } catch (error) {
-      console.error("International withdrawal error:", error);
+      console.error("Withdrawal submission error:", error);
 
-      SF.setDashboardMessage(
-        "withdrawMessage",
+      hideOverlay();
+
+      setMessage(
         error.message || "Failed to submit withdrawal request."
       );
 
     } finally {
-      hideOverlay();
+      submitting = false;
 
       if (button) {
         button.disabled = false;
@@ -534,9 +734,7 @@
       }
     }
 
-    /* -----------------------------
-       PERSONAL POPUP AFTER 8 SECONDS
-    ----------------------------- */
+    /* PERSONAL NOTIFICATION AFTER 8 SECONDS */
 
     if (!submittedSuccessfully) return;
 
@@ -547,12 +745,15 @@
         const { data, error } = await db.rpc(
           "sf_claim_withdrawal_popup",
           {
-            p_amount: Number(amountUsd.toFixed(2))
+            p_amount: amountUsd
           }
         );
 
         if (error) {
-          console.error("Withdrawal notification error:", error);
+          console.error(
+            "Withdrawal notification error:",
+            error
+          );
           return;
         }
 
@@ -569,15 +770,9 @@
     }, 8000);
   };
 
-  /* -----------------------------
-     EVENT LISTENERS
-  ----------------------------- */
-
-  document.addEventListener("change", event => {
-    if (event.target?.id === "withdrawCountry") {
-      updateSelectedCountry();
-    }
-  });
+  /* =====================================================
+     EVENTS
+  ===================================================== */
 
   document.addEventListener("input", event => {
     if (event.target?.id === "withdrawAmount") {
@@ -585,16 +780,38 @@
     }
   });
 
-  document.addEventListener("DOMContentLoaded", function () {
-    addStyles();
-    SF.loadWithdrawalCountries();
+  document.addEventListener("click", event => {
+    if (event.target?.closest("#withdrawSubmitButton")) {
+      SF.submitWithdrawal();
+    }
   });
 
-  addStyles();
+  /* =====================================================
+     INITIALIZE
+  ===================================================== */
 
-  console.log(
-    "SHOPY FONT international withdrawal system loaded."
-  );
+  async function initialize() {
+    addStyles();
+    buildWithdrawalForm();
 
-})();
-     
+    try {
+      await loadWithdrawalCountry();
+    } catch (error) {
+      console.error("Withdrawal initialization error:", error);
+
+      const label =
+        document.getElementById("sfWithdrawalCountryLabel");
+
+      if (label) {
+        label.textContent =
+          error.message || "Could not load withdrawal settings.";
+        label.style.color = "#dc2626";
+      }
+
+      setMessage(
+        error.message || "Could not initialize withdrawals."
+      );
+    }
+  }
+
+  if (document.readyState ===
