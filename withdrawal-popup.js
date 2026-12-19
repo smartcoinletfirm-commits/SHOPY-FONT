@@ -808,10 +808,26 @@
         label.style.color = "#dc2626";
       }
 
+      
       setMessage(
         error.message || "Could not initialize withdrawals."
       );
     }
   }
 
-  if (document.readyState ===
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initialize,
+      { once: true }
+    );
+  } else {
+    initialize();
+  }
+
+  console.log(
+    "SHOPY FONT simplified withdrawal system loaded."
+  );
+
+})();
+
