@@ -1,7 +1,7 @@
+
 /* =========================================================
-   SHOPY FONT — CLASSIC NAVY MEMBER DASHBOARD
-   Complete replacement.
-   Preserves existing navigation and service integrations.
+   SHOPY FONT — COMPACT NAVY MEMBER DASHBOARD
+   Full replacement: member-dashboard.js
 ========================================================= */
 
 (function () {
@@ -13,439 +13,317 @@
 
   const styles = `
     #sfMemberOverview {
-      --sf-navy: #17263f;
-      --sf-navy-2: #233b5e;
-      --sf-blue: #315d9a;
-      --sf-blue-soft: #eaf0f8;
-      --sf-ivory: #f5f6f8;
-      --sf-white: #ffffff;
-      --sf-text: #202d40;
-      --sf-muted: #778397;
-      --sf-border: #e1e6ed;
-      margin: 12px 0 28px;
-      color: var(--sf-text);
-      font-family: "DM Sans", "Segoe UI", sans-serif;
+      margin: 8px 0 18px;
+      color: #17243b;
+      font-family: "DM Sans", Arial, sans-serif;
     }
 
-    #sfMemberOverview *,
-    #sfMemberOverview *::before,
-    #sfMemberOverview *::after {
+    #sfMemberOverview * {
       box-sizing: border-box;
     }
 
-    #sfMemberOverview .sf-dash-header {
-      position: relative;
-      overflow: hidden;
-      padding: 23px;
-      border-radius: 23px;
-      background: linear-gradient(135deg,#17263f 0%,#243d61 100%);
-      color: #fff;
-      box-shadow: 0 12px 28px rgba(23,38,63,.13);
-    }
-
-    #sfMemberOverview .sf-dash-header::after {
-      content: "";
-      position: absolute;
-      width: 180px;
-      height: 180px;
-      right: -65px;
-      top: -85px;
-      border: 1px solid rgba(255,255,255,.10);
-      border-radius: 50%;
-      box-shadow:
-        0 0 0 22px rgba(255,255,255,.025),
-        0 0 0 45px rgba(255,255,255,.02);
-      pointer-events: none;
-    }
-
-    #sfMemberOverview .sf-brand-line {
-      position: relative;
-      z-index: 1;
+    #sfMemberOverview .sf-welcome {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-    }
-
-    #sfMemberOverview .sf-brand-name {
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 2px;
+      justify-content: space-between;
+      gap: 9px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: linear-gradient(120deg,#101d35,#203b62);
       color: #fff;
     }
 
-    #sfMemberOverview .sf-member-status {
-      padding: 7px 11px;
-      border: 1px solid rgba(255,255,255,.25);
-      border-radius: 12px;
-      background: rgba(255,255,255,.09);
-      color: #e5edf8;
+    #sfMemberOverview .sf-welcome small {
+      display: block;
+      margin-bottom: 4px;
+      color: #b9cbe5;
       font-size: 9px;
       font-weight: 800;
-      letter-spacing: .6px;
+      letter-spacing: 1px;
+    }
+
+    #sfMemberOverview .sf-welcome h2 {
+      margin: 0;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    #sfMemberOverview .sf-welcome p {
+      margin: 3px 0 0;
+      color: #cbd7e8;
+      font-size: 10px;
+    }
+
+    #sfMemberOverview .sf-status {
+      flex-shrink: 0;
+      padding: 5px 8px;
+      border: 1px solid #6682a7;
+      border-radius: 20px;
+      color: #e2edff;
+      font-size: 8px;
+      font-weight: 800;
       white-space: nowrap;
     }
 
-    #sfMemberOverview .sf-welcome-copy {
-      position: relative;
-      z-index: 1;
-      margin-top: 23px;
-    }
-
-    #sfMemberOverview .sf-welcome-copy small {
-      color: #b9c9df;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    #sfMemberOverview .sf-welcome-copy h2 {
-      margin: 7px 0 5px;
-      color: #fff;
-      font-size: clamp(23px,5vw,30px);
-      font-weight: 800;
-      letter-spacing: -.7px;
-    }
-
-    #sfMemberOverview .sf-welcome-copy p {
-      margin: 0;
-      color: #c8d4e5;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    #sfMemberOverview .sf-wallet-card {
-      margin-top: 14px;
-      padding: 19px;
-      border: 1px solid #dce3ed;
-      border-radius: 21px;
-      background: #fff;
-      box-shadow: 0 7px 20px rgba(28,44,68,.045);
-    }
-
-    #sfMemberOverview .sf-wallet-top {
+    #sfMemberOverview .sf-wallet {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 9px;
+      padding: 13px 15px;
+      border: 1px solid #dce4ef;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 3px 12px rgba(20,39,67,.04);
     }
 
     #sfMemberOverview .sf-wallet-label {
       display: block;
-      color: #7a8799;
-      font-size: 10px;
+      color: #718096;
+      font-size: 9px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: .6px;
       text-transform: uppercase;
     }
 
     #sfMemberOverview .sf-wallet-value {
       display: block;
-      margin-top: 7px;
-      color: #17263f;
-      font-size: clamp(27px,6vw,34px);
+      margin-top: 3px;
+      color: #172c4c;
+      font-size: 25px;
       font-weight: 900;
-      letter-spacing: -1px;
-      overflow-wrap: anywhere;
-    }
-
-    #sfMemberOverview .sf-wallet-symbol {
-      width: 43px;
-      height: 43px;
-      flex: 0 0 43px;
-      display: grid;
-      place-items: center;
-      border-radius: 15px;
-      background: #eaf0f8;
-      color: #315d9a;
-      font-size: 21px;
-      font-weight: 800;
-    }
-
-    #sfMemberOverview .sf-wallet-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin-top: 17px;
     }
 
     #sfMemberOverview .sf-wallet-action {
-      min-height: 43px;
-      border: 1px solid #17263f;
-      border-radius: 13px;
-      background: #17263f;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #1d3b64;
       color: #fff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
-      transition: .18s ease;
     }
 
-    #sfMemberOverview .sf-wallet-action.secondary {
-      border-color: #dce3ed;
-      background: #f3f5f8;
-      color: #253b5c;
-    }
-
-    #sfMemberOverview .sf-wallet-action:active,
-    #sfMemberOverview .sf-service-card:active {
-      transform: scale(.98);
-    }
-
-    #sfMemberOverview .sf-section-heading {
-      margin: 23px 2px 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    #sfMemberOverview .sf-section-heading h3 {
-      margin: 0;
-      color: #1d2c43;
-      font-size: 15px;
+    #sfMemberOverview .sf-heading {
+      margin: 14px 0 7px;
+      color: #1a2b47;
+      font-size: 12px;
       font-weight: 850;
     }
 
-    #sfMemberOverview .sf-section-heading small {
-      color: #8994a4;
-      font-size: 10px;
-    }
-
-    #sfMemberOverview .sf-feature-grid {
+    #sfMemberOverview .sf-shortcuts {
       display: grid;
       grid-template-columns: repeat(2,minmax(0,1fr));
-      gap: 11px;
+      gap: 8px;
     }
 
-    #sfMemberOverview .sf-service-card {
+    #sfMemberOverview .sf-shortcut {
       min-width: 0;
-      min-height: 112px;
+      min-height: 61px;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 15px;
-      border: 1px solid #e0e6ee;
-      border-radius: 19px;
+      align-items: center;
+      gap: 9px;
+      padding: 10px;
+      border: 1px solid #dfe6ef;
+      border-radius: 11px;
       background: #fff;
-      color: #1c2d46;
+      color: #172b49;
       text-align: left;
       cursor: pointer;
-      box-shadow: 0 4px 13px rgba(28,44,68,.025);
-      transition: .18s ease;
     }
 
-    #sfMemberOverview .sf-service-card:hover {
-      border-color: #aebed3;
-      background: #fbfcfe;
-      transform: translateY(-2px);
-    }
-
-    #sfMemberOverview .sf-service-card.primary {
-      border-color: #17263f;
-      background: #17263f;
+    #sfMemberOverview .sf-shortcut.primary {
+      border-color: #1c3b64;
+      background: #1c3558;
       color: #fff;
     }
 
-    #sfMemberOverview .sf-service-icon {
-      width: 38px;
-      height: 38px;
+    #sfMemberOverview .sf-shortcut-icon {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
       display: grid;
       place-items: center;
-      border-radius: 13px;
+      border-radius: 9px;
       background: #eaf0f8;
-      color: #315d9a;
-      font-size: 19px;
-      font-weight: 800;
+      color: #25476f;
+      font-size: 15px;
     }
 
-    #sfMemberOverview .primary .sf-service-icon {
-      background: rgba(255,255,255,.13);
+    #sfMemberOverview .sf-shortcut.primary .sf-shortcut-icon {
+      background: #385579;
       color: #fff;
     }
 
-    #sfMemberOverview .sf-service-card strong {
+    #sfMemberOverview .sf-shortcut strong {
       display: block;
-      color: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 850;
     }
 
-    #sfMemberOverview .sf-service-card small {
+    #sfMemberOverview .sf-shortcut small {
       display: block;
-      margin-top: 4px;
-      color: #8290a3;
-      font-size: 10px;
-      line-height: 1.4;
+      margin-top: 3px;
+      color: #8190a4;
+      font-size: 9px;
     }
 
-    #sfMemberOverview .sf-service-card.primary small {
-      color: #c4d1e3;
+    #sfMemberOverview .sf-shortcut.primary small {
+      color: #d1dced;
     }
 
-    #sfMemberOverview .sf-expand-panel {
-      margin-top: 13px;
+    #sfMemberOverview .sf-panel {
+      margin-top: 9px;
       overflow: hidden;
-      border: 1px solid #e0e6ee;
-      border-radius: 17px;
+      border: 1px solid #dfe6ef;
+      border-radius: 11px;
       background: #fff;
     }
 
-    #sfMemberOverview .sf-expand-panel summary {
-      min-height: 54px;
+    #sfMemberOverview .sf-panel summary {
+      min-height: 43px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 15px;
-      color: #233650;
-      font-size: 12px;
+      padding: 11px 13px;
+      color: #1d3558;
+      font-size: 11px;
       font-weight: 850;
       cursor: pointer;
       list-style: none;
     }
 
-    #sfMemberOverview .sf-expand-panel summary::-webkit-details-marker {
+    #sfMemberOverview .sf-panel summary::-webkit-details-marker {
       display: none;
     }
 
-    #sfMemberOverview .sf-expand-panel summary::after {
+    #sfMemberOverview .sf-panel summary::after {
       content: "+";
-      width: 25px;
-      height: 25px;
-      display: grid;
-      place-items: center;
-      border-radius: 9px;
-      background: #edf1f6;
-      color: #315d9a;
-      font-size: 17px;
-      font-weight: 600;
+      color: #45678e;
+      font-size: 18px;
+      font-weight: 500;
     }
 
-    #sfMemberOverview .sf-expand-panel[open] summary::after {
+    #sfMemberOverview .sf-panel[open] summary::after {
       content: "−";
     }
 
     #sfMemberOverview .sf-panel-content {
-      padding: 13px;
-      border-top: 1px solid #edf0f4;
-      background: #fafbfd;
+      padding: 0 11px 11px;
+      border-top: 1px solid #edf1f6;
     }
 
-    #sfMemberOverview .sf-quick-grid {
-      display: grid !important;
-      grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-      gap: 9px !important;
+    #sfMemberOverview .sf-service-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 7px;
+      margin-top: 10px;
     }
 
-    #sfMemberOverview .sf-quick-card {
+    #sfMemberOverview .sf-service {
       min-width: 0;
-      min-height: 59px !important;
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      gap: 9px !important;
-      padding: 10px !important;
-      border: 1px solid #e2e7ef !important;
-      border-radius: 14px !important;
-      background: #fff !important;
-      color: #233650 !important;
-      box-shadow: none !important;
+      min-height: 45px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid #e3e9f0;
+      border-radius: 9px;
+      background: #f8fafd;
+      color: #263b59;
       text-align: left;
       cursor: pointer;
     }
 
-    #sfMemberOverview .sf-quick-icon {
-      width: 32px !important;
-      height: 32px !important;
-      flex: 0 0 32px;
-      display: grid !important;
+    #sfMemberOverview .sf-service-icon {
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      display: grid;
       place-items: center;
-      border-radius: 11px !important;
-      background: #eaf0f8 !important;
-      color: #315d9a !important;
-      font-size: 15px !important;
+      border-radius: 8px;
+      background: #e8eef7;
+      color: #25466d;
+      font-size: 13px;
     }
 
-    #sfMemberOverview .sf-quick-card strong {
-      color: #233650 !important;
-      font-size: 10px !important;
+    #sfMemberOverview .sf-service strong {
+      font-size: 10px;
       font-weight: 800;
     }
 
-    #sfMemberOverview .sf-referral-intro {
-      margin: 0 0 12px;
-      color: #7c899a;
-      font-size: 11px;
-      line-height: 1.6;
+    #sfMemberOverview .sf-referral-text {
+      margin: 10px 0;
+      color: #77869a;
+      font-size: 10px;
+      line-height: 1.5;
     }
 
-    #sfMemberOverview .sf-dash-linkrow {
+    #sfMemberOverview .sf-link-row {
       display: grid;
-      grid-template-columns: minmax(0,1fr) auto auto;
-      gap: 7px;
+      grid-template-columns: 1fr  auto auto;
+      gap: 6px;
     }
 
-    #sfMemberOverview .sf-dash-linkrow input {
+    #sfMemberOverview .sf-link-row input {
       width: 100%;
       min-width: 0;
-      min-height: 41px;
-      padding: 10px;
-      border: 1px solid #dce3ec;
-      border-radius: 12px;
-      background: #f7f9fc;
-      color: #354963;
+      min-height: 35px;
+      padding: 8px;
+      border: 1px solid #dce4ee;
+      border-radius: 8px;
+      background: #f8fafd;
+      color: #344b6a;
       font-size: 10px;
     }
 
-    #sfMemberOverview .sf-dash-btn {
-      min-height: 41px;
-      padding: 10px 12px;
+    #sfMemberOverview .sf-btn {
+      min-height: 35px;
+      padding: 8px 10px;
       border: 0;
-      border-radius: 12px;
-      background: #17263f;
+      border-radius: 8px;
+      background: #203e66;
       color: #fff;
       font-size: 10px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    #sfMemberOverview .sf-dash-btn.secondary {
-      border: 1px solid #dce3ed;
-      background: #eaf0f8;
-      color: #294a76;
+    #sfMemberOverview .sf-btn.light {
+      border: 1px solid #dce5ef;
+      background: #edf2f8;
+      color: #23446b;
     }
 
-    #sfMemberOverview .sf-dash-ref-stats {
+    #sfMemberOverview .sf-ref-stats {
       display: grid;
       grid-template-columns: repeat(3,minmax(0,1fr));
-      gap: 8px;
-      margin-top: 13px;
+      gap: 6px;
+      margin-top: 9px;
     }
 
-    #sfMemberOverview .sf-dash-ref-stats article {
-      min-width: 0;
-      padding: 12px 8px;
-      border: 1px solid #e3e8ef;
-      border-radius: 13px;
-      background: #fff;
+    #sfMemberOverview .sf-ref-stats article {
+      padding: 8px 6px;
+      border: 1px solid #e4eaf1;
+      border-radius: 8px;
+      background: #f8fafd;
     }
 
-    #sfMemberOverview .sf-dash-ref-stats span {
+    #sfMemberOverview .sf-ref-stats span {
       display: block;
-      color: #7d899a;
-      font-size: 9px;
-      line-height: 1.4;
+      color: #78879b;
+      font-size: 8px;
+      line-height: 1.3;
     }
 
-    #sfMemberOverview .sf-dash-ref-stats strong {
+    #sfMemberOverview .sf-ref-stats strong {
       display: block;
-      margin-top: 5px;
-      color: #233d60;
-      font-size: 19px;
+      margin-top: 3px;
+      color: #203e66;
+      font-size: 17px;
       font-weight: 900;
     }
 
@@ -455,44 +333,33 @@
     }
 
     @media(max-width:480px) {
-      #sfMemberOverview .sf-dash-header {
-        padding: 19px;
-        border-radius: 20px;
+      #sfMemberOverview .sf-welcome {
+        padding: 11px 12px;
       }
 
-      #sfMemberOverview .sf-wallet-card {
-        padding: 15px;
-        border-radius: 18px;
+      #sfMemberOverview .sf-welcome h2 {
+        font-size: 17px;
       }
 
-      #sfMemberOverview .sf-feature-grid {
-        gap: 8px;
+      #sfMemberOverview .sf-status {
+        font-size: 7px;
+        padding: 5px 6px;
       }
 
-      #sfMemberOverview .sf-service-card {
-        min-height: 105px;
-        padding: 12px;
-        border-radius: 16px;
+      #sfMemberOverview .sf-wallet {
+        padding: 11px 12px;
       }
 
-      #sfMemberOverview .sf-dash-linkrow {
+      #sfMemberOverview .sf-wallet-value {
+        font-size: 23px;
+      }
+
+      #sfMemberOverview .sf-link-row {
         grid-template-columns: 1fr 1fr;
       }
 
-      #sfMemberOverview .sf-dash-linkrow input {
+      #sfMemberOverview .sf-link-row input {
         grid-column: 1 / -1;
-      }
-
-      #sfMemberOverview .sf-dash-ref-stats {
-        gap: 6px;
-      }
-
-      #sfMemberOverview .sf-dash-ref-stats article {
-        padding: 10px 6px;
-      }
-
-      #sfMemberOverview .sf-dash-ref-stats strong {
-        font-size: 17px;
       }
     }
   `;
@@ -518,17 +385,17 @@
     return escapeHTML(value);
   }
 
+  function getWalletBalance() {
+    const value = $("walletBalance")?.textContent?.trim() || "";
+    return /^\$/.test(value) ? value : "$0.00";
+  }
+
   function isCommunityMember() {
     const type = String(
       SF.profile?.membership_type || ""
     ).toLowerCase();
 
     return ["community", "build_community"].includes(type);
-  }
-
-  function getWalletBalance() {
-    const value = $("walletBalance")?.textContent?.trim() || "";
-    return /^\$/.test(value) ? value : "$0.00";
   }
 
   async function loadReferralNumbers() {
@@ -563,6 +430,7 @@
             String(row.status).toLowerCase() === "registered"
           ).length;
       }
+
     } catch (error) {
       console.warn("Dashboard referral statistics:", error);
     }
@@ -599,20 +467,9 @@
     }
   }
 
-  function installStyles() {
-    let style = $("sfMemberDashboardStyles");
-
-    if (!style) {
-      style = document.createElement("style");
-      style.id = "sfMemberDashboardStyles";
-      document.head.appendChild(style);
-    }
-
-    style.textContent = styles;
-  }
-
   function render() {
     const root = $("approvedDashboard");
+
     const accountStatus = String(
       SF.profile?.account_status || ""
     ).trim().toLowerCase();
@@ -629,19 +486,27 @@
     root.classList.remove("hidden");
 
     hideApprovedActivationForms();
-    installStyles();
 
     const oldStats = root.querySelector(".stats-grid");
     if (oldStats) oldStats.style.display = "none";
 
     if ($("sfMemberOverview")) {
-      const balance = $("sfDashWalletValue");
-      if (balance) balance.textContent = getWalletBalance();
+      $("sfDashWalletValue") &&
+        ($("sfDashWalletValue").textContent = getWalletBalance());
+
       loadReferralNumbers();
       return;
     }
 
+    if (!$("sfMemberDashboardStyles")) {
+      const style = document.createElement("style");
+      style.id = "sfMemberDashboardStyles";
+      style.textContent = styles;
+      document.head.appendChild(style);
+    }
+
     const referralLink = SF.buildReferralLink?.() || "";
+
     const name = String(
       SF.profile?.full_name || "Member"
     ).trim().split(/\s+/)[0];
@@ -650,203 +515,155 @@
     section.id = "sfMemberOverview";
 
     section.innerHTML = `
-      <header class="sf-dash-header">
-        <div class="sf-brand-line">
-          <span class="sf-brand-name">SHOPY FONT</span>
-          <span class="sf-member-status">✓ APPROVED MEMBER</span>
+      <div class="sf-welcome">
+        <div>
+          <small>SHOPY FONT · MEMBER SPACE</small>
+          <h2>Welcome, ${escapeHTML(name)}</h2>
+          <p>Your member workspace is ready.</p>
         </div>
-
-        <div class="sf-welcome-copy">
-          <small>MEMBER DASHBOARD</small>
-          <h2>Welcome back, ${escapeHTML(name)}.</h2>
-          <p>Your account and services are ready.</p>
-        </div>
-      </header>
-
-      <section class="sf-wallet-card">
-        <div class="sf-wallet-top">
-          <div>
-            <span class="sf-wallet-label">Available wallet balance</span>
-            <strong class="sf-wallet-value" id="sfDashWalletValue">$0.00</strong>
-          </div>
-          <span class="sf-wallet-symbol">$</span>
-        </div>
-
-        <div class="sf-wallet-actions">
-          <button type="button"
-            class="sf-wallet-action"
-            data-sf-dashboard-action="wallet">
-            My wallet
-          </button>
-
-          <button type="button"
-            class="sf-wallet-action secondary"
-            data-sf-dashboard-action="withdraw">
-            Withdraw funds
-          </button>
-        </div>
-      </section>
-
-      <div class="sf-section-heading">
-        <h3>Featured services</h3>
-        <small>Your quick access</small>
+        <span class="sf-status">✓ APPROVED</span>
       </div>
 
-      <div class="sf-feature-grid">
+      <div class="sf-wallet">
+        <div>
+          <span class="sf-wallet-label">Available wallet balance</span>
+          <strong class="sf-wallet-value" id="sfDashWalletValue">$0.00</strong>
+        </div>
 
         <button type="button"
-          class="sf-service-card primary"
+          class="sf-wallet-action"
+          data-sf-dashboard-action="wallet">
+          My wallet →
+        </button>
+      </div>
+
+      <h3 class="sf-heading">Quick access</h3>
+
+      <div class="sf-shortcuts">
+        <button type="button"
+          class="sf-shortcut primary"
           data-sf-dashboard-action="know-earn">
-          <span class="sf-service-icon">✦</span>
+          <span class="sf-shortcut-icon">✦</span>
           <span>
             <strong>Know & Earn</strong>
-            <small>Learning and daily rewards</small>
+            <small>Learn and earn rewards</small>
           </span>
         </button>
 
         <button type="button"
-          class="sf-service-card"
+          class="sf-shortcut"
           data-sf-dashboard-view="opportunities">
-          <span class="sf-service-icon">↗</span>
+          <span class="sf-shortcut-icon">↗</span>
           <span>
             <strong>Marketing Push</strong>
             <small>Promote and earn</small>
           </span>
         </button>
-
-        <button type="button"
-          class="sf-service-card"
-          data-sf-dashboard-view="tasks">
-          <span class="sf-service-icon">✓</span>
-          <span>
-            <strong>Tasks Centre</strong>
-            <small>Tasks and submissions</small>
-          </span>
-        </button>
-
-        <button type="button"
-          class="sf-service-card"
-          data-sf-dashboard-view="referrals">
-          <span class="sf-service-icon">♧</span>
-          <span>
-            <strong>Referral Centre</strong>
-            <small>Manage your network</small>
-          </span>
-        </button>
       </div>
 
-      <details class="sf-expand-panel" id="sfAllServices">
+      <details class="sf-panel" id="sfAllServices">
         <summary>All services and account tools</summary>
 
         <div class="sf-panel-content">
-          <div class="sf-quick-grid">
+          <div class="sf-service-grid">
 
-            <button type="button" class="sf-quick-card"
+            <button type="button" class="sf-service"
               data-sf-dashboard-view="marketplace">
-              <span class="sf-quick-icon">▦</span>
+              <span class="sf-service-icon">▦</span>
               <strong>Marketplace</strong>
             </button>
 
-            <button type="button" class="sf-quick-card"
+            <button type="button" class="sf-service"
               data-sf-dashboard-view="opportunities">
-              <span class="sf-quick-icon">↗</span>
+              <span class="sf-service-icon">↗</span>
               <strong>Opportunities</strong>
             </button>
 
-            <button type="button" class="sf-quick-card"
+            <button type="button" class="sf-service"
               data-sf-dashboard-view="scholarbridge">
-              <span class="sf-quick-icon">✎</span>
+              <span class="sf-service-icon">✎</span>
               <strong>ScholarBridge</strong>
             </button>
 
-            <button type="button" class="sf-quick-card"
+            <button type="button" class="sf-service"
               data-sf-dashboard-view="referrals">
-              <span class="sf-quick-icon">♧</span>
+              <span class="sf-service-icon">♧</span>
               <strong>Referral centre</strong>
             </button>
 
-            <button type="button" class="sf-quick-card"
+            <button type="button" class="sf-service"
               data-sf-dashboard-view="tasks">
-              <span class="sf-quick-icon">✓</span>
+              <span class="sf-service-icon">✓</span>
               <strong>Tasks centre</strong>
             </button>
 
-            <button type="button" class="sf-quick-card"
+            <button type="button" class="sf-service"
               data-sf-dashboard-action="bonus">
-              <span class="sf-quick-icon">★</span>
+              <span class="sf-service-icon">★</span>
               <strong>Welcome bonus</strong>
             </button>
 
-            <button type="button" class="sf-quick-card"
-              data-sf-dashboard-action="wallet">
-              <span class="sf-quick-icon">$</span>
-              <strong>My wallet</strong>
+            <button type="button" class="sf-service"
+              data-sf-dashboard-action="withdraw">
+              <span class="sf-service-icon">⇧</span>
+              <strong>Withdraw funds</strong>
             </button>
 
-            
-<button type="button" class="sf-quick-card"
-  data-sf-dashboard-action="withdraw">
-  <span class="sf-quick-icon">⇧</span>
-  <strong>Withdraw funds</strong>
-</button>
+            <button type="button" class="sf-service"
+              data-sf-dashboard-action="upgrade">
+              <span class="sf-service-icon">↑</span>
+              <strong>Upgrade account</strong>
+            </button>
 
-<button type="button" class="sf-quick-card"
-  data-sf-dashboard-action="upgrade">
-  <span class="sf-quick-icon">↑</span>
-  <strong>Upgrade membership</strong>
-</button>
+          </div>
+        </div>
+      </details>
 
-</div>
-</div>
-</details>
+      <details class="sf-panel" id="sfReferralCentre">
+        <summary>Referral centre and sharing link</summary>
 
-<details class="sf-expand-panel" id="sfReferralCentre">
-  <summary>My referral link and statistics</summary>
+        <div class="sf-panel-content">
+          <p class="sf-referral-text">
+            Share your personal link and follow your referral progress.
+          </p>
 
-  <div class="sf-panel-content">
-    <p class="sf-referral-intro">
-      Share your personal referral link and follow your network's progress.
-    </p>
+          <div class="sf-link-row">
+            <input id="sfDashboardReferralLink"
+              readonly
+              aria-label="Your referral link"
+              value="${escapeAttr(referralLink)}"
+              placeholder="Your referral link will appear here">
 
-    <div class="sf-dash-linkrow">
-      <input id="sfDashboardReferralLink"
-        readonly
-        aria-label="Your referral link"
-        value="${escapeAttr(referralLink)}"
-        placeholder="Your referral link will appear here">
+            <button type="button" class="sf-btn light"
+              data-sf-dashboard-action="copy">
+              Copy link
+            </button>
 
-      <button type="button"
-        class="sf-dash-btn secondary"
-        data-sf-dashboard-action="copy">
-        Copy
-      </button>
+            <button type="button" class="sf-btn"
+              data-sf-dashboard-action="share">
+              Share
+            </button>
+          </div>
 
-      <button type="button"
-        class="sf-dash-btn"
-        data-sf-dashboard-action="share">
-        Share
-      </button>
-    </div>
+          <div class="sf-ref-stats">
+            <article>
+              <span>Total sign-ups</span>
+              <strong id="sfDashRefTotal">—</strong>
+            </article>
 
-    <div class="sf-dash-ref-stats">
-      <article>
-        <span>Total sign-ups</span>
-        <strong id="sfDashRefTotal">—</strong>
-      </article>
+            <article>
+              <span>Eligible / rewarded</span>
+              <strong id="sfDashRefConfirmed">—</strong>
+            </article>
 
-      <article>
-        <span>Eligible / rewarded</span>
-        <strong id="sfDashRefConfirmed">—</strong>
-      </article>
-
-      <article>
-        <span>Pending</span>
-        <strong id="sfDashRefPending">—</strong>
-      </article>
-    </div>
-  </div>
-</details>
-`;
+            <article>
+              <span>Pending</span>
+              <strong id="sfDashRefPending">—</strong>
+            </article>
+          </div>
+        </div>
+      </details>
+    `;
 
     if (oldStats) {
       oldStats.insertAdjacentElement("afterend", section);
@@ -854,9 +671,7 @@
       root.prepend(section);
     }
 
-    const balance = $("sfDashWalletValue");
-    if (balance) balance.textContent = getWalletBalance();
-
+    $("sfDashWalletValue").textContent = getWalletBalance();
     loadReferralNumbers();
   }
 
@@ -883,7 +698,7 @@
       if (action === "know-earn") {
         if (typeof SF.openKnowEarn !== "function") {
           throw new Error(
-            "Know & Earn is not loaded. Please refresh the page."
+            "KNOW & EARN is not loaded. Please refresh the page."
           );
         }
 
@@ -893,9 +708,7 @@
 
       if (view) {
         if (typeof SF.navigate !== "function") {
-          throw new Error(
-            "Navigation is not ready. Reload the page."
-          );
+          throw new Error("Navigation is not ready. Reload the page.");
         }
 
         await SF.navigate(view);
@@ -969,10 +782,7 @@
 
       if (action === "upgrade") {
         const services = $("sfAllServices");
-
-        if (services) {
-          services.open = true;
-        }
+        if (services) services.open = true;
 
         if (typeof SF.openMembershipUpgradeWorkspace === "function") {
           await SF.openMembershipUpgradeWorkspace();
@@ -1000,74 +810,4 @@
           "error"
         );
       } else {
-        alert(
-          error.message || "Unable to complete this action."
-        );
-      }
-
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  document.addEventListener(
-    "click",
-    handleDashboardClick
-  );
-
-  if (
-    typeof SF.loadDashboard === "function" &&
-    !SF.__classicNavyDashboardWrapped
-  ) {
-    const originalLoadDashboard = SF.loadDashboard;
-
-    SF.loadDashboard = async function (...args) {
-      const result = await originalLoadDashboard.apply(
-        this,
-        args
-      );
-
-      try {
-        render();
-      } catch (error) {
-        console.error(
-          "Member dashboard rendering:",
-          error
-        );
-      }
-
-      return result;
-    };
-
-    SF.__classicNavyDashboardWrapped = true;
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      () => {
-        try {
-          render();
-        } catch (error) {
-          console.error(
-            "Dashboard initialization:",
-            error
-          );
-        }
-      },
-      { once: true }
-    );
-  } else {
-    try {
-      render();
-    } catch (error) {
-      console.error(
-        "Dashboard initialization:",
-        error
-      );
-    }
-  }
-
-})();
-
-        
+        alert(error.message || "Unable to complete this action.");
