@@ -585,3 +585,168 @@
       target.textContent = "Open wallet to view";
     }
   }
+  async function handleClick(event) {
+    const button = event.target.closest("#sfMemberOverview button");
+    if (!button || button.disabled) return;
+
+    const view = button.dataset.sfView;
+    const action = button.dataset.sfAction;
+    if (!view && !action) return;
+
+    event.preventDefault();
+    button.disabled = true;
+
+    try {
+      if (view) {
+        if (typeof SF.navigate !== "function") {
+          throw new Error("Navigation is not ready. Refresh the page.");
+        }
+        await SF.navigate(view);
+        return;
+      }
+
+      if (action === "know-earn") {
+        if (typeof SF.openKnowEarn !== "function") {
+          throw new Error("Know & Earn is not available. Refresh the page.");
+        }
+        await SF.openKnowEarn();
+        return;
+      }
+
+      if (action === "copy") {
+        if (typeof SF.copyReferralLink !== "function") {
+          throw new Error("Referral link service is unavailable.");
+        }
+        await SF.copyReferralLink();
+        return;
+      }
+
+      if (action === "share") {
+        if (typeof SF.shareReferralLink !== "function") {
+          throw new Error("Referral sharing is unavailable.");
+        }
+        await SF.shareReferralLink();
+        return;
+      }
+
+      if (action === "wallet") {
+        if (!SF.wallet || typeof SF.wallet.mount !== "function") {
+          throw new Error("Wallet is not ready. Please refresh the page.");
+        }
+
+        SF.wallet.mount();
+
+        if (typeof SF.wallet.render === "function") {
+          await SF.wallet.render();
+        }
+
+        const walletPanel = $("sfWalletPanel");
+        if (!walletPanel) {
+          throw new Error("Wallet panel could not be opened.");
+        }
+
+        walletPanel.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+        return;
+      }
+
+      if (action === "withdraw") {
+        if (isCommunityMember()) {
+          throw new Error("Withdrawals are not available for Community accounts.");
+        }
+
+        const wallet = $("sfWalletPanel");
+        wallet?.scrollIntoView({behavior:"smooth",block:"start"});
+
+        window.setTimeout(() => {
+          const control = $("sfOpenWithdraw");
+          if (control) control.click();
+          else notify("Open your wallet to access withdrawals.","error");
+        },250);
+        return;
+      }
+
+      if (action === "bonus") {
+        $("sfWalletPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+
+        window.setTimeout(() => {
+          const claim = $("sfClaimWelcomeBonus");
+          if (claim) claim.click();
+          else notify("Welcome bonus is currently unavailable.","error");
+        },250);
+        return;
+      }
+
+      if (action === "upgrade") {
+        if (typeof SF.openMembershipUpgradeWorkspace === "function") {
+          await SF.openMembershipUpgradeWorkspace();
+          return;
+        }
+
+        const card = $("sfMembershipUpgradeCard");
+        if (card) {
+          card.click();
+          return;
+        }
+
+        throw new Error("Membership upgrade is not ready. Refresh the page.");
+      }
+
+      if (action === "money-calendar") {
+        if (typeof SF.openMoneyCalendar === "function") {
+          await SF.openMoneyCalendar();
+          return;
+        }
+
+        const calendar = document.querySelector(
+          "#sfMoneyCalendar, #moneyCalendarPanel, [data-sf-money-calendar]"
+        );
+
+        if (calendar) {
+          calendar.scrollIntoView({behavior:"smooth",block:"start"});
+          return;
+        }
+
+        throw new Error("Money Calendar is not connected to this dashboard yet.");
+      }
+
+    } catch (error) {
+      console.error("Dashboard action:",error);
+      notify(error.message || "Unable to complete this action.","error");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.addEventListener("click",handleClick);
+
+  SF.renderMemberDashboard = render;
+
+  function install() {
+    if (
+      typeof SF.loadDashboard === "function" &&
+      !SF.__compactDashboardWrapped
+    ) {
+      const original = SF.loadDashboard;
+
+      SF.loadDashboard = async function (...args) {
+        const result = await original.apply(this,args);
+        render();
+        return result;
+      };
+
+      SF.__compactDashboardWrapped = true;
+    }
+
+    render();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded",install,{once:true});
+  } else {
+    install();
+  }
+
+})();
