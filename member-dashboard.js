@@ -783,7 +783,291 @@
               <strong>My wallet</strong>
             </button>
 
-            <button type="button" class="sf-quick-card"
-              data-sf-dashboard-action="withdraw">
-              <span class="sf-quick-icon">⇧</span>
+            
+<button type="button" class="sf-quick-card"
+  data-sf-dashboard-action="withdraw">
+  <span class="sf-quick-icon">⇧</span>
+  <strong>Withdraw funds</strong>
+</button>
+
+<button type="button" class="sf-quick-card"
+  data-sf-dashboard-action="upgrade">
+  <span class="sf-quick-icon">↑</span>
+  <strong>Upgrade membership</strong>
+</button>
+
+</div>
+</div>
+</details>
+
+<details class="sf-expand-panel" id="sfReferralCentre">
+  <summary>My referral link and statistics</summary>
+
+  <div class="sf-panel-content">
+    <p class="sf-referral-intro">
+      Share your personal referral link and follow your network's progress.
+    </p>
+
+    <div class="sf-dash-linkrow">
+      <input id="sfDashboardReferralLink"
+        readonly
+        aria-label="Your referral link"
+        value="${escapeAttr(referralLink)}"
+        placeholder="Your referral link will appear here">
+
+      <button type="button"
+        class="sf-dash-btn secondary"
+        data-sf-dashboard-action="copy">
+        Copy
+      </button>
+
+      <button type="button"
+        class="sf-dash-btn"
+        data-sf-dashboard-action="share">
+        Share
+      </button>
+    </div>
+
+    <div class="sf-dash-ref-stats">
+      <article>
+        <span>Total sign-ups</span>
+        <strong id="sfDashRefTotal">—</strong>
+      </article>
+
+      <article>
+        <span>Eligible / rewarded</span>
+        <strong id="sfDashRefConfirmed">—</strong>
+      </article>
+
+      <article>
+        <span>Pending</span>
+        <strong id="sfDashRefPending">—</strong>
+      </article>
+    </div>
+  </div>
+</details>
+`;
+
+    if (oldStats) {
+      oldStats.insertAdjacentElement("afterend", section);
+    } else {
+      root.prepend(section);
+    }
+
+    const balance = $("sfDashWalletValue");
+    if (balance) balance.textContent = getWalletBalance();
+
+    loadReferralNumbers();
+  }
+
+  SF.renderMemberDashboard = render;
+
+  async function handleDashboardClick(event) {
+    const button = event.target.closest(
+      "#sfMemberOverview button"
+    );
+
+    if (!button || button.disabled) return;
+
+    const view = button.dataset.sfDashboardView;
+    const action = button.dataset.sfDashboardAction;
+
+    if (!view && !action) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    button.disabled = true;
+
+    try {
+      if (action === "know-earn") {
+        if (typeof SF.openKnowEarn !== "function") {
+          throw new Error(
+            "Know & Earn is not loaded. Please refresh the page."
+          );
+        }
+
+        await SF.openKnowEarn();
+        return;
+      }
+
+      if (view) {
+        if (typeof SF.navigate !== "function") {
+          throw new Error(
+            "Navigation is not ready. Reload the page."
+          );
+        }
+
+        await SF.navigate(view);
+        return;
+      }
+
+      if (action === "copy") {
+        if (typeof SF.copyReferralLink !== "function") {
+          throw new Error("Referral link service is unavailable.");
+        }
+
+        await SF.copyReferralLink();
+        return;
+      }
+
+      if (action === "share") {
+        if (typeof SF.shareReferralLink !== "function") {
+          throw new Error("Referral sharing is unavailable.");
+        }
+
+        await SF.shareReferralLink();
+        return;
+      }
+
+      if (["wallet", "bonus", "withdraw"].includes(action)) {
+        const walletPanel = $("sfWalletPanel");
+
+        if (walletPanel) {
+          walletPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+
+        if (action === "bonus") {
+          const bonusButton = $("sfClaimWelcomeBonus");
+
+          if (bonusButton) {
+            bonusButton.click();
+          } else {
+            throw new Error(
+              "Welcome bonus is currently unavailable."
+            );
+          }
+
+          return;
+        }
+
+        if (action === "withdraw") {
+          if (isCommunityMember()) {
+            throw new Error(
+              "Withdrawals are not available for this account."
+            );
+          }
+
+          const withdrawButton = $("sfOpenWithdraw");
+
+          if (withdrawButton) {
+            withdrawButton.click();
+          } else {
+            throw new Error(
+              "Withdrawal panel is currently unavailable."
+            );
+          }
+
+          return;
+        }
+
+        return;
+      }
+
+      if (action === "upgrade") {
+        const services = $("sfAllServices");
+
+        if (services) {
+          services.open = true;
+        }
+
+        if (typeof SF.openMembershipUpgradeWorkspace === "function") {
+          await SF.openMembershipUpgradeWorkspace();
+          return;
+        }
+
+        const upgradeCard = $("sfMembershipUpgradeCard");
+
+        if (upgradeCard) {
+          upgradeCard.click();
+          return;
+        }
+
+        throw new Error(
+          "Membership upgrade is still loading. Please refresh the page."
+        );
+      }
+
+    } catch (error) {
+      console.error("Dashboard action error:", error);
+
+      if (typeof SF.showToast === "function") {
+        SF.showToast(
+          error.message || "Unable to complete this action.",
+          "error"
+        );
+      } else {
+        alert(
+          error.message || "Unable to complete this action."
+        );
+      }
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.addEventListener(
+    "click",
+    handleDashboardClick
+  );
+
+  if (
+    typeof SF.loadDashboard === "function" &&
+    !SF.__classicNavyDashboardWrapped
+  ) {
+    const originalLoadDashboard = SF.loadDashboard;
+
+    SF.loadDashboard = async function (...args) {
+      const result = await originalLoadDashboard.apply(
+        this,
+        args
+      );
+
+      try {
+        render();
+      } catch (error) {
+        console.error(
+          "Member dashboard rendering:",
+          error
+        );
+      }
+
+      return result;
+    };
+
+    SF.__classicNavyDashboardWrapped = true;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      () => {
+        try {
+          render();
+        } catch (error) {
+          console.error(
+            "Dashboard initialization:",
+            error
+          );
+        }
+      },
+      { once: true }
+    );
+  } else {
+    try {
+      render();
+    } catch (error) {
+      console.error(
+        "Dashboard initialization:",
+        error
+      );
+    }
+  }
+
+})();
+
         
