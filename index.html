@@ -1374,5 +1374,98 @@ ategories</option>
               <div id="sfReferenceField" class="hidden">
                 <label>
                   Transaction reference/code
-                  <input type="text" name="payment_reference"
-                    id="sfP
+                                      id="sfPaymentReference"
+                    maxlength="150"
+                    placeholder="Enter transaction reference"
+                    autocomplete="off">
+                </label>
+              </div>
+
+              <div id="sfLinkField" class="hidden">
+                <label>
+                  Shareable payment link
+                  <input type="url"
+                    name="payment_link"
+                    id="sfPaymentLink"
+                    maxlength="1000"
+                    placeholder="https://...">
+                </label>
+              </div>
+
+              <button type="submit"
+                class="btn btn-gold btn-full"
+                id="sfSubmitPaymentProof">
+                Submit payment evidence
+              </button>
+
+              <button type="button"
+                class="btn btn-quiet btn-full"
+                id="sfClosePaymentProof">
+                Cancel
+              </button>
+
+              <p id="sfPaymentProofMessage"
+                class="form-message"
+                role="status"
+                aria-live="polite"></p>
+
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+      <!-- END ACTIVATION WORKSPACE -->
+
+    </section>
+    <!-- END DASHBOARD -->
+
+    <!-- REFERRAL CENTRE -->
+    <section id="referralsView" class="view page-view">
+      <div class="page-heading">
+        <p class="eyebrow">GROW WITH YOUR NETWORK</p>
+        <h1>Referral Centre</h1>
+        <p>Invite people to SHOPY FONT and track your referrals.</p>
+      </div>
+
+      <div id="referralsContent">
+        <div class="empty-state">
+          Your referral information will appear here.
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMINISTRATION -->
+    <section id="adminView" class="view page-view">
+      <div class="page-heading">
+        <p class="eyebrow">PLATFORM MANAGEMENT</p>
+        <h1>Administration</h1>
+        <p>Manage platform operations and member activity.</p>
+      </div>
+
+      <div id="adminContent">
+        <div class="empty-state">
+          Loading administration workspace…
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <strong>SHOPY FONT</strong>
+        <p>Learn. Connect. Grow.</p>
+        <p>
+          Support:
+          <a href="mailto:shopyfont@gmail.com">
+            shopyfont@gmail.com
+          </a>
+        </p>
+        <small>
+          © <span id="year"></span> SHOPY FONT. All rights reserved.
+        </small>
+      </div>
+    </footer>
+
+  </main>
+</body>
+</html>
