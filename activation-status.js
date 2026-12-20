@@ -133,7 +133,7 @@ window.SF = window.SF || {};
       throw new Error("Please sign in to continue.");
     }
 
-    const profile = SF.profile || await SF.loadProfile();
+    const profile = await SF.loadProfile();
 
     if (!profile) {
       throw new Error("Your member profile could not be loaded.");
