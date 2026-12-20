@@ -359,3 +359,327 @@
       console.warn("Referral statistics:", error);
     }
   }
+  function buildDashboardHTML() {
+    const name = escapeHTML(getMemberName());
+    const level = escapeHTML(getMembershipLevel());
+    const referralLink = escapeHTML(getReferralLink());
+
+    return `
+      <section id="sfMemberOverview">
+
+        <header class="sf-welcome">
+          <div>
+            <div class="sf-brand-label">
+              SHOPY FONT · MEMBER SPACE
+            </div>
+            <h2>Welcome, ${name}</h2>
+            <p>Your opportunities are ready.</p>
+          </div>
+
+          <div class="sf-level">${level}</div>
+        </header>
+
+        <h3 class="sf-section-heading">Your services</h3>
+
+        <div class="sf-dashboard-grid">
+
+          <button type="button"
+            class="sf-dashboard-action featured"
+            data-sf-action="know-earn">
+            <span class="sf-dashboard-icon">✦</span>
+            <span class="sf-dashboard-copy">
+              <strong>Know & Earn</strong>
+              <small>Learn and earn rewards</small>
+            </span>
+            <span class="sf-arrow">›</span>
+          </button>
+
+          <button type="button"
+            class="sf-dashboard-action"
+            data-sf-view="opportunities">
+            <span class="sf-dashboard-icon">↗</span>
+            <span class="sf-dashboard-copy">
+              <strong>Marketing Push</strong>
+              <small>Promote opportunities</small>
+            </span>
+            <span class="sf-arrow">›</span>
+          </button>
+
+          <button type="button"
+            class="sf-dashboard-action"
+            data-sf-action="tasks">
+            <span class="sf-dashboard-icon">✓</span>
+            <span class="sf-dashboard-copy">
+              <strong>Tasks Centre</strong>
+              <small>Explore available tasks</small>
+            </span>
+            <span class="sf-arrow">›</span>
+          </button>
+
+          <button type="button"
+            class="sf-dashboard-action"
+            data-sf-view="marketplace">
+            <span class="sf-dashboard-icon">▦</span>
+            <span class="sf-dashboard-copy">
+              <strong>Marketplace</strong>
+              <small>Explore products</small>
+            </span>
+            <span class="sf-arrow">›</span>
+          </button>
+
+          <button type="button"
+            class="sf-dashboard-action"
+            data-sf-view="scholarbridge">
+            <span class="sf-dashboard-icon">✎</span>
+            <span class="sf-dashboard-copy">
+              <strong>ScholarBridge</strong>
+              <small>Academic workspace</small>
+            </span>
+            <span class="sf-arrow">›</span>
+          </button>
+
+          <button type="button"
+            class="sf-dashboard-action"
+            data-sf-view="referrals">
+            <span class="sf-dashboard-icon">♧</span>
+            <span class="sf-dashboard-copy">
+              <strong>Referral Centre</strong>
+              <small>Manage your referrals</small>
+            </span>
+            <span class="sf-arrow">›</span>
+          </button>
+
+          <button type="button"
+            class="sf-dashboard-action upgrade"
+            data-sf-action="upgrade">
+            <span class="sf-dashboard-icon">↑</span>
+            <span class="sf-dashboard-copy">
+              <strong>Upgrade Membership</strong>
+              <small>Explore higher levels</small>
+            </span>
+            <span class="sf-arrow">›</span>
+          </button>
+
+        </div>
+
+        <section class="sf-referral">
+          <h3>Your referral link</h3>
+          <p>
+            Share your link with others and invite them to join SHOPY FONT.
+          </p>
+
+          <input
+            class="sf-referral-link"
+            id="sfDashboardReferralLink"
+            type="text"
+            readonly
+            value="${referralLink}"
+            aria-label="Your referral link"
+          >
+
+          <div class="sf-referral-actions">
+            <button type="button"
+              class="secondary"
+              data-sf-action="copy">
+              Copy link
+            </button>
+
+            <button type="button"
+              data-sf-action="share">
+              Share link
+            </button>
+          </div>
+
+          <div class="sf-referral-stats">
+            <article>
+              <span>Total sign-ups</span>
+              <strong id="sfDashRefTotal">—</strong>
+            </article>
+
+            <article>
+              <span>Eligible / rewarded</span>
+              <strong id="sfDashRefConfirmed">—</strong>
+            </article>
+
+            <article>
+              <span>Pending</span>
+              <strong id="sfDashRefPending">—</strong>
+            </article>
+          </div>
+        </section>
+
+      </section>
+    `;
+  }
+
+  function addDashboardStyles() {
+    if ($("sfMemberDashboardStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "sfMemberDashboardStyles";
+
+    style.textContent = styles + `
+      #sfMemberOverview .sf-dashboard-grid {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+      }
+
+      #sfMemberOverview .sf-dashboard-action {
+        width:100%;
+        min-width:0;
+        min-height:68px;
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px;
+        border:1px solid #e3e9ef;
+        border-radius:13px;
+        background:#fff;
+        color:#1c304b;
+        text-align:left;
+        cursor:pointer;
+        transition:transform .18s ease,
+                   box-shadow .18s ease,
+                   border-color .18s ease;
+      }
+
+      #sfMemberOverview .sf-dashboard-action:hover {
+        transform:translateY(-2px);
+        border-color:#a8d8ba;
+        box-shadow:0 8px 20px rgba(24,73,48,.07);
+      }
+
+      #sfMemberOverview .sf-dashboard-action.featured {
+        border-color:#c9e8d4;
+        background:#f2faf5;
+      }
+
+      #sfMemberOverview .sf-dashboard-action.upgrade {
+        border-color:#d8dff0;
+        background:#f5f7fc;
+      }
+
+      #sfMemberOverview .sf-dashboard-icon {
+        width:37px;
+        height:37px;
+        flex:0 0 37px;
+        display:grid;
+        place-items:center;
+        border-radius:11px;
+        background:#edf5ef;
+        color:#16834b;
+        font-size:17px;
+        font-weight:900;
+      }
+
+      #sfMemberOverview .sf-dashboard-action.upgrade
+      .sf-dashboard-icon {
+        background:#e9eef9;
+        color:#31558a;
+      }
+
+      #sfMemberOverview .sf-dashboard-copy {
+        flex:1;
+        min-width:0;
+      }
+
+      #sfMemberOverview .sf-dashboard-copy strong {
+        display:block;
+        color:#1b304b;
+        font-size:11px;
+        line-height:1.35;
+        font-weight:850;
+      }
+
+      #sfMemberOverview .sf-dashboard-copy small {
+        display:block;
+        margin-top:4px;
+        color:#8190a0;
+        font-size:9px;
+        line-height:1.35;
+      }
+
+      #sfMemberOverview .sf-arrow {
+        color:#8ba096;
+        font-size:21px;
+        line-height:1;
+      }
+
+      @media(max-width:380px) {
+        #sfMemberOverview .sf-dashboard-grid {
+          gap:7px;
+        }
+
+        #sfMemberOverview .sf-dashboard-action {
+          min-height:64px;
+          gap:7px;
+          padding:8px;
+        }
+
+        #sfMemberOverview .sf-dashboard-icon {
+          width:30px;
+          height:30px;
+          flex-basis:30px;
+          border-radius:9px;
+        }
+
+        #sfMemberOverview .sf-dashboard-copy strong {
+          font-size:10px;
+        }
+
+        #sfMemberOverview .sf-dashboard-copy small {
+          font-size:8px;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  async function copyReferralLink() {
+    const input = $("sfDashboardReferralLink");
+    const link = input?.value?.trim();
+
+    if (!link) {
+      throw new Error("Your referral link is not available yet.");
+    }
+
+    if (typeof SF.copyReferralLink === "function") {
+      await SF.copyReferralLink();
+      return;
+    }
+
+    if (!navigator.clipboard?.writeText) {
+      input.focus();
+      input.select();
+      throw new Error("Select and copy your referral link manually.");
+    }
+
+    await navigator.clipboard.writeText(link);
+    notify("Referral link copied successfully.", "success");
+  }
+
+  async function shareReferralLink() {
+    const link = $("sfDashboardReferralLink")?.value?.trim();
+
+    if (!link) {
+      throw new Error("Your referral link is not available yet.");
+    }
+
+    if (typeof SF.shareReferralLink === "function") {
+      await SF.shareReferralLink();
+      return;
+    }
+
+    if (navigator.share) {
+      await navigator.share({
+        title:"Join SHOPY FONT",
+        text:"Join me on SHOPY FONT.",
+        url:link
+      });
+      return;
+    }
+
+    await copyReferralLink();
+  }
