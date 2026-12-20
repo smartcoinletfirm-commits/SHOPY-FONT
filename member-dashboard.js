@@ -1,7 +1,10 @@
+
 /* ======================================================
    SHOPY FONT — MOBILE FIRST NAVY MEMBER DASHBOARD
    Complete replacement: member-dashboard.js
+   Fix: preserve activationWorkspace for approved members.
 ====================================================== */
+
 (function () {
   "use strict";
 
@@ -11,331 +14,155 @@
 
   const styles = `
     #sfMemberOverview {
-      width: 100%;
-      max-width: 760px;
-      margin: 8px auto 22px;
-      padding: 0 2px;
-      color: #192b46;
-      font-family: "DM Sans", Arial, sans-serif;
-      box-sizing: border-box;
-    }
-
-    #sfMemberOverview * { box-sizing: border-box; }
-
-    #sfMemberOverview .sf-top {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      padding:13px 14px;
-      border-radius:14px;
-      background:#14243e;
-      color:#fff;
-    }
-
-    #sfMemberOverview .sf-brand {
-      color:#a9c1df;
-      font-size:9px;
-      font-weight:800;
-      letter-spacing:1.2px;
-    }
-
-    #sfMemberOverview .sf-top h2 {
-      margin:3px 0;
-      color:#fff;
-      font-size:19px;
-      line-height:1.2;
-      font-weight:800;
-    }
-
-    #sfMemberOverview .sf-top p {
-      margin:0;
-      color:#c6d4e6;
-      font-size:10px;
-    }
-
-    #sfMemberOverview .sf-approved {
-      flex-shrink:0;
-      padding:5px 8px;
-      border:1px solid #6685a9;
-      border-radius:20px;
-      color:#e1edff;
-      font-size:8px;
-      font-weight:800;
-    }
-
-    #sfMemberOverview .sf-balance {
-      margin-top:9px;
-      padding:14px;
-      border-radius:14px;
-      background:linear-gradient(125deg,#1b3558,#294b76);
-      color:#fff;
-    }
-
-    #sfMemberOverview .sf-balance-top {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:8px;
-    }
-
-    #sfMemberOverview .sf-balance-label {
-      color:#d0dced;
-      font-size:10px;
-      font-weight:700;
-    }
-
-    #sfMemberOverview .sf-balance-value {
-      display:block;
-      min-height:34px;
-      margin:5px 0 3px;
-      color:#fff;
-      font-size:27px;
-      line-height:1.25;
-      font-weight:900;
-      overflow-wrap:anywhere;
-      font-variant-numeric:tabular-nums;
-    }
-
-    #sfMemberOverview .sf-balance-note {
-      color:#c3d3e7;
-      font-size:9px;
-    }
-
-    #sfMemberOverview .sf-balance-actions {
-      display:flex;
-      gap:7px;
-      margin-top:12px;
-    }
-
-    #sfMemberOverview .sf-balance-actions button {
-      flex:1;
-      min-height:35px;
-      padding:8px;
-      border:1px solid rgba(255,255,255,.2);
-      border-radius:8px;
-      background:#fff;
-      color:#193858;
-      font-size:10px;
-      font-weight:800;
-      cursor:pointer;
-    }
-
-    #sfMemberOverview .sf-balance-actions button.secondary {
-      background:#36577e;
-      color:#fff;
-    }
-
-    #sfMemberOverview .sf-section-title {
-      margin:15px 1px 8px;
-      color:#1a2d49;
-      font-size:12px;
-      font-weight:850;
-    }
-
-    #sfMemberOverview .sf-actions {
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:7px;
-    }
-
-    #sfMemberOverview .sf-action {
-      min-width:0;
-      min-height:57px;
-      display:flex;
-      align-items:center;
-      gap:9px;
-      padding:9px;
-      border:1px solid #e0e6ee;
-      border-radius:10px;
-      background:#fff;
-      color:#213753;
-      text-align:left;
-      cursor:pointer;
-    }
-
-    #sfMemberOverview .sf-action.primary {
-      border-color:#1d3e67;
-      background:#203c61;
-      color:#fff;
-    }
-
-    #sfMemberOverview .sf-action-icon {
-      width:32px;
-      height:32px;
-      flex:0 0 32px;
-      display:grid;
-      place-items:center;
-      border-radius:9px;
-      background:#eaf0f7;
-      color:#254b77;
-      font-size:15px;
-      font-weight:800;
-    }
-
-    #sfMemberOverview .sf-action.primary .sf-action-icon {
-      background:#3b5b80;
-      color:#fff;
-    }
-
-    #sfMemberOverview .sf-action-copy {
-      min-width:0;
-      flex:1;
-    }
-
-    #sfMemberOverview .sf-action strong {
-      display:block;
-      font-size:10px;
-      line-height:1.3;
-      font-weight:850;
-    }
-
-    #sfMemberOverview .sf-action small {
-      display:block;
-      margin-top:3px;
-      color:#8290a2;
-      font-size:8px;
-    }
-
-    #sfMemberOverview .sf-action.primary small {
-      color:#d2deed;
-    }
-
-    #sfMemberOverview .sf-view {
-      display:block;
-      margin-top:3px;
-      color:#52769e;
-      font-size:9px;
-      font-weight:800;
-    }
-
-    #sfMemberOverview .sf-action.primary .sf-view {
-      color:#d8e8fa;
-    }
-
-    #sfMemberOverview .sf-panel {
-      margin-top:8px;
-      overflow:hidden;
-      border:1px solid #e0e6ee;
-      border-radius:10px;
-      background:#fff;
-    }
-
-    #sfMemberOverview .sf-panel summary {
-      min-height:43px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      padding:10px 12px;
-      color:#203c60;
-      font-size:11px;
-      font-weight:850;
-      cursor:pointer;
-      list-style:none;
-    }
-
-    #sfMemberOverview .sf-panel summary::-webkit-details-marker {
-      display:none;
-    }
-
-    #sfMemberOverview .sf-panel summary:after {
-      content:"+";
-      font-size:18px;
-      color:#55779c;
-    }
-
-    #sfMemberOverview .sf-panel[open] summary:after {
-      content:"−";
-    }
-
-    #sfMemberOverview .sf-panel-body {
-      padding:10px;
-      border-top:1px solid #edf0f4;
-    }
-
-    #sfMemberOverview .sf-referral-link {
       width:100%;
-      min-width:0;
-      padding:9px;
-      border:1px solid #dce4ed;
-      border-radius:8px;
-      background:#f7f9fc;
-      color:#344e6d;
-      font-size:10px;
+      max-width:760px;
+      margin:8px auto 22px;
+      padding:0 2px;
+      color:#192b46;
+      font-family:"DM Sans",Arial,sans-serif;
+      box-sizing:border-box;
     }
-
+    #sfMemberOverview * { box-sizing:border-box; }
+    #sfMemberOverview .sf-top {
+      display:flex;align-items:center;justify-content:space-between;
+      gap:8px;padding:13px 14px;border-radius:14px;
+      background:#14243e;color:#fff;
+    }
+    #sfMemberOverview .sf-brand {
+      color:#a9c1df;font-size:9px;font-weight:800;letter-spacing:1.2px;
+    }
+    #sfMemberOverview .sf-top h2 {
+      margin:3px 0;color:#fff;font-size:19px;line-height:1.2;font-weight:800;
+    }
+    #sfMemberOverview .sf-top p {
+      margin:0;color:#c6d4e6;font-size:10px;
+    }
+    #sfMemberOverview .sf-approved {
+      flex-shrink:0;padding:5px 8px;border:1px solid #6685a9;
+      border-radius:20px;color:#e1edff;font-size:8px;font-weight:800;
+    }
+    #sfMemberOverview .sf-balance {
+      margin-top:9px;padding:14px;border-radius:14px;
+      background:linear-gradient(125deg,#1b3558,#294b76);color:#fff;
+    }
+    #sfMemberOverview .sf-balance-top {
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+    }
+    #sfMemberOverview .sf-balance-label {
+      color:#d0dced;font-size:10px;font-weight:700;
+    }
+    #sfMemberOverview .sf-balance-value {
+      display:block;min-height:34px;margin:5px 0 3px;color:#fff;
+      font-size:27px;line-height:1.25;font-weight:900;
+      overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+    }
+    #sfMemberOverview .sf-balance-note {
+      color:#c3d3e7;font-size:9px;
+    }
+    #sfMemberOverview .sf-balance-actions {
+      display:flex;gap:7px;margin-top:12px;
+    }
+    #sfMemberOverview .sf-balance-actions button {
+      flex:1;min-height:35px;padding:8px;border:1px solid #ffffff33;
+      border-radius:8px;background:#fff;color:#193858;
+      font-size:10px;font-weight:800;cursor:pointer;
+    }
+    #sfMemberOverview .sf-balance-actions button.secondary {
+      background:#36577e;color:#fff;
+    }
+    #sfMemberOverview .sf-section-title {
+      margin:15px 1px 8px;color:#1a2d49;font-size:12px;font-weight:850;
+    }
+    #sfMemberOverview .sf-actions {
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+    }
+    #sfMemberOverview .sf-action {
+      min-width:0;min-height:57px;display:flex;align-items:center;gap:9px;
+      padding:9px;border:1px solid #e0e6ee;border-radius:10px;
+      background:#fff;color:#213753;text-align:left;cursor:pointer;
+    }
+    #sfMemberOverview .sf-action.primary {
+      border-color:#1d3e67;background:#203c61;color:#fff;
+    }
+    #sfMemberOverview .sf-action-icon {
+      width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;
+      border-radius:9px;background:#eaf0f7;color:#254b77;
+      font-size:15px;font-weight:800;
+    }
+    #sfMemberOverview .sf-action.primary .sf-action-icon {
+      background:#3b5b80;color:#fff;
+    }
+    #sfMemberOverview .sf-action-copy { min-width:0;flex:1; }
+    #sfMemberOverview .sf-action strong {
+      display:block;font-size:10px;line-height:1.3;font-weight:850;
+    }
+    #sfMemberOverview .sf-action small {
+      display:block;margin-top:3px;color:#8290a2;font-size:8px;
+    }
+    #sfMemberOverview .sf-action.primary small { color:#d2deed; }
+    #sfMemberOverview .sf-view {
+      display:block;margin-top:3px;color:#52769e;font-size:9px;font-weight:800;
+    }
+    #sfMemberOverview .sf-action.primary .sf-view { color:#d8e8fa; }
+    #sfMemberOverview .sf-panel {
+      margin-top:8px;overflow:hidden;border:1px solid #e0e6ee;
+      border-radius:10px;background:#fff;
+    }
+    #sfMemberOverview .sf-panel summary {
+      min-height:43px;display:flex;align-items:center;justify-content:space-between;
+      padding:10px 12px;color:#203c60;font-size:11px;font-weight:850;
+      cursor:pointer;list-style:none;
+    }
+    #sfMemberOverview .sf-panel summary::-webkit-details-marker { display:none; }
+    #sfMemberOverview .sf-panel summary:after {
+      content:"+";font-size:18px;color:#55779c;
+    }
+    #sfMemberOverview .sf-panel[open] summary:after { content:"−"; }
+    #sfMemberOverview .sf-panel-body {
+      padding:10px;border-top:1px solid #edf0f4;
+    }
+    #sfMemberOverview .sf-referral-link {
+      width:100%;min-width:0;padding:9px;border:1px solid #dce4ed;
+      border-radius:8px;background:#f7f9fc;color:#344e6d;font-size:10px;
+    }
     #sfMemberOverview .sf-referral-buttons {
-      display:flex;
-      gap:7px;
-      margin-top:7px;
+      display:flex;gap:7px;margin-top:7px;
     }
-
     #sfMemberOverview .sf-referral-buttons button {
-      flex:1;
-      min-height:34px;
-      border:0;
-      border-radius:8px;
-      background:#203e65;
-      color:white;
-      font-size:10px;
-      font-weight:800;
-      cursor:pointer;
+      flex:1;min-height:34px;border:0;border-radius:8px;
+      background:#203e65;color:white;font-size:10px;font-weight:800;cursor:pointer;
     }
-
     #sfMemberOverview .sf-referral-buttons button.light {
-      border:1px solid #dce5ef;
-      background:#edf2f8;
-      color:#24466d;
+      border:1px solid #dce5ef;background:#edf2f8;color:#24466d;
     }
-
     #sfMemberOverview .sf-ref-stats {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:6px;
-      margin-top:9px;
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:6px;margin-top:9px;
     }
-
     #sfMemberOverview .sf-ref-stats article {
-      min-width:0;
-      padding:8px 5px;
-      border:1px solid #e5eaf0;
-      border-radius:8px;
-      background:#f8fafd;
+      min-width:0;padding:8px 5px;border:1px solid #e5eaf0;
+      border-radius:8px;background:#f8fafd;
     }
-
     #sfMemberOverview .sf-ref-stats span {
-      display:block;
-      color:#78889b;
-      font-size:8px;
-      line-height:1.3;
+      display:block;color:#78889b;font-size:8px;line-height:1.3;
     }
-
     #sfMemberOverview .sf-ref-stats strong {
-      display:block;
-      margin-top:4px;
-      color:#203f67;
-      font-size:16px;
-      font-weight:900;
+      display:block;margin-top:4px;color:#203f67;font-size:16px;font-weight:900;
     }
-
-    #sfMemberOverview button:disabled {
-      opacity:.55;
-      cursor:not-allowed;
-    }
+    #sfMemberOverview button:disabled { opacity:.55;cursor:not-allowed; }
 
     @media(max-width:380px) {
       #sfMemberOverview .sf-top { padding:11px; }
       #sfMemberOverview .sf-top h2 { font-size:17px; }
       #sfMemberOverview .sf-balance { padding:12px; }
       #sfMemberOverview .sf-balance-value { font-size:23px; }
-      #sfMemberOverview .sf-action { padding:7px; gap:6px; }
+      #sfMemberOverview .sf-action { padding:7px;gap:6px; }
       #sfMemberOverview .sf-action-icon {
         width:28px;height:28px;flex-basis:28px;
       }
     }
-
     @media(prefers-reduced-motion:reduce) {
-      #sfMemberOverview * { transition:none !important; }
+      #sfMemberOverview * { transition:none!important; }
     }
   `;
 
@@ -358,6 +185,40 @@
     return ["community","build_community"].includes(type);
   }
 
+  // Hide activation-only elements without hiding their parent container.
+  function hideActivationForApprovedMember() {
+    const ids = [
+      "sfRegistrationDetails",
+      "sfPaymentProofEntry",
+      "sfPaymentProofWorkspace",
+      "sfMembershipReview",
+      "rejectedWorkspace",
+      "activationMessage"
+    ];
+
+    ids.forEach(id => {
+      const element = $(id);
+      if (!element) return;
+      element.classList.add("hidden");
+      element.style.display = "none";
+    });
+
+    // IMPORTANT:
+    // approvedDashboard is inside activationWorkspace.
+    // Never hide activationWorkspace for an approved member.
+    const workspace = $("activationWorkspace");
+    if (workspace) {
+      workspace.classList.remove("hidden");
+      workspace.style.display = "";
+    }
+
+    const dashboard = $("approvedDashboard");
+    if (dashboard) {
+      dashboard.classList.remove("hidden");
+      dashboard.style.display = "";
+    }
+  }
+
   async function loadReferralNumbers() {
     if (!SF.currentUser || typeof SF.getClient !== "function") return;
 
@@ -368,21 +229,40 @@
         .eq("referrer_id",SF.currentUser.id);
 
       if (error) throw error;
-      const rows = data || [];
 
+      const rows = data || [];
       const total = $("sfDashRefTotal");
       const confirmed = $("sfDashRefConfirmed");
       const pending = $("sfDashRefPending");
 
       if (total) total.textContent = rows.length;
-      if (confirmed) confirmed.textContent = rows.filter(r =>
-        ["eligible","rewarded"].includes(String(r.status).toLowerCase())
-      ).length;
-      if (pending) pending.textContent = rows.filter(r =>
-        String(r.status).toLowerCase() === "registered"
-      ).length;
+      if (confirmed) {
+        confirmed.textContent = rows.filter(r =>
+          ["eligible","rewarded"].includes(String(r.status).toLowerCase())
+        ).length;
+      }
+      if (pending) {
+        pending.textContent = rows.filter(r =>
+          String(r.status).toLowerCase() === "registered"
+        ).length;
+      }
     } catch (error) {
       console.warn("Referral statistics:",error);
+    }
+  }
+
+  function updateDashboardBalance() {
+    const target = $("sfDashWalletValue");
+    if (!target) return;
+
+    const walletValue = $("walletBalance");
+    if (walletValue && walletValue.textContent.trim()) {
+      target.textContent = walletValue.textContent.trim();
+    } else if (
+      !target.textContent.trim() ||
+      target.textContent.trim() === "Loading…"
+    ) {
+      target.textContent = "Open wallet to view";
     }
   }
 
@@ -390,19 +270,13 @@
     const root = $("approvedDashboard");
     if (!root) return;
 
-    if (String(SF.profile?.account_status || "").toLowerCase() !== "approved") {
-      return;
-    }
+    if (
+      String(SF.profile?.account_status || "").trim().toLowerCase()
+      !== "approved"
+    ) return;
 
-    // Approved members should never see the activation workspace.
-    const activation = $("activationWorkspace");
-    if (activation) {
-      activation.style.display = "none";
-      activation.classList.add("hidden");
-    }
-
-    root.style.display = "";
-    root.classList.remove("hidden");
+    // Keep the parent workspace visible and hide only activation sections.
+    hideActivationForApprovedMember();
 
     if (!$("sfMemberDashboardStyles")) {
       const style = document.createElement("style");
@@ -541,24 +415,30 @@
           <div class="sf-actions">
             <button type="button" class="sf-action" data-sf-action="bonus">
               <span class="sf-action-icon">★</span>
-              <span class="sf-action-copy"><strong>Welcome bonus</strong><span class="sf-view">View →</span></span>
+              <span class="sf-action-copy">
+                <strong>Welcome bonus</strong>
+                <span class="sf-view">View →</span>
+              </span>
             </button>
             <button type="button" class="sf-action" data-sf-action="withdraw">
               <span class="sf-action-icon">⇧</span>
-              <span class="sf-action-copy"><strong>Withdraw funds</strong><span class="sf-view">View →</span></span>
+              <span class="sf-action-copy">
+                <strong>Withdraw funds</strong>
+                <span class="sf-view">View →</span>
+              </span>
             </button>
           </div>
         </div>
       </details>
     `;
 
-    // Replace the old dashboard layout, then mount the wallet afterwards.
-    // This prevents the dashboard render from deleting the wallet panel.
+    // Replace only the contents of the approved dashboard.
     root.replaceChildren(section);
 
     if (SF.wallet && typeof SF.wallet.addStyles === "function") {
       SF.wallet.addStyles();
     }
+
     if (SF.wallet && typeof SF.wallet.mount === "function") {
       SF.wallet.mount();
     }
@@ -566,25 +446,13 @@
     loadReferralNumbers();
     updateDashboardBalance();
 
-    // Load the actual wallet balance and recent transactions.
     if (SF.wallet && typeof SF.wallet.render === "function") {
-      SF.wallet.render()
+      Promise.resolve(SF.wallet.render())
         .then(updateDashboardBalance)
-        .catch(error => console.error("Dashboard wallet loading:", error));
+        .catch(error => console.error("Dashboard wallet loading:",error));
     }
   }
 
-  function updateDashboardBalance() {
-    const target = $("sfDashWalletValue");
-    if (!target) return;
-
-    const walletValue = $("walletBalance");
-    if (walletValue && walletValue.textContent.trim()) {
-      target.textContent = walletValue.textContent.trim();
-    } else if (!target.textContent.trim() || target.textContent.trim() === "Loading…") {
-      target.textContent = "Open wallet to view";
-    }
-  }
   async function handleClick(event) {
     const button = event.target.closest("#sfMemberOverview button");
     if (!button || button.disabled) return;
@@ -646,8 +514,8 @@
         }
 
         walletPanel.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
+          behavior:"smooth",
+          block:"start"
         });
         return;
       }
@@ -726,27 +594,4 @@
 
   function install() {
     if (
-      typeof SF.loadDashboard === "function" &&
-      !SF.__compactDashboardWrapped
-    ) {
-      const original = SF.loadDashboard;
-
-      SF.loadDashboard = async function (...args) {
-        const result = await original.apply(this,args);
-        render();
-        return result;
-      };
-
-      SF.__compactDashboardWrapped = true;
-    }
-
-    render();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded",install,{once:true});
-  } else {
-    install();
-  }
-
-})();
+      t
