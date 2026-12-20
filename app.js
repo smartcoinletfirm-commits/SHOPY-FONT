@@ -1,4 +1,4 @@
-window.SF = window.SF || {};
+(() => {window.SF = window.SF || {};
 
 /* =====================================================
    SHOPY FONT — CENTRAL APPLICATION CONTROLLER
