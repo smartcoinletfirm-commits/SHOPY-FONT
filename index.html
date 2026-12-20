@@ -1324,7 +1324,7 @@ ategories</option>
 
         </div>
 
-        <!-- PAYMENT PROOF -->
+                <!-- PAYMENT PROOF -->
         <div class="sf-proof-entry" id="sfPaymentProofEntry">
 
           <div class="sf-proof-entry-copy">
@@ -1364,7 +1364,8 @@ ategories</option>
               <div id="sfReceiptField" class="hidden">
                 <label>
                   Upload payment receipt
-                  <input type="file" name="receipt"
+                  <input type="file"
+                    name="receipt"
                     id="sfPaymentReceipt"
                     accept="image/jpeg,image/png,image/webp,application/pdf">
                 </label>
@@ -1374,7 +1375,9 @@ ategories</option>
               <div id="sfReferenceField" class="hidden">
                 <label>
                   Transaction reference/code
-                                      id="sfPaymentReference"
+                  <input type="text"
+                    name="payment_reference"
+                    id="sfPaymentReference"
                     maxlength="150"
                     placeholder="Enter transaction reference"
                     autocomplete="off">
@@ -1422,10 +1425,13 @@ ategories</option>
 
     <!-- REFERRAL CENTRE -->
     <section id="referralsView" class="view page-view">
+
       <div class="page-heading">
         <p class="eyebrow">GROW WITH YOUR NETWORK</p>
         <h1>Referral Centre</h1>
-        <p>Invite people to SHOPY FONT and track your referrals.</p>
+        <p>
+          Invite people to SHOPY FONT and track your referrals.
+        </p>
       </div>
 
       <div id="referralsContent">
@@ -1433,14 +1439,18 @@ ategories</option>
           Your referral information will appear here.
         </div>
       </div>
+
     </section>
 
     <!-- ADMINISTRATION -->
     <section id="adminView" class="view page-view">
+
       <div class="page-heading">
         <p class="eyebrow">PLATFORM MANAGEMENT</p>
         <h1>Administration</h1>
-        <p>Manage platform operations and member activity.</p>
+        <p>
+          Manage platform operations and member activity.
+        </p>
       </div>
 
       <div id="adminContent">
@@ -1448,24 +1458,45 @@ ategories</option>
           Loading administration workspace…
         </div>
       </div>
+
     </section>
 
+    <!-- FOOTER -->
     <footer class="site-footer">
+
       <div class="footer-inner">
+
         <strong>SHOPY FONT</strong>
+
         <p>Learn. Connect. Grow.</p>
+
         <p>
           Support:
           <a href="mailto:shopyfont@gmail.com">
             shopyfont@gmail.com
           </a>
         </p>
+
         <small>
-          © <span id="year"></span> SHOPY FONT. All rights reserved.
+          © <span id="sfCurrentYear"></span>
+          SHOPY FONT. All rights reserved.
         </small>
+
       </div>
+
     </footer>
 
   </main>
+
+  <script>
+    (() => {
+      const year = document.getElementById("sfCurrentYear");
+
+      if (year) {
+        year.textContent = new Date().getFullYear();
+      }
+    })();
+  </script>
+
 </body>
 </html>
