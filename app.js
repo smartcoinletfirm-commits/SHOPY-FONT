@@ -479,3 +479,243 @@ if (!SF.appEventsInstalled) {
     }
   });
 }
+/* =====================================================
+   APPLICATION INITIALIZATION
+===================================================== */
+
+const initializeShopyFont = async () => {
+  const year = document.getElementById("year");
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+
+  document.getElementById("menuToggle")
+    ?.addEventListener("click", () => {
+      document.getElementById("mainNav")
+        ?.classList.toggle("open");
+    });
+
+  try {
+    /* VERIFY SUPABASE */
+
+    if (!window.sfSupabase) {
+      throw new Error(
+        "Supabase client is missing. Check config.js and the Supabase library."
+      );
+    }
+
+    if (typeof SF.refreshSession !== "function") {
+      throw new Error(
+        "Authentication did not load. Check auth.js."
+      );
+    }
+
+    /* RESTORE EXISTING LOGIN SESSION */
+
+    await SF.refreshSession();
+
+    /* VERIFY ADMIN PERMISSION */
+
+    if (
+      SF.currentUser &&
+      typeof SF.checkAdmin === "function"
+    ) {
+      try {
+        await SF.checkAdmin();
+
+      } catch (adminError) {
+        console.warn(
+          "Admin verification failed:",
+          adminError
+        );
+
+        SF.adminAuthorized = false;
+      }
+    }
+
+    SF.updateNavigation();
+
+    /* OPTIONAL PRODUCT TRACKING */
+
+    if (typeof SF.trackProductVisit === "function") {
+      try {
+        await SF.trackProductVisit();
+
+      } catch (trackingError) {
+        console.warn(
+          "Product visit tracking failed:",
+          trackingError
+        );
+      }
+    }
+
+    /* READ REQUESTED PAGE */
+
+    const hash = location.hash
+      .replace("#", "")
+      .trim()
+      .toLowerCase();
+
+    const hasProductLink =
+      new URLSearchParams(location.search)
+        .has("product");
+
+    const isMainEntry =
+      location.pathname === "/" ||
+      location.pathname.endsWith("/index.html");
+
+    /* PRODUCT LINKS TAKE PRIORITY */
+
+    if (hasProductLink) {
+      await SF.navigate("marketplace");
+      return;
+    }
+
+    /* DEFAULT ENTRY ROUTING */
+
+    if (
+      isMainEntry &&
+      (
+        !hash ||
+        hash === "dashboard" ||
+        hash === "home"
+      )
+    ) {
+      if (SF.currentUser) {
+        if (SF.adminAuthorized === true) {
+          await SF.navigate("admin");
+        } else {
+          await SF.navigate("dashboard");
+        }
+
+      } else {
+        history.replaceState(
+          null,
+          "",
+          location.pathname +
+          location.search +
+          "#"
+        );
+
+        document.body.classList.remove(
+          "sf-dashboard-mode"
+        );
+
+        await SF.navigate("home");
+      }
+
+      return;
+    }
+
+    /* VALID APPLICATION VIEWS */
+
+    const validViews = [
+      "dashboard",
+      "marketplace",
+      "scholarbridge",
+      "opportunities",
+      "admin",
+      "referrals",
+      "auth",
+      "home"
+    ];
+
+    if (
+      hash === "tasks" &&
+      SF.currentUser
+    ) {
+      await SF.navigate("dashboard");
+      return;
+    }
+
+    /* HONOUR EXPLICIT VIEW LINKS */
+
+    if (validViews.includes(hash)) {
+      await SF.navigate(hash);
+      return;
+    }
+
+    /* FALLBACK ROUTING */
+
+    if (SF.currentUser) {
+      if (SF.adminAuthorized === true) {
+        await SF.navigate("admin");
+      } else {
+        await SF.navigate("dashboard");
+      }
+
+    } else {
+      await SF.navigate("home");
+    }
+
+  } catch (error) {
+    console.error(
+      "SHOPY FONT initialization failed:",
+      error
+    );
+
+    SF.showToast(
+      error.message ||
+      "SHOPY FONT could not finish loading."
+    );
+
+  }
+};
+
+/* =====================================================
+   BRANDED STARTUP SCREEN
+===================================================== */
+
+SF.finishBoot = () => {
+  document.documentElement.classList.remove(
+    "sf-booting"
+  );
+
+  const screen = document.getElementById(
+    "sfBootScreen"
+  );
+
+  if (screen) {
+    screen.setAttribute("aria-hidden", "true");
+  }
+};
+
+/* =====================================================
+   START APPLICATION ONCE
+===================================================== */
+
+let sfInitializationStarted = false;
+
+const startShopyFont = () => {
+  if (sfInitializationStarted) return;
+
+  sfInitializationStarted = true;
+
+  initializeShopyFont()
+    .catch(error => {
+      console.error(
+        "SHOPY FONT startup error:",
+        error
+      );
+
+      SF.showToast(
+        "Unable to finish loading SHOPY FONT."
+      );
+
+    })
+    .finally(() => {
+      SF.finishBoot();
+    });
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    startShopyFont,
+    { once: true }
+  );
+
+} else {
+  startShopyFont();
+}
