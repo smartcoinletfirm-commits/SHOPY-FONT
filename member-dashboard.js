@@ -1,8 +1,8 @@
 
 /* ======================================================
-   SHOPY FONT — MOBILE FIRST NAVY MEMBER DASHBOARD
+   SHOPY FONT — MEMBER DASHBOARD
    Complete replacement: member-dashboard.js
-   Fix: preserve activationWorkspace for approved members.
+   Approved members see dashboard only.
 ====================================================== */
 
 (function () {
@@ -14,15 +14,11 @@
 
   const styles = `
     #sfMemberOverview {
-      width:100%;
-      max-width:760px;
-      margin:8px auto 22px;
-      padding:0 2px;
-      color:#192b46;
-      font-family:"DM Sans",Arial,sans-serif;
-      box-sizing:border-box;
+      width:100%;max-width:760px;margin:8px auto 22px;
+      padding:0 2px;color:#192b46;
+      font-family:"DM Sans",Arial,sans-serif;box-sizing:border-box;
     }
-    #sfMemberOverview * { box-sizing:border-box; }
+    #sfMemberOverview * {box-sizing:border-box}
     #sfMemberOverview .sf-top {
       display:flex;align-items:center;justify-content:space-between;
       gap:8px;padding:13px 14px;border-radius:14px;
@@ -92,32 +88,33 @@
     #sfMemberOverview .sf-action.primary .sf-action-icon {
       background:#3b5b80;color:#fff;
     }
-    #sfMemberOverview .sf-action-copy { min-width:0;flex:1; }
+    #sfMemberOverview .sf-action-copy {min-width:0;flex:1}
     #sfMemberOverview .sf-action strong {
       display:block;font-size:10px;line-height:1.3;font-weight:850;
     }
     #sfMemberOverview .sf-action small {
       display:block;margin-top:3px;color:#8290a2;font-size:8px;
     }
-    #sfMemberOverview .sf-action.primary small { color:#d2deed; }
+    #sfMemberOverview .sf-action.primary small {color:#d2deed}
     #sfMemberOverview .sf-view {
       display:block;margin-top:3px;color:#52769e;font-size:9px;font-weight:800;
     }
-    #sfMemberOverview .sf-action.primary .sf-view { color:#d8e8fa; }
+    #sfMemberOverview .sf-action.primary .sf-view {color:#d8e8fa}
     #sfMemberOverview .sf-panel {
       margin-top:8px;overflow:hidden;border:1px solid #e0e6ee;
       border-radius:10px;background:#fff;
     }
     #sfMemberOverview .sf-panel summary {
-      min-height:43px;display:flex;align-items:center;justify-content:space-between;
-      padding:10px 12px;color:#203c60;font-size:11px;font-weight:850;
+      min-height:43px;display:flex;align-items:center;
+      justify-content:space-between;padding:10px 12px;
+      color:#203c60;font-size:11px;font-weight:850;
       cursor:pointer;list-style:none;
     }
-    #sfMemberOverview .sf-panel summary::-webkit-details-marker { display:none; }
+    #sfMemberOverview .sf-panel summary::-webkit-details-marker {display:none}
     #sfMemberOverview .sf-panel summary:after {
       content:"+";font-size:18px;color:#55779c;
     }
-    #sfMemberOverview .sf-panel[open] summary:after { content:"−"; }
+    #sfMemberOverview .sf-panel[open] summary:after {content:"−"}
     #sfMemberOverview .sf-panel-body {
       padding:10px;border-top:1px solid #edf0f4;
     }
@@ -149,20 +146,20 @@
     #sfMemberOverview .sf-ref-stats strong {
       display:block;margin-top:4px;color:#203f67;font-size:16px;font-weight:900;
     }
-    #sfMemberOverview button:disabled { opacity:.55;cursor:not-allowed; }
+    #sfMemberOverview button:disabled {opacity:.55;cursor:not-allowed}
 
     @media(max-width:380px) {
-      #sfMemberOverview .sf-top { padding:11px; }
-      #sfMemberOverview .sf-top h2 { font-size:17px; }
-      #sfMemberOverview .sf-balance { padding:12px; }
-      #sfMemberOverview .sf-balance-value { font-size:23px; }
-      #sfMemberOverview .sf-action { padding:7px;gap:6px; }
+      #sfMemberOverview .sf-top {padding:11px}
+      #sfMemberOverview .sf-top h2 {font-size:17px}
+      #sfMemberOverview .sf-balance {padding:12px}
+      #sfMemberOverview .sf-balance-value {font-size:23px}
+      #sfMemberOverview .sf-action {padding:7px;gap:6px}
       #sfMemberOverview .sf-action-icon {
         width:28px;height:28px;flex-basis:28px;
       }
     }
     @media(prefers-reduced-motion:reduce) {
-      #sfMemberOverview * { transition:none!important; }
+      #sfMemberOverview * {transition:none!important}
     }
   `;
 
@@ -180,43 +177,57 @@
     }
   }
 
+  function isApproved() {
+    return String(SF.profile?.account_status || "")
+      .trim().toLowerCase() === "approved";
+  }
+
   function isCommunityMember() {
     const type = String(SF.profile?.membership_type || "").toLowerCase();
     return ["community","build_community"].includes(type);
   }
 
-  // Hide activation-only elements without hiding their parent container.
+  /*
+   * CRITICAL DISPLAY FIX:
+   * approvedDashboard is a direct child of activationWorkspace.
+   * Hide every other direct child, rather than hiding the parent.
+   */
   function hideActivationForApprovedMember() {
-    const ids = [
-      "sfRegistrationDetails",
+    const workspace = $("activationWorkspace");
+    const dashboard = $("approvedDashboard");
+
+    if (!workspace || !dashboard) return;
+
+    // Hide every activation section inside the workspace.
+    Array.from(workspace.children).forEach(element => {
+      if (element === dashboard) return;
+
+      element.classList.add("hidden");
+      element.style.setProperty("display", "none", "important");
+    });
+
+    // Hide payment proof and review elements outside the workspace.
+    [
       "sfPaymentProofEntry",
       "sfPaymentProofWorkspace",
       "sfMembershipReview",
-      "rejectedWorkspace",
-      "activationMessage"
-    ];
-
-    ids.forEach(id => {
+      "sfRegistrationDetails",
+      "activationMessage",
+      "rejectedWorkspace"
+    ].forEach(id => {
       const element = $(id);
       if (!element) return;
+
       element.classList.add("hidden");
-      element.style.display = "none";
+      element.style.setProperty("display", "none", "important");
     });
 
-    // IMPORTANT:
-    // approvedDashboard is inside activationWorkspace.
-    // Never hide activationWorkspace for an approved member.
-    const workspace = $("activationWorkspace");
-    if (workspace) {
-      workspace.classList.remove("hidden");
-      workspace.style.display = "";
-    }
+    // Keep the parent visible so the dashboard can be displayed.
+    workspace.classList.remove("hidden");
+    workspace.style.removeProperty("display");
 
-    const dashboard = $("approvedDashboard");
-    if (dashboard) {
-      dashboard.classList.remove("hidden");
-      dashboard.style.display = "";
-    }
+    dashboard.classList.remove("hidden");
+    dashboard.style.removeProperty("display");
   }
 
   async function loadReferralNumbers() {
@@ -236,11 +247,13 @@
       const pending = $("sfDashRefPending");
 
       if (total) total.textContent = rows.length;
+
       if (confirmed) {
         confirmed.textContent = rows.filter(r =>
           ["eligible","rewarded"].includes(String(r.status).toLowerCase())
         ).length;
       }
+
       if (pending) {
         pending.textContent = rows.filter(r =>
           String(r.status).toLowerCase() === "registered"
@@ -256,6 +269,7 @@
     if (!target) return;
 
     const walletValue = $("walletBalance");
+
     if (walletValue && walletValue.textContent.trim()) {
       target.textContent = walletValue.textContent.trim();
     } else if (
@@ -268,14 +282,8 @@
 
   function render() {
     const root = $("approvedDashboard");
-    if (!root) return;
+    if (!root || !isApproved()) return;
 
-    if (
-      String(SF.profile?.account_status || "").trim().toLowerCase()
-      !== "approved"
-    ) return;
-
-    // Keep the parent workspace visible and hide only activation sections.
     hideActivationForApprovedMember();
 
     if (!$("sfMemberDashboardStyles")) {
@@ -432,7 +440,6 @@
       </details>
     `;
 
-    // Replace only the contents of the approved dashboard.
     root.replaceChildren(section);
 
     if (SF.wallet && typeof SF.wallet.addStyles === "function") {
@@ -459,6 +466,7 @@
 
     const view = button.dataset.sfView;
     const action = button.dataset.sfAction;
+
     if (!view && !action) return;
 
     event.preventDefault();
@@ -469,6 +477,7 @@
         if (typeof SF.navigate !== "function") {
           throw new Error("Navigation is not ready. Refresh the page.");
         }
+
         await SF.navigate(view);
         return;
       }
@@ -477,6 +486,7 @@
         if (typeof SF.openKnowEarn !== "function") {
           throw new Error("Know & Earn is not available. Refresh the page.");
         }
+
         await SF.openKnowEarn();
         return;
       }
@@ -485,6 +495,7 @@
         if (typeof SF.copyReferralLink !== "function") {
           throw new Error("Referral link service is unavailable.");
         }
+
         await SF.copyReferralLink();
         return;
       }
@@ -493,6 +504,7 @@
         if (typeof SF.shareReferralLink !== "function") {
           throw new Error("Referral sharing is unavailable.");
         }
+
         await SF.shareReferralLink();
         return;
       }
@@ -509,6 +521,7 @@
         }
 
         const walletPanel = $("sfWalletPanel");
+
         if (!walletPanel) {
           throw new Error("Wallet panel could not be opened.");
         }
@@ -517,6 +530,7 @@
           behavior:"smooth",
           block:"start"
         });
+
         return;
       }
 
@@ -525,25 +539,40 @@
           throw new Error("Withdrawals are not available for Community accounts.");
         }
 
-        const wallet = $("sfWalletPanel");
-        wallet?.scrollIntoView({behavior:"smooth",block:"start"});
+        $("sfWalletPanel")?.scrollIntoView({
+          behavior:"smooth",
+          block:"start"
+        });
 
         window.setTimeout(() => {
           const control = $("sfOpenWithdraw");
-          if (control) control.click();
-          else notify("Open your wallet to access withdrawals.","error");
+
+          if (control) {
+            control.click();
+          } else {
+            notify("Open your wallet to access withdrawals.","error");
+          }
         },250);
+
         return;
       }
 
       if (action === "bonus") {
-        $("sfWalletPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+        $("sfWalletPanel")?.scrollIntoView({
+          behavior:"smooth",
+          block:"start"
+        });
 
         window.setTimeout(() => {
           const claim = $("sfClaimWelcomeBonus");
-          if (claim) claim.click();
-          else notify("Welcome bonus is currently unavailable.","error");
+
+          if (claim) {
+            claim.click();
+          } else {
+            notify("Welcome bonus is currently unavailable.","error");
+          }
         },250);
+
         return;
       }
 
@@ -554,6 +583,7 @@
         }
 
         const card = $("sfMembershipUpgradeCard");
+
         if (card) {
           card.click();
           return;
@@ -573,81 +603,11 @@
         );
 
         if (calendar) {
-          calendar.scrollIntoView({behavior:"smooth",block:"start"});
+          calendar.scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+          });
           return;
         }
 
-        throw new Error("Money Calendar is not connected to this dashboard yet.");
-      }
-
-      } catch (error) {
-      console.error("Dashboard action:", error);
-      notify(error.message || "Unable to complete this action.", "error");
-    } finally {
-      if (button) button.disabled = false;
-    }
-  }
-
-  document.addEventListener("click", handleClick);
-
-  SF.renderMemberDashboard = render;
-
-  function install() {
-    if (
-      !SF.profile ||
-      SF.profile.account_status !== "approved"
-    ) {
-      return;
-    }
-
-    const dashboard = $("approvedDashboard");
-
-    if (!dashboard) {
-      return;
-    }
-
-    const workspace = $("activationWorkspace");
-
-    // Keep the parent workspace visible because the approved
-    // dashboard is nested inside it.
-    if (workspace) {
-      workspace.style.display = "";
-      workspace.classList.remove("hidden");
-    }
-
-    // Hide activation-only sections without hiding the dashboard.
-    [
-      "activationPage",
-      "activationPackages",
-      "activationPayment",
-      "activationProof",
-      "activationReview"
-    ].forEach(id => {
-      const element = $(id);
-
-      if (element) {
-        element.style.display = "none";
-        element.classList.add("hidden");
-      }
-    });
-
-    dashboard.style.display = "";
-    dashboard.classList.remove("hidden");
-
-    render();
-  }
-
-  SF.installMemberDashboard = install;
-
-  // Recheck after the profile and page have loaded.
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", install);
-  } else {
-    install();
-  }
-
-  // Allow other app modules to trigger a safe dashboard refresh.
-  document.addEventListener("sf:profile-loaded", install);
-  document.addEventListener("sf:dashboard-refresh", render);
-
-})();
+        throw new Error("Money Calendar is not connected to this dashboard yet
