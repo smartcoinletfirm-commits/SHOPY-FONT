@@ -1300,4 +1300,638 @@ img {
   color: #111d32;
 }
 
-.sf-regist
+
+.sf-registration-card {
+  max-width: 760px;
+  width: 100%;
+  margin: 45px auto 0;
+  padding: 30px;
+  border: 1px solid #e5e0d5;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 15px 45px rgba(16,29,54,.075);
+}
+
+.sf-registration-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #eeeae2;
+  margin-bottom: 22px;
+}
+
+.sf-registration-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #237a57;
+  background: #eaf5ef;
+  font-size: 22px;
+}
+
+.sf-registration-heading h3 {
+  margin: 5px 0;
+  color: #14233d;
+  font-size: 21px;
+}
+
+.sf-registration-heading p {
+  margin: 0;
+  color: #8791a0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.sf-selected-package {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 17px;
+  margin-bottom: 22px;
+  border: 1px solid #d9eadf;
+  border-radius: 10px;
+  background: #f5fbf7;
+}
+
+.sf-selected-package small,
+.sf-selected-package strong {
+  display: block;
+}
+
+.sf-selected-package small {
+  color: #237a57;
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-weight: 800;
+}
+
+.sf-selected-package strong {
+  color: #172640;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.sf-selected-package > span {
+  color: #237a57;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.sf-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.sf-form-grid label {
+  display: block;
+  color: #26354c;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.sf-form-grid input,
+.sf-form-grid select,
+.sf-form-grid textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 14px 13px;
+  border: 1px solid #dce0e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #182740;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.sf-form-grid input:focus,
+.sf-form-grid select:focus,
+.sf-form-grid textarea:focus {
+  border-color: #237a57;
+  box-shadow: 0 0 0 3px rgba(35,122,87,.10);
+}
+
+.sf-form-grid textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.sf-form-grid input[type="file"] {
+  padding: 10px;
+  background: #f8faf9;
+}
+
+.sf-form-grid input[type="checkbox"],
+.sf-form-grid input[type="radio"] {
+  display: inline-block;
+  width: auto;
+  margin-right: 7px;
+}
+
+.sf-registration-card button,
+.sf-registration-card .btn {
+  max-width: 100%;
+}
+
+.sf-registration-card .btn-full {
+  width: 100%;
+}
+
+.sf-registration-note {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #f1f7f3;
+  color: #426653;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.sf-payment-proof,
+.sf-proof-entry {
+  width: 100%;
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #e1e8e3;
+  border-radius: 12px;
+  background: #fbfdfb;
+}
+
+.sf-payment-proof h3,
+.sf-proof-entry h3 {
+  margin-top: 0;
+  color: #172640;
+  font-size: 17px;
+}
+
+.sf-payment-proof p,
+.sf-proof-entry p {
+  color: #758093;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.sf-payment-proof input,
+.sf-proof-entry input,
+.sf-payment-proof select,
+.sf-proof-entry select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 13px;
+  margin-top: 8px;
+  border: 1px solid #dce0e7;
+  border-radius: 8px;
+  background: white;
+}
+
+.sf-payment-proof label,
+.sf-proof-entry label {
+  display: block;
+  margin: 14px 0;
+  color: #26354c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sf-payment-status {
+  padding: 14px;
+  border-radius: 9px;
+  background: #f1f7f3;
+  color: #237a57;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.sf-activation button,
+.sf-activation input,
+.sf-activation select,
+.sf-activation textarea {
+  max-width: 100%;
+}
+
+.sf-activation img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Prevent long content from breaking mobile layouts */
+body,
+main,
+.view,
+.page-view,
+.panel,
+.form-card {
+  min-width: 0;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+table {
+  max-width: 100%;
+}
+
+button,
+.btn {
+  touch-action: manipulation;
+}
+
+/* Tablet layout */
+@media (max-width: 900px) {
+  .sf-activation {
+    padding: 25px 18px;
+  }
+
+  .sf-level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sf-registration-card {
+    max-width: 100%;
+  }
+
+  .scholar-hero {
+    padding: 38px;
+  }
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    min-height: 64px;
+    padding: 10px 16px;
+  }
+
+  .brand {
+    font-size: 15px;
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .topbar nav {
+    top: 64px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding: 18px 20px 24px;
+  }
+
+  .hero {
+    padding: 48px 20px;
+    gap: 15px;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 10vw, 43px);
+    line-height: 1.12;
+  }
+
+  .hero-lead {
+    font-size: 13px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .hero-art {
+    min-height: 235px;
+    overflow: hidden;
+  }
+
+  .section {
+    padding: 48px 17px 25px;
+  }
+
+  .feature-grid {
+    padding: 0 17px;
+    gap: 12px;
+  }
+
+  .feature-card,
+  .opportunity-card {
+    padding: 19px;
+  }
+
+  .page-view {
+    width: 100%;
+    padding: 28px 14px 45px;
+  }
+
+  .page-heading h1 {
+    font-size: 29px;
+    line-height: 1.2;
+  }
+
+  .auth-shell {
+    width: 100%;
+    padding: 14px;
+    margin: 15px auto;
+    gap: 14px;
+  }
+
+  .auth-aside,
+  .auth-panel,
+  .panel,
+  .form-card {
+    padding: 19px;
+    border-radius: 12px;
+  }
+
+  .auth-aside h2 {
+    font-size: 27px;
+  }
+
+  .form-grid,
+  .sf-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .span-2 {
+    grid-column: auto;
+  }
+
+  .market-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-grid,
+  .opportunity-grid,
+  .dashboard-grid,
+  .scholar-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-image {
+    height: 210px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .stat-card {
+    padding: 13px;
+  }
+
+  .stat-card strong {
+    font-size: 15px;
+  }
+
+  .copy-row {
+    flex-direction: column;
+  }
+
+  .copy-row input,
+  .copy-row button {
+    width: 100%;
+  }
+
+  .admin-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+  }
+
+  .admin-tabs button {
+    flex-shrink: 0;
+  }
+
+  .admin-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-actions {
+    width: 100%;
+  }
+
+  .admin-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .cta-band,
+  .seller-panel {
+    margin-left: 14px;
+    margin-right: 14px;
+    padding: 22px;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .footer {
+    padding: 28px 17px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer > div {
+    flex-wrap: wrap;
+  }
+
+  /* Activation */
+  .sf-activation {
+    width: 100%;
+    padding: 18px 0;
+  }
+
+  .sf-activation-heading {
+    padding: 0 5px;
+    margin-bottom: 22px;
+  }
+
+  .sf-activation-heading h2 {
+    font-size: 29px;
+  }
+
+  .sf-activation-heading p {
+    font-size: 12px;
+  }
+
+  .sf-progress {
+    justify-content: flex-start;
+    gap: 7px;
+    margin: 25px 0 30px;
+    overflow-x: auto;
+    padding: 0 3px 8px;
+  }
+
+  .sf-progress-step {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .sf-progress-step > span {
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+
+  .sf-progress-step strong {
+    font-size: 9px;
+  }
+
+  .sf-progress-step small {
+    font-size: 8px;
+  }
+
+  .sf-progress-line {
+    width: 15px;
+    flex-shrink: 0;
+  }
+
+  .sf-package-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sf-package-intro h3 {
+    font-size: 20px;
+  }
+
+  .sf-level-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .sf-level-card {
+    padding: 19px;
+  }
+
+  .sf-level-card h3 {
+    margin-top: 15px;
+  }
+
+  .sf-level-description {
+    min-height: 0;
+  }
+
+  .sf-price-main {
+    font-size: 23px;
+  }
+
+  .sf-registration-card {
+    width: 100%;
+    margin: 25px 0 0;
+    padding: 18px;
+    border-radius: 13px;
+  }
+
+  .sf-registration-heading {
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .sf-registration-heading h3 {
+    font-size: 18px;
+  }
+
+  .sf-registration-icon {
+    width: 41px;
+    height: 41px;
+  }
+
+  .sf-selected-package {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .sf-selected-package > span {
+    text-align: left;
+  }
+
+  .sf-payment-proof,
+  .sf-proof-entry {
+    padding: 15px;
+  }
+
+  .sf-cart-panel {
+    padding: 14px;
+  }
+
+  .sf-cart-heading {
+    align-items: flex-start;
+  }
+
+  .sf-cart-item {
+    flex-wrap: wrap;
+  }
+
+  .sf-product-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sf-product-actions .btn {
+    width: 100%;
+  }
+
+  .scholar-hero {
+    padding: 24px 19px;
+  }
+
+  .scholar-hero h1 {
+    font-size: 32px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .page-view {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sf-registration-card {
+    padding: 14px;
+  }
+
+  .sf-level-card {
+    padding: 16px;
+  }
+
+  .btn {
+    padding: 11px 13px;
+  }
+}
+
