@@ -580,18 +580,74 @@
         throw new Error("Money Calendar is not connected to this dashboard yet.");
       }
 
-    } catch (error) {
-      console.error("Dashboard action:",error);
-      notify(error.message || "Unable to complete this action.","error");
+      } catch (error) {
+      console.error("Dashboard action:", error);
+      notify(error.message || "Unable to complete this action.", "error");
     } finally {
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
   }
 
-  document.addEventListener("click",handleClick);
+  document.addEventListener("click", handleClick);
 
   SF.renderMemberDashboard = render;
 
   function install() {
     if (
-      t
+      !SF.profile ||
+      SF.profile.account_status !== "approved"
+    ) {
+      return;
+    }
+
+    const dashboard = $("approvedDashboard");
+
+    if (!dashboard) {
+      return;
+    }
+
+    const workspace = $("activationWorkspace");
+
+    // Keep the parent workspace visible because the approved
+    // dashboard is nested inside it.
+    if (workspace) {
+      workspace.style.display = "";
+      workspace.classList.remove("hidden");
+    }
+
+    // Hide activation-only sections without hiding the dashboard.
+    [
+      "activationPage",
+      "activationPackages",
+      "activationPayment",
+      "activationProof",
+      "activationReview"
+    ].forEach(id => {
+      const element = $(id);
+
+      if (element) {
+        element.style.display = "none";
+        element.classList.add("hidden");
+      }
+    });
+
+    dashboard.style.display = "";
+    dashboard.classList.remove("hidden");
+
+    render();
+  }
+
+  SF.installMemberDashboard = install;
+
+  // Recheck after the profile and page have loaded.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", install);
+  } else {
+    install();
+  }
+
+  // Allow other app modules to trigger a safe dashboard refresh.
+  document.addEventListener("sf:profile-loaded", install);
+  document.addEventListener("sf:dashboard-refresh", render);
+
+})();
