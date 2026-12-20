@@ -1,10 +1,9 @@
-/* =====================================================
-   SHOPY FONT — WALLET CURRENCY DISPLAY
-   Complete replacement: wallet-currency.js
 
-   USD remains the official wallet ledger currency.
-   Local currency conversion is for display only.
-===================================================== */
+/* =========================================================
+   SHOPY FONT — PREMIUM WALLET CURRENCY
+   Local currency display + elegant breathing figures
+   Official wallet ledger remains USD.
+========================================================= */
 
 window.SF = window.SF || {};
 
@@ -16,24 +15,19 @@ window.SF = window.SF || {};
   if (!SF.wallet || SF.wallet.currencyModuleInstalled) return;
   SF.wallet.currencyModuleInstalled = true;
 
-  /* =========================================
-     COUNTRY AND CURRENCY CONFIGURATION
-  ========================================= */
-
   const countryCurrency = country => {
-    const value = String(country || "").trim().toLowerCase();
-
     const mapping = {
-      "kenya": "KES",
-      "nigeria": "NGN",
-      "ghana": "GHS",
-      "uganda": "UGX",
-      "tanzania": "TZS",
-      "morocco": "MAD",
-      "lesotho": "ZAR"
+      kenya: "KES",
+      nigeria: "NGN",
+      ghana: "GHS",
+      uganda: "UGX",
+      tanzania: "TZS",
+      morocco: "MAD",
+      lesotho: "ZAR",
+      "south africa": "ZAR"
     };
 
-    return mapping[value] || "USD";
+    return mapping[String(country || "").trim().toLowerCase()] || "USD";
   };
 
   const rateKeys = {
@@ -57,62 +51,45 @@ window.SF = window.SF || {};
     ZAR: "South African Rand"
   };
 
+  const symbols = {
+    USD: "$",
+    KES: "KSh ",
+    NGN: "₦",
+    GHS: "GH₵",
+    UGX: "USh ",
+    TZS: "TSh ",
+    MAD: "MAD ",
+    ZAR: "R "
+  };
+
   let rates = {};
   let walletSnapshot = null;
   let currentCurrency = "USD";
 
-  /* =========================================
-     MONEY FORMATTING
-  ========================================= */
-
   const format = (usd, currency) => {
     const value = Number(usd || 0);
-    const rate = currency === "USD"
-      ? 1
-      : Number(rates[currency] || 0);
+    const rate = currency === "USD" ? 1 : Number(rates[currency] || 0);
 
-    if (
-      !Number.isFinite(value) ||
-      !Number.isFinite(rate) ||
-      rate <= 0
-    ) {
+    if (!Number.isFinite(value) || !Number.isFinite(rate) || rate <= 0) {
       return "—";
     }
 
-    const amount = value * rate;
+    const decimals = ["NGN", "UGX", "TZS"].includes(currency) ? 0 : 2;
 
-    const decimals = currency === "NGN" ? 0 : 2;
-
-    const formatted = amount.toLocaleString("en", {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals
-    });
-
-    const symbols = {
-      USD: "$",
-      KES: "KES ",
-      NGN: "₦",
-      GHS: "GH₵",
-      UGX: "UGX ",
-      TZS: "TZS ",
-      MAD: "MAD ",
-      ZAR: "R "
-    };
-
-    return (symbols[currency] || currency + " ") + formatted;
+    return (symbols[currency] || currency + " ") +
+      (value * rate).toLocaleString("en", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
   };
 
-  /* =========================================
-     LOAD EXCHANGE RATES FROM SUPABASE
-  ========================================= */
+  /* LOAD EXCHANGE RATES */
 
   const readRates = async () => {
-    const keys = Object.values(rateKeys);
-
     const { data, error } = await SF.getClient()
       .from("platform_settings")
       .select("setting_key,setting_value")
-      .in("setting_key", keys);
+      .in("setting_key", Object.values(rateKeys));
 
     if (error) throw error;
 
@@ -123,21 +100,20 @@ window.SF = window.SF || {};
         key => rateKeys[key] === row.setting_key
       );
 
-      const value = Number(row.setting_value);
+      const raw = row.setting_value;
+      const value = Number(
+        typeof raw === "string"
+          ? raw.replace(/^"|"$/g, "")
+          : raw
+      );
 
-      if (
-        currency &&
-        Number.isFinite(value) &&
-        value > 0
-      ) {
+      if (currency && Number.isFinite(value) && value > 0) {
         rates[currency] = value;
       }
     });
   };
 
-  /* =========================================
-     SUBTLE WALLET NUMBER ANIMATION
-  ========================================= */
+  /* SOFT TRANSITION WHEN CHANGING CURRENCY */
 
   const animateText = (element, value) => {
     if (!element) return;
@@ -146,184 +122,122 @@ window.SF = window.SF || {};
     element.classList.add("sf-wallet-fade-out");
 
     window.setTimeout(() => {
-      element.textContent = value;
+      if (!element.isConnected) return;
 
+      element.textContent = value;
       element.classList.remove("sf-wallet-fade-out");
       element.classList.add("sf-wallet-fade-in");
     }, 160);
   };
 
-  const animateNumber = (element, value) => {
-    animateText(element, value);
-  };
-
-  /* =========================================
-     APPLY SELECTED DISPLAY CURRENCY
-  ========================================= */
+  /* APPLY DISPLAY CURRENCY */
 
   const applyCurrency = currency => {
     if (!walletSnapshot) return;
 
-    const availableCurrencies = [
-      "USD",
-      ...Object.keys(rates)
-    ];
+    const available = ["USD", ...Object.keys(rates)];
 
-    if (!availableCurrencies.includes(currency)) {
-      currency = "USD";
-    }
+    if (!available.includes(currency)) currency = "USD";
 
     currentCurrency = currency;
 
     const panel = document.getElementById("sfWalletPanel");
-
     if (!panel) return;
 
     const wallet = walletSnapshot.wallet;
 
-    const main = panel.querySelector(
-      ".sf-wallet-main strong"
-    );
-
-    animateNumber(
-      main,
+    animateText(
+      panel.querySelector(".sf-wallet-main strong"),
       format(wallet.available_usd, currency)
     );
 
-    const stats = panel.querySelectorAll(
-      ".sf-wallet-stats strong"
-    );
+    const stats = panel.querySelectorAll(".sf-wallet-stats strong");
 
     [
       wallet.reserved_usd,
       wallet.total_earned_usd,
       wallet.total_withdrawn_usd
     ].forEach((amount, index) => {
-      animateNumber(
-        stats[index],
-        format(amount, currency)
-      );
+      animateText(stats[index], format(amount, currency));
     });
 
-    const transactions = panel.querySelectorAll(
+    const transactionFigures = panel.querySelectorAll(
       ".sf-wallet-transaction > strong"
     );
 
     walletSnapshot.transactions.forEach((tx, index) => {
-      if (!transactions[index]) return;
+      const element = transactionFigures[index];
+      if (!element) return;
 
-      const type = String(
-        tx.transaction_type || ""
-      ).toLowerCase();
+      const type = String(tx.transaction_type || "").toLowerCase();
+      const description = String(tx.description || "").toLowerCase();
 
-      const description = String(
-        tx.description || ""
-      ).toLowerCase();
-
-      const positive = [
-        "earning",
-        "deposit",
-        "credit"
-      ].includes(type) ||
+      const positive =
+        ["earning", "deposit", "credit"].includes(type) ||
         description.includes("admin wallet add");
 
-      const sign = positive ? "+" : "−";
-
-      animateNumber(
-        transactions[index],
-        sign + format(tx.amount_usd, currency)
+      animateText(
+        element,
+        (positive ? "+" : "−") + format(tx.amount_usd, currency)
       );
     });
 
-    /* Keep the wallet title simple. */
-    const heading = panel.querySelector(
-      ".sf-wallet-heading h2"
-    );
+    const heading = panel.querySelector(".sf-wallet-heading h2");
+    if (heading) heading.textContent = "Wallet";
 
-    if (heading) {
-      heading.textContent = "Wallet";
-    }
-
-    const note = panel.querySelector(
-      ".sf-wallet-heading p"
-    );
+    const note = panel.querySelector(".sf-wallet-heading p");
 
     if (note) {
       note.textContent = currency === "USD"
         ? "Your official wallet balance and withdrawals are in USD."
-        : "Estimated local currency display. Your official wallet ledger and withdrawals remain in USD.";
+        : "Displayed in your selected currency. Your official wallet ledger remains in USD.";
     }
 
-    const select = panel.querySelector(
-      "#sfWalletCurrency"
-    );
+    const select = panel.querySelector("#sfWalletCurrency");
+    if (select) select.value = currency;
 
-    if (select) {
-      select.value = currency;
-    }
-
-    try {
-      localStorage.setItem(
-        "sf_wallet_display_currency",
-        currency
-      );
-    } catch (_) {}
-
-    /* Keep dashboard balance in sync when present. */
-    const dashboardBalance = document.getElementById(
-      "sfDashWalletValue"
-    );
+    const dashboardBalance = document.getElementById("sfDashWalletValue");
 
     if (dashboardBalance) {
-      animateNumber(
+      animateText(
         dashboardBalance,
         format(wallet.available_usd, currency)
       );
     }
 
     panel.dataset.displayCurrency = currency;
+
+    try {
+      localStorage.setItem("sf_wallet_display_currency", currency);
+    } catch (_) {}
   };
-  /* =========================================
-     BUILD CURRENCY SELECTOR
-  ========================================= */
+
+  /* BUILD CURRENCY SELECTOR */
 
   const buildCurrencySelector = preferred => {
     const panel = document.getElementById("sfWalletPanel");
-
     if (!panel) return;
 
-    const heading = panel.querySelector(
-      ".sf-wallet-heading"
-    );
-
+    const heading = panel.querySelector(".sf-wallet-heading");
     if (!heading) return;
 
-    let control = panel.querySelector(
-      ".sf-wallet-currency-control"
-    );
+    let control = panel.querySelector(".sf-wallet-currency-control");
 
     if (!control) {
       control = document.createElement("label");
-
       control.className = "sf-wallet-currency-control";
 
       control.innerHTML = `
         <span>Display currency</span>
-        <select
-          id="sfWalletCurrency"
-          aria-label="Wallet display currency"
-        ></select>
+        <select id="sfWalletCurrency"
+          aria-label="Wallet display currency"></select>
       `;
 
       heading.appendChild(control);
     }
 
     const select = control.querySelector("select");
-
-    const currencies = [
-      "USD",
-      ...Object.keys(rates)
-    ];
+    const currencies = ["USD", ...Object.keys(rates)];
 
     select.innerHTML = currencies.map(currency => `
       <option value="${currency}">
@@ -331,23 +245,26 @@ window.SF = window.SF || {};
       </option>
     `).join("");
 
-    let saved = preferred;
+    let saved = null;
 
     try {
-      saved =
-        localStorage.getItem("sf_wallet_display_currency") ||
-        preferred;
+      saved = localStorage.getItem("sf_wallet_display_currency");
     } catch (_) {}
 
-    if (!currencies.includes(saved)) {
-      saved = preferred;
-    }
+    /*
+      Prefer registered-country currency over an old saved USD choice.
+      Preserve a deliberate non-USD currency selection.
+    */
 
-    if (!currencies.includes(saved)) {
-      saved = "USD";
-    }
+    let selected =
+      saved && currencies.includes(saved) &&
+      (saved !== "USD" || preferred === "USD")
+        ? saved
+        : preferred;
 
-    select.value = saved;
+    if (!currencies.includes(selected)) selected = "USD";
+
+    select.value = selected;
 
     if (!select.dataset.bound) {
       select.dataset.bound = "1";
@@ -357,20 +274,15 @@ window.SF = window.SF || {};
       });
     }
 
-    applyCurrency(saved);
+    applyCurrency(selected);
   };
 
-  /* =========================================
-     CONNECT TO THE ORIGINAL WALLET RENDERER
-  ========================================= */
+  /* CONNECT TO WALLET RENDERER */
 
   const previousRender = SF.wallet.render;
 
   if (typeof previousRender !== "function") {
-    console.warn(
-      "Wallet currency: original wallet renderer was not ready."
-    );
-
+    console.warn("Wallet currency: wallet renderer is not ready.");
     return;
   }
 
@@ -378,14 +290,10 @@ window.SF = window.SF || {};
     const result = await previousRender.apply(this, args);
 
     try {
-      if (
-        !SF.currentUser ||
-        typeof SF.getClient !== "function"
-      ) {
+      if (!SF.currentUser || typeof SF.getClient !== "function") {
         return result;
       }
 
-      const profile = SF.profile || {};
       const db = SF.getClient();
 
       const [walletResult, historyResult] = await Promise.all([
@@ -407,23 +315,13 @@ window.SF = window.SF || {};
             created_at
           `)
           .eq("user_id", SF.currentUser.id)
-          .order("created_at", {
-            ascending: false
-          })
+          .order("created_at", { ascending: false })
           .limit(10)
       ]);
 
-      if (walletResult.error) {
-        throw walletResult.error;
-      }
-
-      if (historyResult.error) {
-        throw historyResult.error;
-      }
-
-      if (!walletResult.data) {
-        return result;
-      }
+      if (walletResult.error) throw walletResult.error;
+      if (historyResult.error) throw historyResult.error;
+      if (!walletResult.data) return result;
 
       walletSnapshot = {
         wallet: walletResult.data,
@@ -432,98 +330,143 @@ window.SF = window.SF || {};
 
       await readRates();
 
+      const profile = SF.profile || {};
       const preferred = countryCurrency(profile.country);
 
       buildCurrencySelector(preferred);
 
     } catch (error) {
-      console.warn(
-        "Wallet currency display unavailable:",
-        error
-      );
+      console.warn("Wallet currency display unavailable:", error);
     }
 
     return result;
   };
 
-  /* =========================================
-     WALLET CURRENCY DESIGN
-  ========================================= */
+  /* PREMIUM WALLET FIGURE ANIMATION */
 
   const style = document.createElement("style");
+  style.id = "sfWalletCurrencyStyles";
 
   style.textContent = `
+
     .sf-wallet-currency-control {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-top: 8px;
-      color: #718276;
-      font-size: 10px;
-      font-weight: 700;
+      display:flex;
+      flex-direction:column;
+      gap:5px;
+      margin-top:8px;
+      color:#718276;
+      font-size:10px;
+      font-weight:700;
     }
 
     .sf-wallet-currency-control select {
-      width: 100%;
-      max-width: 210px;
-      min-height: 35px;
-      padding: 7px 10px;
-      border: 1px solid #d9e8df;
-      border-radius: 9px;
-      background: #ffffff;
-      color: #176b43;
-      font-size: 11px;
-      font-weight: 800;
-      outline: none;
+      width:100%;
+      max-width:210px;
+      min-height:35px;
+      padding:7px 10px;
+      border:1px solid #d9e8df;
+      border-radius:9px;
+      background:#fff;
+      color:#176b43;
+      font-size:11px;
+      font-weight:800;
+      outline:none;
     }
 
     .sf-wallet-currency-control select:focus {
-      border-color: #16834b;
-      box-shadow: 0 0 0 3px rgba(22, 131, 75, 0.09);
+      border-color:#16834b;
+      box-shadow:0 0 0 3px rgba(22,131,75,.09);
+    }
+
+    /*
+      Gentle breathing animation.
+      Only the monetary figures animate.
+      The wallet card itself remains still.
+    */
+
+    @keyframes sfWalletFigureBreathing {
+      0%,100% {
+        opacity:.88;
+        transform:translateY(1px);
+        text-shadow:0 0 0 rgba(22,131,75,0);
+      }
+
+      50% {
+        opacity:1;
+        transform:translateY(0);
+        text-shadow:0 2px 12px rgba(22,131,75,.10);
+      }
+    }
+
+    .sf-wallet-main > strong {
+      animation:sfWalletFigureBreathing 4.2s ease-in-out infinite;
+    }
+
+    .sf-wallet-stat strong {
+      animation:sfWalletFigureBreathing 4.8s ease-in-out infinite;
+    }
+
+    .sf-wallet-stat:nth-child(2) strong {
+      animation-delay:1s;
+    }
+
+    .sf-wallet-stat:nth-child(3) strong {
+      animation-delay:2s;
     }
 
     .sf-wallet-fade-out {
-      opacity: 0;
-      transform: translateY(3px);
-      transition:
-        opacity .16s ease,
-        transform .16s ease;
+      opacity:0!important;
+      transform:translateY(3px);
+      transition:opacity .16s ease,transform .16s ease;
     }
 
     .sf-wallet-fade-in {
-      opacity: 1;
-      transform: translateY(0);
-      transition:
-        opacity .25s ease,
-        transform .25s ease;
+      opacity:1;
+      transform:translateY(0);
+      transition:opacity .3s ease,transform .3s ease;
     }
 
     .sf-wallet-main strong,
     .sf-wallet-stats strong,
     .sf-wallet-transaction > strong,
     #sfDashWalletValue {
-      font-variant-numeric: tabular-nums;
+      color:#16834b;
+      font-variant-numeric:tabular-nums;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .sf-wallet-fade-in,
-      .sf-wallet-fade-out {
-        transition: none;
-        transform: none;
-      }
+    .sf-wallet-transaction > strong {
+      transition:opacity .25s ease,transform .25s ease;
     }
 
-    @media (max-width: 600px) {
+    @media(max-width:600px) {
       .sf-wallet-currency-control {
-        width: 100%;
+        width:100%;
       }
 
       .sf-wallet-currency-control select {
-        max-width: 100%;
+        max-width:100%;
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .sf-wallet-main > strong,
+      .sf-wallet-stat strong {
+        animation:none!important;
+        opacity:1;
+        transform:none;
+        text-shadow:none;
+      }
+
+      .sf-wallet-fade-in,
+      .sf-wallet-fade-out {
+        transition:none;
+        transform:none;
       }
     }
   `;
 
-  document.head.appendChild(style);
+  if (!document.getElementById("sfWalletCurrencyStyles")) {
+    document.head.appendChild(style);
+  }
 
 })();
