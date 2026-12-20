@@ -218,3 +218,264 @@ SF.canAccessView = async view => {
 
   return true;
 };
+/* =====================================================
+   CENTRAL NAVIGATION
+===================================================== */
+
+SF.navigate = async view => {
+  if (!view) return;
+
+  view = String(view).trim();
+
+  const allowed = await SF.canAccessView(view);
+
+  if (!allowed) return;
+
+  const id = view === "home"
+    ? "homeView"
+    : view + "View";
+
+  const target = document.getElementById(id);
+
+  if (!target) {
+    console.warn(
+      "SHOPY FONT view not found:",
+      id
+    );
+
+    SF.showToast(
+      "This section is currently unavailable."
+    );
+
+    return;
+  }
+
+  document.querySelectorAll(".view").forEach(section => {
+    section.classList.toggle(
+      "active",
+      section.id === id
+    );
+  });
+
+  document.getElementById("mainNav")
+    ?.classList.remove("open");
+
+  document.body.classList.toggle(
+    "sf-dashboard-mode",
+    view === "dashboard"
+  );
+
+  try {
+    if (view === "dashboard") {
+      await SF.loadDashboard();
+    }
+
+    if (view === "referrals") {
+      await SF.loadReferralStats();
+    }
+
+    if (view === "marketplace") {
+      await SF.loadProducts();
+    }
+
+    if (view === "admin") {
+      await SF.loadAdmin();
+    }
+
+  } catch (error) {
+    console.error(
+      "View loading failed:",
+      error
+    );
+
+    SF.showToast(
+      error.message ||
+      "Unable to load this section."
+    );
+  }
+
+  history.replaceState(
+    null,
+    "",
+    view === "home"
+      ? "#"
+      : `#${view}`
+  );
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+};
+
+/* =====================================================
+   NAVIGATION VISIBILITY
+===================================================== */
+
+SF.updateNavigation = () => {
+  document.querySelectorAll(".signed-only").forEach(el => {
+    el.classList.toggle(
+      "hidden",
+      !SF.currentUser
+    );
+  });
+
+  const loginBtn = document.querySelector(
+    '[data-action="login"]'
+  );
+
+  const joinBtn = document.querySelector(
+    '[data-action="register"]'
+  );
+
+  loginBtn?.classList.toggle(
+    "hidden",
+    !!SF.currentUser
+  );
+
+  joinBtn?.classList.toggle(
+    "hidden",
+    !!SF.currentUser
+  );
+};
+
+/* =====================================================
+   GLOBAL BUTTON ACTIONS
+===================================================== */
+
+SF.handleAction = async action => {
+  if (!action) return;
+
+  if (
+    action === "login" ||
+    action === "register"
+  ) {
+    SF.setAuthTab(action);
+    await SF.navigate("auth");
+    return;
+  }
+
+  if (action === "logout") {
+    await SF.logout();
+
+    SF.updateNavigation();
+
+    SF.showToast(
+      "You have logged out."
+    );
+
+    await SF.navigate("home");
+    return;
+  }
+
+  if (action === "sell-product") {
+    if (!SF.currentUser) {
+      SF.setAuthTab("login");
+      await SF.navigate("auth");
+
+      SF.showAuthMessage(
+        "Log in before submitting a product."
+      );
+
+      return;
+    }
+
+    const access = await SF.getMembershipAccess();
+
+    if (!access.fullMember) {
+      SF.showToast(
+        "Approved full membership is required to submit products."
+      );
+
+      return;
+    }
+
+    document.getElementById("productForm")
+      ?.classList.remove("hidden");
+
+    return;
+  }
+
+  if (action === "cancel-product") {
+    document.getElementById("productForm")
+      ?.classList.add("hidden");
+
+    return;
+  }
+
+  if (action === "copy-referral") {
+    if (!SF.currentUser) {
+      SF.showToast("Please log in first.");
+      return;
+    }
+
+    await SF.copyReferralLink();
+    return;
+  }
+
+  if (action === "show-coming") {
+    SF.showToast(
+      "This section is being prepared. Check back soon."
+    );
+  }
+};
+
+/* =====================================================
+   GLOBAL EVENT LISTENERS
+===================================================== */
+
+if (!SF.appEventsInstalled) {
+  SF.appEventsInstalled = true;
+
+  document.addEventListener("click", async event => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const viewElement = target.closest("[data-view]");
+
+    if (viewElement) {
+      event.preventDefault();
+
+      try {
+        await SF.navigate(
+          viewElement.dataset.view
+        );
+
+      } catch (error) {
+        console.error(
+          "Navigation failed:",
+          error
+        );
+
+        SF.showToast(
+          error.message ||
+          "Unable to open this section."
+        );
+      }
+
+      return;
+    }
+
+    const actionElement = target.closest("[data-action]");
+
+    if (!actionElement) return;
+
+    const action = actionElement.dataset.action;
+
+    try {
+      await SF.handleAction(action);
+
+    } catch (error) {
+      console.error(
+        "Button action failed:",
+        error
+      );
+
+      SF.showToast(
+        error.message ||
+        "Something went wrong."
+      );
+    }
+  });
+}
