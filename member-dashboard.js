@@ -683,3 +683,286 @@
 
     await copyReferralLink();
   }
+  async function openTasks() {
+    if (SF.tasks && typeof SF.tasks.open === "function") {
+      await SF.tasks.open();
+      return;
+    }
+
+    const tasks = $("sfTasksSection") ||
+                  $("tasksSection") ||
+                  document.querySelector("[data-sf-tasks]");
+
+    if (tasks) {
+      tasks.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+      });
+      return;
+    }
+
+    throw new Error("Tasks Centre is currently unavailable.");
+  }
+
+  async function openUpgrade() {
+    if (
+      typeof SF.openMembershipUpgradeWorkspace === "function"
+    ) {
+      await SF.openMembershipUpgradeWorkspace();
+      return;
+    }
+
+    if (SF.wallet && typeof SF.wallet.openUpgrade === "function") {
+      await SF.wallet.openUpgrade();
+      return;
+    }
+
+    if (typeof SF.openUpgrade === "function") {
+      await SF.openUpgrade();
+      return;
+    }
+
+    const card = $("sfMembershipUpgradeCard");
+
+    if (card) {
+      card.click();
+      return;
+    }
+
+    throw new Error("Membership upgrade is currently unavailable.");
+  }
+
+  async function openWallet() {
+    if (!SF.wallet || typeof SF.wallet.mount !== "function") {
+      throw new Error("Wallet is currently unavailable.");
+    }
+
+    SF.wallet.mount();
+
+    if (typeof SF.wallet.render === "function") {
+      await SF.wallet.render();
+    }
+
+    const panel = $("sfWalletPanel");
+
+    if (!panel) {
+      throw new Error("Wallet could not be opened.");
+    }
+
+    panel.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+  }
+
+  async function openWithdrawals() {
+    if (isCommunityMember()) {
+      throw new Error(
+        "Withdrawals are not available for Community accounts."
+      );
+    }
+
+    await openWallet();
+
+    const control = $("sfOpenWithdraw");
+
+    if (control) {
+      control.click();
+      return;
+    }
+
+    if (SF.wallet && typeof SF.wallet.openWithdrawal === "function") {
+      await SF.wallet.openWithdrawal();
+      return;
+    }
+
+    throw new Error("Withdrawal is currently unavailable.");
+  }
+
+  async function handleDashboardAction(action) {
+    switch (action) {
+      case "know-earn":
+        if (typeof SF.openKnowEarn === "function") {
+          await SF.openKnowEarn();
+          return;
+        }
+
+        if (typeof SF.navigate === "function") {
+          await SF.navigate("know-earn");
+          return;
+        }
+
+        throw new Error("Know & Earn is currently unavailable.");
+
+      case "tasks":
+        await openTasks();
+        return;
+
+      case "upgrade":
+        await openUpgrade();
+        return;
+
+      case "copy":
+        await copyReferralLink();
+        return;
+
+      case "share":
+        await shareReferralLink();
+        return;
+
+      case "wallet":
+        await openWallet();
+        return;
+
+      case "withdraw":
+        await openWithdrawals();
+        return;
+
+      default:
+        throw new Error("Unknown dashboard action.");
+    }
+  }
+
+  function bindDashboardEvents() {
+    if (document.documentElement.dataset.sfMemberEvents === "true") {
+      return;
+    }
+
+    document.documentElement.dataset.sfMemberEvents = "true";
+
+    document.addEventListener("click", async event => {
+      const button = event.target.closest(
+        "#sfMemberOverview button"
+      );
+
+      if (!button || button.disabled) return;
+
+      const view = button.dataset.sfView;
+      const action = button.dataset.sfAction;
+
+      if (!view && !action) return;
+
+      event.preventDefault();
+
+      button.disabled = true;
+
+      try {
+        if (view) {
+          if (typeof SF.navigate !== "function") {
+            throw new Error("Navigation is not ready.");
+          }
+
+          await SF.navigate(view);
+          return;
+        }
+
+        await handleDashboardAction(action);
+
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          console.error("[SHOPY FONT Dashboard]", error);
+
+          notify(
+            error?.message ||
+            "This service is temporarily unavailable.",
+            "error"
+          );
+        }
+
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  /*
+   * MAIN DASHBOARD RENDERER
+   *
+   * Wallet is mounted separately and placed before the
+   * member overview. Its existing ledger and wallet logic
+   * remain in wallet.js and wallet-currency.js.
+   */
+
+  async function renderMemberDashboard() {
+    const root = $("approvedDashboard");
+
+    if (!root || !isApprovedMember() || rendering) {
+      return;
+    }
+
+    rendering = true;
+
+    try {
+      hideActivationForApprovedMember();
+      addDashboardStyles();
+
+      root.innerHTML = buildDashboardHTML();
+
+      if (SF.wallet && typeof SF.wallet.addStyles === "function") {
+        SF.wallet.addStyles();
+      }
+
+      if (SF.wallet && typeof SF.wallet.mount === "function") {
+        const walletPanel = SF.wallet.mount();
+
+        if (walletPanel) {
+          root.insertBefore(walletPanel, root.firstChild);
+        }
+      }
+
+      bindDashboardEvents();
+
+      loadReferralNumbers();
+
+      if (SF.wallet && typeof SF.wallet.render === "function") {
+        Promise.resolve(SF.wallet.render())
+          .catch(error => {
+            console.error("[SHOPY FONT Wallet]", error);
+          });
+      }
+
+    } catch (error) {
+      console.error("[SHOPY FONT Dashboard Render]", error);
+      notify("Unable to load your dashboard. Please refresh.", "error");
+
+    } finally {
+      rendering = false;
+    }
+  }
+
+  function startDashboard() {
+    if (started) return;
+
+    started = true;
+
+    const run = () => {
+      if (!isApprovedMember()) return;
+
+      hideActivationForApprovedMember();
+      renderMemberDashboard();
+    };
+
+    run();
+
+    document.addEventListener("sf:profile-ready", run);
+    document.addEventListener("sf:auth-ready", run);
+    document.addEventListener("sf:dashboard-ready", run);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      startDashboard,
+      { once:true }
+    );
+  } else {
+    startDashboard();
+  }
+
+  SF.memberDashboard = {
+    render:renderMemberDashboard,
+    refresh:loadReferralNumbers,
+    hideActivation:hideActivationForApprovedMember
+  };
+
+})();
