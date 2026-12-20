@@ -949,3 +949,86 @@ SF.wallet.addStyles = () => {
 
   document.head.appendChild(style);
 };
+/* INSERT WALLET AT THE TOP OF THE MEMBER DASHBOARD */
+
+SF.wallet.mount = () => {
+  const dashboard =
+    document.getElementById("approvedDashboard");
+
+  if (!dashboard) return null;
+
+  let panel =
+    document.getElementById("sfWalletPanel");
+
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "sfWalletPanel";
+    panel.className = "sf-wallet-panel";
+  }
+
+  /*
+    Keep the wallet above the dashboard feature buttons.
+    Reattach it if dashboard rendering replaces its contents.
+  */
+
+  if (panel.parentElement !== dashboard) {
+    const firstContent =
+      dashboard.querySelector(".dashboard-grid") ||
+      dashboard.firstElementChild;
+
+    if (firstContent) {
+      dashboard.insertBefore(panel, firstContent);
+    } else {
+      dashboard.appendChild(panel);
+    }
+  } else if (dashboard.firstElementChild !== panel) {
+    dashboard.insertBefore(
+      panel,
+      dashboard.firstElementChild
+    );
+  }
+
+  return panel;
+};
+
+/* SAFELY CONNECT WALLET TO DASHBOARD LOADING */
+
+if (!SF.wallet.dashboardWrapperInstalled) {
+  const previousLoadDashboard = SF.loadDashboard;
+
+  SF.loadDashboard = async function (...args) {
+    const result =
+      typeof previousLoadDashboard === "function"
+        ? await previousLoadDashboard.apply(this, args)
+        : undefined;
+
+    SF.wallet.addStyles();
+    SF.wallet.mount();
+
+    if (
+      SF.profile?.role === "member" &&
+      SF.profile?.account_status === "approved"
+    ) {
+      await SF.wallet.render();
+    }
+
+    return result;
+  };
+
+  SF.wallet.dashboardWrapperInstalled = true;
+}
+
+/* INITIAL PAGE SETUP */
+
+document.addEventListener("DOMContentLoaded", () => {
+  SF.wallet.addStyles();
+  SF.wallet.mount();
+});
+
+/* PUBLIC WALLET REFRESH HELPER */
+
+SF.wallet.refresh = async () => {
+  SF.wallet.addStyles();
+  SF.wallet.mount();
+  return SF.wallet.render();
+};
