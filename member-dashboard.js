@@ -602,12 +602,304 @@
           "#sfMoneyCalendar, #moneyCalendarPanel, [data-sf-money-calendar]"
         );
 
-        if (calendar) {
+                if (calendar) {
           calendar.scrollIntoView({
-            behavior:"smooth",
-            block:"start"
+            behavior: "smooth",
+            block: "start"
           });
           return;
         }
 
-        throw new Error("Money Calendar is not connected to this dashboard yet
+        throw new Error("Money Calendar is not connected to this dashboard yet.");
+      }
+
+      if (action === "referrals") {
+        const referrals = $("sfReferralSection") ||
+                          $("referralSection") ||
+                          document.querySelector("[data-sf-referrals]");
+
+        if (referrals) {
+          referrals.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+          return;
+        }
+
+        if (SF.referrals && typeof SF.referrals.open === "function") {
+          SF.referrals.open();
+          return;
+        }
+
+        throw new Error("Referrals are not connected to this dashboard yet.");
+      }
+
+      if (action === "tasks") {
+        const tasks = $("sfTasksSection") ||
+                      $("tasksSection") ||
+                      document.querySelector("[data-sf-tasks]");
+
+        if (tasks) {
+          tasks.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+          return;
+        }
+
+        if (SF.tasks && typeof SF.tasks.open === "function") {
+          SF.tasks.open();
+          return;
+        }
+
+        throw new Error("Tasks are not connected to this dashboard yet.");
+      }
+
+      if (action === "upgrade") {
+        if (SF.wallet && typeof SF.wallet.openUpgrade === "function") {
+          SF.wallet.openUpgrade();
+          return;
+        }
+
+        if (typeof SF.openUpgrade === "function") {
+          SF.openUpgrade();
+          return;
+        }
+
+        throw new Error("Membership upgrade is currently unavailable.");
+      }
+
+      if (action === "withdraw") {
+        if (SF.wallet && typeof SF.wallet.openWithdrawal === "function") {
+          SF.wallet.openWithdrawal();
+          return;
+        }
+
+        const withdrawal = $("withdrawalSection") ||
+                           $("sfWithdrawalSection");
+
+        if (withdrawal) {
+          withdrawal.classList.remove("hidden");
+          withdrawal.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+          return;
+        }
+
+        throw new Error("Withdrawal is currently unavailable.");
+      }
+
+      if (action === "wallet") {
+        if (SF.wallet && typeof SF.wallet.open === "function") {
+          SF.wallet.open();
+          return;
+        }
+
+        const wallet = $("walletSection") ||
+                       $("sfWalletSection") ||
+                       $("walletPanel");
+
+        if (wallet) {
+          wallet.classList.remove("hidden");
+          wallet.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+          return;
+        }
+
+        throw new Error("Wallet is currently unavailable.");
+      }
+
+      if (action === "bonus") {
+        if (SF.wallet && typeof SF.wallet.claimWelcomeBonus === "function") {
+          await SF.wallet.claimWelcomeBonus();
+          return;
+        }
+
+        throw new Error("Welcome bonus is currently unavailable.");
+      }
+
+      if (action === "share-referral") {
+        const link = $("sfReferralLink")?.value ||
+                     $("sfReferralLink")?.textContent ||
+                     "";
+
+        if (!link.trim()) {
+          throw new Error("Your referral link is not available yet.");
+        }
+
+        if (navigator.share) {
+          await navigator.share({
+            title: "Join SHOPY FONT",
+            text: "Join me on SHOPY FONT.",
+            url: link.trim()
+          });
+        } else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(link.trim());
+          showMessage("Referral link copied successfully.", "success");
+        } else {
+          throw new Error("Sharing is not supported on this device.");
+        }
+
+        return;
+      }
+
+      if (action === "copy-referral") {
+        const link = $("sfReferralLink")?.value ||
+                     $("sfReferralLink")?.textContent ||
+                     "";
+
+        if (!link.trim()) {
+          throw new Error("Your referral link is not available yet.");
+        }
+
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(link.trim());
+          showMessage("Referral link copied successfully.", "success");
+          return;
+        }
+
+        throw new Error("Copying is not supported on this device.");
+      }
+
+      throw new Error("Unknown dashboard action: " + action);
+    } catch (error) {
+      console.error("[SHOPY FONT Dashboard]", error);
+      showMessage(
+        error?.message || "This dashboard action is currently unavailable.",
+        "error"
+      );
+    } finally {
+      actionBusy = false;
+    }
+  }
+
+  function bindDashboardActions() {
+    document.addEventListener("click", event => {
+      const target = event.target.closest("[data-sf-dashboard-action]");
+      if (!target) return;
+
+      event.preventDefault();
+
+      if (target.dataset.sfBusy === "true") return;
+
+      const action = target.dataset.sfDashboardAction;
+      if (!action) return;
+
+      target.dataset.sfBusy = "true";
+
+      Promise.resolve(handleDashboardAction(action))
+        .finally(() => {
+          delete target.dataset.sfBusy;
+        });
+    });
+  }
+
+  function bindReferralCopy() {
+    document.addEventListener("click", async event => {
+      const button = event.target.closest(
+        "[data-sf-copy-referral], #sfCopyReferral"
+      );
+
+      if (!button) return;
+
+      event.preventDefault();
+
+      const link = $("sfReferralLink")?.value ||
+                   $("sfReferralLink")?.textContent ||
+                   "";
+
+      if (!link.trim()) {
+        showMessage("Your referral link is not available yet.", "error");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(link.trim());
+        showMessage("Referral link copied successfully.", "success");
+      } catch (error) {
+        console.error("[SHOPY FONT Referral Copy]", error);
+        showMessage("Unable to copy the referral link.", "error");
+      }
+    });
+  }
+
+  function bindReferralShare() {
+    document.addEventListener("click", async event => {
+      const button = event.target.closest(
+        "[data-sf-share-referral], #sfShareReferral"
+      );
+
+      if (!button) return;
+
+      event.preventDefault();
+
+      const link = $("sfReferralLink")?.value ||
+                   $("sfReferralLink")?.textContent ||
+                   "";
+
+      if (!link.trim()) {
+        showMessage("Your referral link is not available yet.", "error");
+        return;
+      }
+
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "Join SHOPY FONT",
+            text: "Join me on SHOPY FONT.",
+            url: link.trim()
+          });
+        } else {
+          await navigator.clipboard.writeText(link.trim());
+          showMessage("Referral link copied successfully.", "success");
+        }
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          console.error("[SHOPY FONT Referral Share]", error);
+          showMessage("Unable to share the referral link.", "error");
+        }
+      }
+    });
+  }
+
+  function startDashboard() {
+    if (started) return;
+    started = true;
+
+    bindDashboardActions();
+    bindReferralCopy();
+    bindReferralShare();
+
+    const run = () => {
+      if (!isApprovedMember()) return;
+
+      hideActivationForApprovedMember();
+      renderMemberDashboard();
+      loadReferralStats();
+    };
+
+    run();
+
+    document.addEventListener("sf:profile-ready", run);
+    document.addEventListener("sf:auth-ready", run);
+    document.addEventListener("sf:dashboard-ready", run);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startDashboard, {
+      once: true
+    });
+  } else {
+    startDashboard();
+  }
+
+  SF.memberDashboard = {
+    render: renderMemberDashboard,
+    refresh: loadReferralStats,
+    hideActivation: hideActivationForApprovedMember
+  };
+
+})();
