@@ -719,3 +719,4 @@ if (document.readyState === "loading") {
 } else {
   startShopyFont();
 }
+})();
