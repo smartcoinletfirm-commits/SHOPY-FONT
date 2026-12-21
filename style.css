@@ -1935,3 +1935,79 @@ button,
   }
 }
 
+/* =========================================
+   SHOPY FONT — MOBILE NAVIGATION FIX
+========================================= */
+
+@media (max-width: 600px) {
+  .topbar {
+    position: sticky;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .menu-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #ffffff35;
+    border-radius: 10px;
+    background: #ffffff0b;
+    color: #fff;
+    font-size: 25px;
+  }
+
+  .topbar nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1001;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    max-height: calc(100dvh - 125px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 15px 17px 20px;
+    background: #101d36;
+    border-top: 1px solid #ffffff18;
+    box-shadow: 0 14px 25px #07132635;
+  }
+
+  .topbar nav.open {
+    display: flex !important;
+  }
+
+  .topbar nav a,
+  .topbar nav button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .topbar nav a:hover,
+  .topbar nav button:hover {
+    background: #ffffff12;
+  }
+
+  .topbar nav .hidden {
+    display: none !important;
+  }
+}
+
