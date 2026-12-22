@@ -1934,53 +1934,57 @@ button,
     padding: 11px 13px;
   }
 }
-
 /* =========================================
-   SHOPY FONT — MOBILE NAVIGATION FIX
+   SHOPY FONT — FINAL MOBILE NAVIGATION
 ========================================= */
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .topbar {
-    position: sticky;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    position: sticky !important;
+    top: 0;
+    z-index: 2000 !important;
+    min-height: 66px !important;
+    padding: 9px 15px !important;
+    gap: 10px !important;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 1;
   }
 
   .menu-toggle {
     display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
     flex: 0 0 44px;
     width: 44px;
     height: 44px;
-    border: 1px solid #ffffff35;
-    border-radius: 10px;
-    background: #ffffff0b;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ffffff55;
+    border-radius: 11px;
+    background: #ffffff10;
     color: #fff;
     font-size: 25px;
+    cursor: pointer;
   }
 
   .topbar nav {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 1001;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
-    width: 100%;
-    max-height: calc(100dvh - 125px);
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 2001 !important;
+    display: none !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    width: 100% !important;
+    max-height: calc(100dvh - 90px);
     overflow-y: auto;
-    box-sizing: border-box;
-    padding: 15px 17px 20px;
-    background: #101d36;
-    border-top: 1px solid #ffffff18;
-    box-shadow: 0 14px 25px #07132635;
+    padding: 15px !important;
+    background: #101d36 !important;
+    border-top: 1px solid #ffffff20;
+    box-shadow: 0 15px 25px #07132645;
   }
 
   .topbar nav.open {
@@ -1989,21 +1993,15 @@ button,
 
   .topbar nav a,
   .topbar nav button {
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: flex-start;
-    width: 100%;
-    min-height: 44px;
-    box-sizing: border-box;
-    padding: 11px 13px;
-    border-radius: 9px;
+    width: 100% !important;
+    min-height: 46px;
+    padding: 12px 14px !important;
+    border-radius: 10px;
+    font-size: 13px !important;
     text-align: left;
-    font-size: 13px;
-  }
-
-  .topbar nav a:hover,
-  .topbar nav button:hover {
-    background: #ffffff12;
   }
 
   .topbar nav .hidden {
@@ -2011,8 +2009,7 @@ button,
   }
 }
 
-/* SHOPY FONT — FORCE DASHBOARD POLISH */
-
+/* DASHBOARD WELCOME */
 #approvedDashboard #sfMemberOverview .sf-welcome {
   background: linear-gradient(120deg,#101d36,#193451) !important;
   border: 1px solid #304766 !important;
@@ -2021,23 +2018,24 @@ button,
   box-shadow: 0 7px 20px rgba(16,29,54,.09) !important;
 }
 
-#approvedDashboard #sfMemberOverview .sf-brand-label {
-  color: #d8b56e !important;
-}
-
 #approvedDashboard #sfMemberOverview .sf-welcome h2 {
+  color: #fff !important;
   font-size: 23px !important;
-  letter-spacing: -.4px !important;
+  font-weight: 850 !important;
 }
 
 #approvedDashboard #sfMemberOverview .sf-welcome p {
   color: #d0dbea !important;
 }
 
+#approvedDashboard #sfMemberOverview .sf-brand-label,
+#approvedDashboard #sfMemberOverview .sf-level {
+  color: #f0d9a5 !important;
+}
+
 #approvedDashboard #sfMemberOverview .sf-level {
   background: #ffffff12 !important;
   border: 1px solid #d8b56e66 !important;
-  color: #f0d9a5 !important;
   border-radius: 10px !important;
 }
 
@@ -2074,10 +2072,14 @@ button,
   box-shadow: 0 4px 14px rgba(16,29,54,.04) !important;
 }
 
-@media(max-width:600px) {
+@media (max-width: 600px) {
   #approvedDashboard #sfMemberOverview {
     padding-left: 10px !important;
     padding-right: 10px !important;
+  }
+
+  #approvedDashboard #sfMemberOverview .sf-welcome {
+    padding: 15px !important;
   }
 
   #approvedDashboard #sfMemberOverview .sf-dashboard-grid {
@@ -2088,23 +2090,4 @@ button,
     min-height: 66px !important;
     padding: 9px !important;
   }
-}
-/* SHOPY FONT — WELCOME TEXT CONTRAST FIX */
-
-#sfMemberOverview .sf-welcome h2 {
-  color: #ffffff !important;
-  font-size: 23px !important;
-  font-weight: 850 !important;
-}
-
-#sfMemberOverview .sf-welcome p {
-  color: #d0dbea !important;
-}
-
-#sfMemberOverview .sf-brand-label {
-  color: #f0d9a5 !important;
-}
-
-#sfMemberOverview .sf-level {
-  color: #f0d9a5 !important;
 }
