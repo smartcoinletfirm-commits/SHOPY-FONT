@@ -482,37 +482,39 @@ window.SF = window.SF || {};
     }
   };
 
-  /* WALLET BUTTON EVENTS */
+    /* WALLET BUTTON EVENTS — RELIABLE DELEGATED HANDLER */
 
   SF.wallet.bindButtons = () => {
-    const panel = document.getElementById("sfWalletPanel");
+    if (document.documentElement.dataset.sfWalletGlobalEvents === "true") {
+      return;
+    }
 
-    if (
-      !panel ||
-      panel.dataset.walletEventsInstalled === "true"
-    ) return;
+    document.documentElement.dataset.sfWalletGlobalEvents = "true";
 
-    panel.dataset.walletEventsInstalled = "true";
+    document.addEventListener("click", event => {
 
-    panel.addEventListener("click", event => {
-      const button = event.target.closest?.("button");
+      const withdrawButton = event.target.closest("#sfOpenWithdraw");
 
-      if (!button || !panel.contains(button)) return;
-
-      if (button.id === "sfOpenWithdraw") {
+      if (withdrawButton) {
         event.preventDefault();
-        SF.wallet.toggleWithdrawal();
+        event.stopPropagation();
+
+        if (typeof SF.wallet.openWithdrawal === "function") {
+          SF.wallet.openWithdrawal();
+        } else {
+          SF.showToast("Withdrawal popup is not loaded. Please refresh.");
+        }
+
         return;
       }
 
-      if (button.id === "sfCommunityUpgrade") {
+      const upgradeButton = event.target.closest("#sfCommunityUpgrade");
+
+      if (upgradeButton) {
         event.preventDefault();
 
-        const workspace =
-          document.getElementById("activationWorkspace");
-
-        const details =
-          document.getElementById("sfRegistrationDetails");
+        const workspace = document.getElementById("activationWorkspace");
+        const details = document.getElementById("sfRegistrationDetails");
 
         if (workspace && details) {
           workspace.style.display = "";
@@ -524,9 +526,7 @@ window.SF = window.SF || {};
             block: "start"
           });
         } else {
-          SF.showToast(
-            "Please contact support to upgrade your account."
-          );
+          SF.showToast("Please contact support to upgrade your account.");
         }
       }
     });
