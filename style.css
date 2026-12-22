@@ -2089,3 +2089,22 @@ button,
     padding: 9px !important;
   }
 }
+/* SHOPY FONT — WELCOME TEXT CONTRAST FIX */
+
+#sfMemberOverview .sf-welcome h2 {
+  color: #ffffff !important;
+  font-size: 23px !important;
+  font-weight: 850 !important;
+}
+
+#sfMemberOverview .sf-welcome p {
+  color: #d0dbea !important;
+}
+
+#sfMemberOverview .sf-brand-label {
+  color: #f0d9a5 !important;
+}
+
+#sfMemberOverview .sf-level {
+  color: #f0d9a5 !important;
+}
