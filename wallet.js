@@ -124,7 +124,7 @@ window.SF = window.SF || {};
           `)
           .eq("user_id", SF.currentUser.id)
           .order("created_at", { ascending: false })
-          .limit(10)
+          .limit(4)
       ]);
 
       if (walletResult.error) throw walletResult.error;
