@@ -2011,141 +2011,81 @@ button,
   }
 }
 
-/* =========================================
-   SHOPY FONT — DASHBOARD POLISH
-   Welcome panel and service shortcuts
-========================================= */
+/* SHOPY FONT — FORCE DASHBOARD POLISH */
 
-#sfMemberOverview .sf-welcome {
-  position: relative;
-  overflow: hidden;
-  padding: 17px 19px;
-  border: 1px solid #263e5e;
-  border-radius: 16px;
-  background: linear-gradient(120deg, #101d36 0%, #193451 100%);
-  box-shadow: 0 7px 20px rgba(16,29,54,.09);
+#approvedDashboard #sfMemberOverview .sf-welcome {
+  background: linear-gradient(120deg,#101d36,#193451) !important;
+  border: 1px solid #304766 !important;
+  border-radius: 16px !important;
+  padding: 17px 19px !important;
+  box-shadow: 0 7px 20px rgba(16,29,54,.09) !important;
 }
 
-#sfMemberOverview .sf-welcome::after {
-  content: "";
-  position: absolute;
-  width: 145px;
-  height: 145px;
-  right: -55px;
-  top: -75px;
-  border: 1px solid rgba(216,181,110,.15);
-  border-radius: 50%;
-  box-shadow: 0 0 0 17px rgba(216,181,110,.035),
-              0 0 0 34px rgba(216,181,110,.025);
-  pointer-events: none;
+#approvedDashboard #sfMemberOverview .sf-brand-label {
+  color: #d8b56e !important;
 }
 
-#sfMemberOverview .sf-brand-label {
-  color: #d8b56e;
-  letter-spacing: 1.6px;
+#approvedDashboard #sfMemberOverview .sf-welcome h2 {
+  font-size: 23px !important;
+  letter-spacing: -.4px !important;
 }
 
-#sfMemberOverview .sf-welcome h2 {
-  font-size: clamp(19px, 4vw, 23px);
-  letter-spacing: -.4px;
+#approvedDashboard #sfMemberOverview .sf-welcome p {
+  color: #d0dbea !important;
 }
 
-#sfMemberOverview .sf-welcome p {
-  color: #cbd7e5;
-  font-size: 11px;
+#approvedDashboard #sfMemberOverview .sf-level {
+  background: #ffffff12 !important;
+  border: 1px solid #d8b56e66 !important;
+  color: #f0d9a5 !important;
+  border-radius: 10px !important;
 }
 
-#sfMemberOverview .sf-level {
-  position: relative;
-  z-index: 1;
-  padding: 8px 12px;
-  border: 1px solid #d8b56e55;
-  border-radius: 10px;
-  background: #ffffff0d;
-  color: #f0d9a5;
-  font-size: 10px;
+#approvedDashboard #sfMemberOverview .sf-dashboard-grid {
+  gap: 11px !important;
 }
 
-#sfMemberOverview .sf-section-heading {
-  margin-top: 21px;
-  margin-bottom: 11px;
-  font-size: 13px;
-  letter-spacing: .1px;
+#approvedDashboard #sfMemberOverview .sf-dashboard-action {
+  min-height: 70px !important;
+  padding: 12px !important;
+  border-radius: 13px !important;
+  border-color: #e1e9e4 !important;
+  box-shadow: 0 3px 12px rgba(16,29,54,.04) !important;
 }
 
-#sfMemberOverview .sf-dashboard-grid {
-  gap: 11px;
+#approvedDashboard #sfMemberOverview .sf-dashboard-icon {
+  width: 38px !important;
+  height: 38px !important;
+  flex-basis: 38px !important;
+  border-radius: 11px !important;
 }
 
-#sfMemberOverview .sf-dashboard-action {
-  min-height: 70px;
-  padding: 12px 13px;
-  border-color: #e5eae8;
-  border-radius: 13px;
-  box-shadow: 0 3px 10px rgba(16,29,54,.025);
+#approvedDashboard #sfMemberOverview .sf-dashboard-copy strong {
+  font-size: 11px !important;
 }
 
-#sfMemberOverview .sf-dashboard-action:active {
-  transform: scale(.985);
+#approvedDashboard #sfMemberOverview .sf-dashboard-copy small {
+  font-size: 9px !important;
 }
 
-#sfMemberOverview .sf-dashboard-icon {
-  width: 38px;
-  height: 38px;
-  flex-basis: 38px;
-  border-radius: 12px;
-  background: #edf7f0;
-  color: #16834b;
+#approvedDashboard #sfMemberOverview .sf-referral {
+  margin-top: 18px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 14px rgba(16,29,54,.04) !important;
 }
 
-#sfMemberOverview .sf-dashboard-copy strong {
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-#sfMemberOverview .sf-dashboard-copy small {
-  font-size: 9px;
-  line-height: 1.4;
-}
-
-#sfMemberOverview .sf-dashboard-action.upgrade {
-  background: #f7f8fc;
-  border-color: #e1e5ef;
-}
-
-#sfMemberOverview .sf-referral {
-  margin-top: 18px;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(16,29,54,.035);
-}
-
-@media (max-width: 600px) {
-  #sfMemberOverview {
-    padding-left: 10px;
-    padding-right: 10px;
+@media(max-width:600px) {
+  #approvedDashboard #sfMemberOverview {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
-  #sfMemberOverview .sf-welcome {
-    padding: 15px;
+  #approvedDashboard #sfMemberOverview .sf-dashboard-grid {
+    gap: 8px !important;
   }
 
-  #sfMemberOverview .sf-dashboard-grid {
-    gap: 8px;
-  }
-
-  #sfMemberOverview .sf-dashboard-action {
-    min-height: 68px;
-    padding: 10px;
-  }
-
-  #sfMemberOverview .sf-referral {
-    padding: 13px;
+  #approvedDashboard #sfMemberOverview .sf-dashboard-action {
+    min-height: 66px !important;
+    padding: 9px !important;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  #sfMemberOverview .sf-dashboard-action {
-    transition: none;
-  }
-}
-
