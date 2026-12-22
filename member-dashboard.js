@@ -755,29 +755,32 @@
     });
   }
 
-  async function openWithdrawals() {
+    async function openWithdrawals() {
     if (isCommunityMember()) {
       throw new Error(
         "Withdrawals are not available for Community accounts."
       );
     }
 
-    await openWallet();
-
-    const control = $("sfOpenWithdraw");
-
-    if (control) {
-      control.click();
-      return;
+    if (
+      !SF.wallet ||
+      typeof SF.wallet.openWithdrawal !== "function"
+    ) {
+      throw new Error("Withdrawal popup is currently unavailable.");
     }
 
-    if (SF.wallet && typeof SF.wallet.openWithdrawal === "function") {
-      await SF.wallet.openWithdrawal();
-      return;
+    // Render the wallet data without scrolling the dashboard.
+    if (typeof SF.wallet.mount === "function") {
+      SF.wallet.mount();
     }
 
-    throw new Error("Withdrawal is currently unavailable.");
-  }
+    if (typeof SF.wallet.render === "function") {
+      await SF.wallet.render();
+    }
+
+    // Open the withdrawal form directly as a modal.
+    SF.wallet.openWithdrawal();
+    }
 
   async function handleDashboardAction(action) {
     switch (action) {
