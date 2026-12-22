@@ -51,35 +51,189 @@ window.SF = window.SF || {};
     );
   };
 
-  /* WITHDRAWAL FORM TOGGLE */
+    /* WITHDRAWAL FORM — MODAL POPUP */
 
-  SF.wallet.toggleWithdrawal = () => {
-    const form = document.getElementById("withdrawalSection");
+  let withdrawalOriginalParent = null;
+  let withdrawalOriginalNext = null;
 
-    if (!form) {
+  SF.wallet.openWithdrawal = () => {
+    const section = document.getElementById("withdrawalSection");
+
+    if (!section) {
       SF.showToast("Withdrawal form is not available. Please reload.");
       return;
     }
 
-    const willOpen =
-      form.hidden ||
-      getComputedStyle(form).display === "none";
+    // Do not create a second popup if one is already open.
+    if (document.getElementById("sfWithdrawalModal")) return;
 
-    form.hidden = !willOpen;
+    withdrawalOriginalParent = section.parentNode;
+    withdrawalOriginalNext = section.nextSibling;
 
-    if (willOpen) {
-      form.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
+    const modal = document.createElement("div");
+    modal.id = "sfWithdrawalModal";
+    modal.innerHTML = `
+      <div class="sf-withdrawal-backdrop" data-close-withdrawal></div>
+      <div class="sf-withdrawal-dialog"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="sfWithdrawalModalTitle">
+        <div class="sf-withdrawal-modal-heading">
+          <strong id="sfWithdrawalModalTitle">Withdraw Funds</strong>
+          <button type="button"
+                  class="sf-withdrawal-close"
+                  aria-label="Close"
+                  data-close-withdrawal>×</button>
+        </div>
+        <div class="sf-withdrawal-modal-content"></div>
+      </div>
+    `;
+
+    const styleId = "sfWithdrawalModalStyles";
+
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = `
+        #sfWithdrawalModal {
+          position:fixed;
+          inset:0;
+          z-index:1000000;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          padding:14px;
+          box-sizing:border-box;
+        }
+        #sfWithdrawalModal .sf-withdrawal-backdrop {
+          position:absolute;
+          inset:0;
+          background:rgba(8,18,35,.72);
+          backdrop-filter:blur(4px);
+        }
+        #sfWithdrawalModal .sf-withdrawal-dialog {
+          position:relative;
+          z-index:1;
+          width:100%;
+          max-width:480px;
+          max-height:88vh;
+          overflow-y:auto;
+          overscroll-behavior:contain;
+          background:#fff;
+          border-radius:19px;
+          padding:18px;
+          box-sizing:border-box;
+          box-shadow:0 20px 65px rgba(0,0,0,.25);
+        }
+        #sfWithdrawalModal .sf-withdrawal-modal-heading {
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          gap:12px;
+          margin-bottom:16px;
+          color:#172d43;
+          font-size:18px;
+        }
+        #sfWithdrawalModal .sf-withdrawal-close {
+          width:36px;
+          height:36px;
+          border:0;
+          border-radius:50%;
+          background:#f1f5f9;
+          color:#172d43;
+          font-size:25px;
+          cursor:pointer;
+        }
+        #sfWithdrawalModal #withdrawalSection {
+          display:block !important;
+          margin:0;
+          padding:0;
+          border:0;
+          background:transparent;
+        }
+        body.sf-withdrawal-modal-open {
+          overflow:hidden;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    document.body.appendChild(modal);
+
+    const content = modal.querySelector(
+      ".sf-withdrawal-modal-content"
+    );
+
+    content.appendChild(section);
+    section.hidden = false;
+    section.style.display = "block";
+
+    document.body.classList.add("sf-withdrawal-modal-open");
+
+    modal.addEventListener("click", event => {
+      if (event.target.closest("[data-close-withdrawal]")) {
+        SF.wallet.closeWithdrawal();
+      }
+    });
+
+    SF.wallet._withdrawalEscapeHandler = event => {
+      if (event.key === "Escape") {
+        SF.wallet.closeWithdrawal();
+      }
+    };
+
+    document.addEventListener(
+      "keydown",
+      SF.wallet._withdrawalEscapeHandler
+    );
+  };
+
+  SF.wallet.closeWithdrawal = () => {
+    const modal = document.getElementById("sfWithdrawalModal");
+    const section = document.getElementById("withdrawalSection");
+
+    if (section && withdrawalOriginalParent) {
+      if (
+        withdrawalOriginalNext &&
+        withdrawalOriginalNext.parentNode === withdrawalOriginalParent
+      ) {
+        withdrawalOriginalParent.insertBefore(
+          section,
+          withdrawalOriginalNext
+        );
+      } else {
+        withdrawalOriginalParent.appendChild(section);
+      }
+
+      section.hidden = true;
+      section.style.display = "";
+    }
+
+    modal?.remove();
+    document.body.classList.remove("sf-withdrawal-modal-open");
+
+    if (SF.wallet._withdrawalEscapeHandler) {
+      document.removeEventListener(
+        "keydown",
+        SF.wallet._withdrawalEscapeHandler
+      );
+      SF.wallet._withdrawalEscapeHandler = null;
+    }
+
+    withdrawalOriginalParent = null;
+    withdrawalOriginalNext = null;
+  };
+
+  // Keep the existing wallet button working, but open the popup.
+  SF.wallet.toggleWithdrawal = () => {
+    if (document.getElementById("sfWithdrawalModal")) {
+      SF.wallet.closeWithdrawal();
     } else {
-      document.getElementById("sfWalletPanel")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
+      SF.wallet.openWithdrawal();
     }
   };
 
+  
   /* LOAD OFFICIAL WALLET DATA */
 
   SF.wallet.render = async () => {
