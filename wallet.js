@@ -1,8 +1,8 @@
 
 /* =========================================================
    SHOPY FONT — PREMIUM MEMBER WALLET
-   Clean emerald design • Country currency display
-   USD remains the official database ledger currency.
+   Wallet ledger remains in USD.
+   Withdrawal form is displayed in a modal popup.
 ========================================================= */
 
 window.SF = window.SF || {};
@@ -51,7 +51,9 @@ window.SF = window.SF || {};
     );
   };
 
-    /* WITHDRAWAL FORM — MODAL POPUP */
+  /* =====================================================
+     WITHDRAWAL MODAL
+  ===================================================== */
 
   let withdrawalOriginalParent = null;
   let withdrawalOriginalNext = null;
@@ -64,36 +66,44 @@ window.SF = window.SF || {};
       return;
     }
 
-    // Do not create a second popup if one is already open.
     if (document.getElementById("sfWithdrawalModal")) return;
 
     withdrawalOriginalParent = section.parentNode;
     withdrawalOriginalNext = section.nextSibling;
 
     const modal = document.createElement("div");
+
     modal.id = "sfWithdrawalModal";
+
     modal.innerHTML = `
-      <div class="sf-withdrawal-backdrop" data-close-withdrawal></div>
+      <div class="sf-withdrawal-backdrop"
+           data-close-withdrawal></div>
+
       <div class="sf-withdrawal-dialog"
            role="dialog"
            aria-modal="true"
            aria-labelledby="sfWithdrawalModalTitle">
+
         <div class="sf-withdrawal-modal-heading">
-          <strong id="sfWithdrawalModalTitle">Withdraw Funds</strong>
+          <strong id="sfWithdrawalModalTitle">
+            Withdraw Funds
+          </strong>
+
           <button type="button"
                   class="sf-withdrawal-close"
                   aria-label="Close"
                   data-close-withdrawal>×</button>
         </div>
+
         <div class="sf-withdrawal-modal-content"></div>
       </div>
     `;
 
-    const styleId = "sfWithdrawalModalStyles";
-
-    if (!document.getElementById(styleId)) {
+    if (!document.getElementById("sfWithdrawalModalStyles")) {
       const style = document.createElement("style");
-      style.id = styleId;
+
+      style.id = "sfWithdrawalModalStyles";
+
       style.textContent = `
         #sfWithdrawalModal {
           position:fixed;
@@ -105,12 +115,14 @@ window.SF = window.SF || {};
           padding:14px;
           box-sizing:border-box;
         }
+
         #sfWithdrawalModal .sf-withdrawal-backdrop {
           position:absolute;
           inset:0;
           background:rgba(8,18,35,.72);
           backdrop-filter:blur(4px);
         }
+
         #sfWithdrawalModal .sf-withdrawal-dialog {
           position:relative;
           z-index:1;
@@ -125,6 +137,7 @@ window.SF = window.SF || {};
           box-sizing:border-box;
           box-shadow:0 20px 65px rgba(0,0,0,.25);
         }
+
         #sfWithdrawalModal .sf-withdrawal-modal-heading {
           display:flex;
           align-items:center;
@@ -134,6 +147,7 @@ window.SF = window.SF || {};
           color:#172d43;
           font-size:18px;
         }
+
         #sfWithdrawalModal .sf-withdrawal-close {
           width:36px;
           height:36px;
@@ -144,6 +158,7 @@ window.SF = window.SF || {};
           font-size:25px;
           cursor:pointer;
         }
+
         #sfWithdrawalModal #withdrawalSection {
           display:block !important;
           margin:0;
@@ -151,10 +166,12 @@ window.SF = window.SF || {};
           border:0;
           background:transparent;
         }
+
         body.sf-withdrawal-modal-open {
           overflow:hidden;
         }
       `;
+
       document.head.appendChild(style);
     }
 
@@ -165,13 +182,19 @@ window.SF = window.SF || {};
     );
 
     content.appendChild(section);
+
     section.hidden = false;
     section.style.display = "block";
 
     document.body.classList.add("sf-withdrawal-modal-open");
 
     modal.addEventListener("click", event => {
-      if (event.target.closest("[data-close-withdrawal]")) {
+      const target = event.target;
+
+      if (
+        target instanceof Element &&
+        target.closest("[data-close-withdrawal]")
+      ) {
         SF.wallet.closeWithdrawal();
       }
     });
@@ -209,7 +232,8 @@ window.SF = window.SF || {};
       section.style.display = "";
     }
 
-    modal?.remove();
+    if (modal) modal.remove();
+
     document.body.classList.remove("sf-withdrawal-modal-open");
 
     if (SF.wallet._withdrawalEscapeHandler) {
@@ -217,6 +241,7 @@ window.SF = window.SF || {};
         "keydown",
         SF.wallet._withdrawalEscapeHandler
       );
+
       SF.wallet._withdrawalEscapeHandler = null;
     }
 
@@ -224,7 +249,6 @@ window.SF = window.SF || {};
     withdrawalOriginalNext = null;
   };
 
-  // Keep the existing wallet button working, but open the popup.
   SF.wallet.toggleWithdrawal = () => {
     if (document.getElementById("sfWithdrawalModal")) {
       SF.wallet.closeWithdrawal();
@@ -233,8 +257,9 @@ window.SF = window.SF || {};
     }
   };
 
-  
-  /* LOAD OFFICIAL WALLET DATA */
+  /* =====================================================
+     LOAD WALLET DATA
+  ===================================================== */
 
   SF.wallet.render = async () => {
     if (
@@ -278,7 +303,7 @@ window.SF = window.SF || {};
           `)
           .eq("user_id", SF.currentUser.id)
           .order("created_at", { ascending: false })
-          .limit(4)
+          .limit(5)
       ]);
 
       if (walletResult.error) throw walletResult.error;
@@ -290,9 +315,13 @@ window.SF = window.SF || {};
         panel.innerHTML = `
           <div class="sf-wallet-empty">
             <h2>Wallet</h2>
-            <p>Your wallet is being prepared. Please contact support if this continues.</p>
+            <p>
+              Your wallet is being prepared.
+              Please contact support if this continues.
+            </p>
           </div>
         `;
+
         return;
       }
 
@@ -322,6 +351,7 @@ window.SF = window.SF || {};
 
             return `
               <div class="sf-wallet-transaction">
+
                 <div class="sf-wallet-transaction-info">
                   <strong>
                     ${SF.wallet.escape(
@@ -330,6 +360,7 @@ window.SF = window.SF || {};
                       "Wallet transaction"
                     )}
                   </strong>
+
                   <small>${SF.wallet.escape(date)}</small>
                 </div>
 
@@ -340,6 +371,7 @@ window.SF = window.SF || {};
                 }">
                   ${positive ? "+" : "−"}${SF.wallet.money(item.amount_usd)}
                 </strong>
+
               </div>
             `;
           }).join("")
@@ -359,10 +391,14 @@ window.SF = window.SF || {};
           </div>
 
           <span class="sf-wallet-symbol" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="23" height="23"
-              fill="none" stroke="currentColor"
-              stroke-width="1.8" stroke-linecap="round"
-              stroke-linejoin="round">
+            <svg viewBox="0 0 24 24"
+                 width="23"
+                 height="23"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
               <rect x="3" y="6" width="18" height="14" rx="3"></rect>
               <path d="M3 9h18"></path>
               <path d="M16 14h2"></path>
@@ -430,7 +466,7 @@ window.SF = window.SF || {};
 
           <div class="sf-wallet-history-heading">
             <h3>Recent transactions</h3>
-            <span>Latest 10</span>
+            <span>Latest 5</span>
           </div>
 
           <div class="sf-wallet-history-list">
@@ -482,25 +518,39 @@ window.SF = window.SF || {};
     }
   };
 
-    /* WALLET BUTTON EVENTS — RELIABLE DELEGATED HANDLER */
+  /* =====================================================
+     WALLET BUTTON EVENTS
+     Capture phase prevents other handlers from blocking
+     the withdrawal button.
+  ===================================================== */
 
   SF.wallet.bindButtons = () => {
-    if (document.documentElement.dataset.sfWalletGlobalEvents === "true") {
+    if (
+      document.documentElement.dataset.sfWalletGlobalEvents === "true"
+    ) {
       return;
     }
 
     document.documentElement.dataset.sfWalletGlobalEvents = "true";
 
     document.addEventListener("click", event => {
+      const target = event.target;
 
-      const withdrawButton = event.target.closest("#sfOpenWithdraw");
+      if (!(target instanceof Element)) return;
+
+      const withdrawButton = target.closest("#sfOpenWithdraw");
 
       if (withdrawButton) {
         event.preventDefault();
         event.stopPropagation();
 
         if (typeof SF.wallet.openWithdrawal === "function") {
-          SF.wallet.openWithdrawal();
+          try {
+            SF.wallet.openWithdrawal();
+          } catch (error) {
+            console.error("Withdrawal popup error:", error);
+            SF.showToast("Unable to open withdrawal form. Please refresh.");
+          }
         } else {
           SF.showToast("Withdrawal popup is not loaded. Please refresh.");
         }
@@ -508,13 +558,17 @@ window.SF = window.SF || {};
         return;
       }
 
-      const upgradeButton = event.target.closest("#sfCommunityUpgrade");
+      const upgradeButton = target.closest("#sfCommunityUpgrade");
 
       if (upgradeButton) {
         event.preventDefault();
+        event.stopPropagation();
 
-        const workspace = document.getElementById("activationWorkspace");
-        const details = document.getElementById("sfRegistrationDetails");
+        const workspace =
+          document.getElementById("activationWorkspace");
+
+        const details =
+          document.getElementById("sfRegistrationDetails");
 
         if (workspace && details) {
           workspace.style.display = "";
@@ -529,15 +583,19 @@ window.SF = window.SF || {};
           SF.showToast("Please contact support to upgrade your account.");
         }
       }
-    });
+
+    }, true);
   };
 
-  /* PREMIUM WALLET DESIGN */
+  /* =====================================================
+     PREMIUM WALLET DESIGN
+  ===================================================== */
 
   SF.wallet.addStyles = () => {
     if (document.getElementById("sfWalletStyles")) return;
 
     const style = document.createElement("style");
+
     style.id = "sfWalletStyles";
 
     style.textContent = `
@@ -658,7 +716,6 @@ window.SF = window.SF || {};
         letter-spacing:-1.1px;
         overflow-wrap:anywhere;
         font-variant-numeric:tabular-nums;
-        transition:opacity .2s ease,transform .2s ease;
       }
 
       .sf-wallet-main > small {
@@ -682,7 +739,9 @@ window.SF = window.SF || {};
         pointer-events:none;
       }
 
-      .sf-wallet-withdraw-action {margin:12px 0 15px}
+      .sf-wallet-withdraw-action {
+        margin:12px 0 15px;
+      }
 
       .sf-wallet-withdraw-action button {
         width:100%;
@@ -700,6 +759,7 @@ window.SF = window.SF || {};
         font-weight:850;
         cursor:pointer;
         box-shadow:0 5px 13px #087b501c;
+        touch-action:manipulation;
       }
 
       .sf-wallet-withdraw-action button span {
@@ -727,204 +787,4 @@ window.SF = window.SF || {};
         color:#87928a;
         font-size:9px;
         font-weight:650;
-      }
-
-      .sf-wallet-stat strong {
-        display:block;
-        margin-top:6px;
-        color:#1a7146;
-        font-size:12px;
-        font-weight:850;
-        overflow-wrap:anywhere;
-        font-variant-numeric:tabular-nums;
-        transition:opacity .2s ease,transform .2s ease;
-      }
-
-      .sf-wallet-actions {margin-top:12px}
-
-      .sf-wallet-upgrade {
-        width:100%;
-        padding:11px 12px;
-        border:1px solid #d5e9db;
-        border-radius:9px;
-        background:#edf7f0;
-        color:#167347;
-        font-size:11px;
-        font-weight:850;
-        cursor:pointer;
-      }
-
-      .sf-wallet-history {margin-top:19px}
-
-      .sf-wallet-history-heading {
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:10px;
-        margin-bottom:6px;
-      }
-
-      .sf-wallet-history-heading h3 {
-        margin:0;
-        color:#20384b;
-        font-size:13px;
-        font-weight:850;
-      }
-
-      .sf-wallet-history-heading span {
-        color:#98a39b;
-        font-size:9px;
-        font-weight:700;
-      }
-
-      .sf-wallet-transaction {
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:12px;
-        padding:11px 1px;
-        border-bottom:1px solid #edf1ed;
-      }
-
-      .sf-wallet-transaction-info {min-width:0}
-
-      .sf-wallet-transaction-info strong {
-        display:block;
-        color:#34483d;
-        font-size:10px;
-        font-weight:750;
-        overflow-wrap:anywhere;
-      }
-
-      .sf-wallet-transaction-info small {
-        display:block;
-        margin-top:4px;
-        color:#99a29b;
-        font-size:9px;
-      }
-
-      .sf-wallet-transaction > strong {
-        flex:0 0 auto;
-        font-size:11px;
-        font-weight:850;
-        white-space:nowrap;
-        font-variant-numeric:tabular-nums;
-        transition:opacity .2s ease,transform .2s ease;
-      }
-
-      .sf-wallet-positive {color:#16834b}
-      .sf-wallet-negative {color:#bd514b}
-
-      .sf-wallet-muted {
-        padding:10px 0;
-        color:#89958c;
-        font-size:10px;
-      }
-
-      .sf-wallet-message {margin:8px 0 0;font-size:11px}
-
-      .sf-wallet-empty {padding:14px 2px}
-      .sf-wallet-empty h2 {margin:0 0 6px;color:#20384b;font-size:18px}
-      .sf-wallet-empty p {color:#879187;font-size:12px;line-height:1.5}
-
-      @media(max-width:600px) {
-        .sf-wallet-panel {padding:15px;border-radius:16px}
-        .sf-wallet-main {padding:17px 15px}
-        .sf-wallet-stats {gap:6px}
-        .sf-wallet-stat {padding:10px 7px}
-        .sf-wallet-stat span {font-size:8px}
-        .sf-wallet-stat strong {font-size:10px}
-      }
-
-      @media(prefers-reduced-motion:reduce) {
-        .sf-wallet-panel {animation:none}
-        .sf-wallet-main > strong,
-        .sf-wallet-stat strong,
-        .sf-wallet-transaction > strong {
-          transition:none;
-        }
-      }
-    `;
-
-    document.head.appendChild(style);
-  };
-
-  /* INSERT WALLET AT THE TOP OF THE MEMBER DASHBOARD */
-
-  SF.wallet.mount = () => {
-    const dashboard =
-      document.getElementById("approvedDashboard");
-
-    if (!dashboard) return null;
-
-    let panel = document.getElementById("sfWalletPanel");
-
-    if (!panel) {
-      panel = document.createElement("section");
-      panel.id = "sfWalletPanel";
-      panel.className = "sf-wallet-panel";
-    }
-
-    if (panel.parentElement !== dashboard) {
-      const firstContent =
-        dashboard.querySelector(".dashboard-grid") ||
-        dashboard.firstElementChild;
-
-      if (firstContent) {
-        dashboard.insertBefore(panel, firstContent);
-      } else {
-        dashboard.appendChild(panel);
-      }
-    } else if (dashboard.firstElementChild !== panel) {
-      dashboard.insertBefore(panel, dashboard.firstElementChild);
-    }
-
-    return panel;
-  };
-
-  /* CONNECT WALLET TO DASHBOARD LOADING */
-
-  if (!SF.wallet.dashboardWrapperInstalled) {
-    const previousLoadDashboard = SF.loadDashboard;
-
-    SF.loadDashboard = async function (...args) {
-      const result =
-        typeof previousLoadDashboard === "function"
-          ? await previousLoadDashboard.apply(this, args)
-          : undefined;
-
-      SF.wallet.addStyles();
-      SF.wallet.mount();
-
-      if (
-        SF.profile?.role === "member" &&
-        SF.profile?.account_status === "approved"
-      ) {
-        await SF.wallet.render();
-      }
-
-      return result;
-    };
-
-    SF.wallet.dashboardWrapperInstalled = true;
-  }
-
-  /* INITIAL PAGE SETUP */
-
-document.addEventListener("DOMContentLoaded", () => {
-  SF.wallet.addStyles();
-  SF.wallet.mount();
-
-  // Register wallet buttons independently of wallet loading.
-  SF.wallet.bindButtons();
-});
-
-  /* PUBLIC WALLET REFRESH HELPER */
-
-  SF.wallet.refresh = async () => {
-    SF.wallet.addStyles();
-    SF.wallet.mount();
-    return SF.wallet.render();
-  };
-
-})();
+   
