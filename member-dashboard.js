@@ -1,7 +1,8 @@
+
 /* =========================================================
    SHOPY FONT — MEMBER DASHBOARD
-   Premium navy + emerald dashboard
-   Complete replacement — Part 1 of 3
+   Compact emerald premium dashboard
+   Complete replacement
 ========================================================= */
 
 (function () {
@@ -18,8 +19,8 @@
     #sfMemberOverview {
       width:100%;
       max-width:920px;
-      margin:12px auto 28px;
-      padding:0 12px;
+      margin:8px auto 18px;
+      padding:0 10px;
       color:#172b45;
       font-family:"DM Sans",Arial,sans-serif;
       box-sizing:border-box;
@@ -36,58 +37,154 @@
       align-items:center;
       justify-content:space-between;
       gap:12px;
-      padding:18px;
-      border-radius:18px;
-      background:#14243e;
-      color:#fff;
-      box-shadow:0 8px 24px rgba(20,36,62,.10);
+      padding:17px;
+      border:1px solid #cce9d5;
+      border-radius:15px;
+      background:
+        radial-gradient(circle at 95% 5%,#ffffff70,transparent 35%),
+        linear-gradient(120deg,#e6f7eb,#c9eed5);
+      color:#12482e;
+      box-shadow:0 5px 16px rgba(22,131,75,.07);
     }
 
     #sfMemberOverview .sf-brand-label {
-      color:#a8c5e5;
+      color:#16834b;
       font-size:9px;
-      font-weight:800;
-      letter-spacing:1.5px;
+      font-weight:900;
+      letter-spacing:1px;
     }
 
     #sfMemberOverview .sf-welcome h2 {
-      margin:6px 0 4px;
-      color:#fff;
+      margin:7px 0 4px;
+      color:#12482e;
       font-size:clamp(19px,4vw,25px);
       line-height:1.2;
-      font-weight:850;
+      font-weight:900;
     }
 
     #sfMemberOverview .sf-welcome p {
       margin:0;
-      color:#c5d3e4;
+      color:#527b61;
       font-size:11px;
     }
 
     #sfMemberOverview .sf-level {
       flex-shrink:0;
-      padding:9px 12px;
-      border:1px solid #54769a;
-      border-radius:12px;
-      background:#203b5d;
-      color:#dff7e8;
-      font-size:11px;
-      font-weight:850;
+      padding:8px 11px;
+      border:1px solid #9acbaa;
+      border-radius:10px;
+      background:#ffffffb8;
+      color:#176b42;
+      font-size:10px;
+      font-weight:900;
       white-space:nowrap;
     }
 
     #sfMemberOverview .sf-section-heading {
-      margin:20px 2px 10px;
+      margin:16px 2px 9px;
       color:#172b45;
       font-size:13px;
-      font-weight:850;
+      font-weight:900;
+    }
+
+    #sfMemberOverview .sf-dashboard-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:9px;
+    }
+
+    #sfMemberOverview .sf-dashboard-action {
+      width:100%;
+      min-width:0;
+      min-height:69px;
+      display:flex;
+      align-items:center;
+      gap:9px;
+      padding:9px;
+      border:1px solid #e3eae5;
+      border-radius:12px;
+      background:#fff;
+      color:#1c304b;
+      text-align:left;
+      cursor:pointer;
+      overflow:hidden;
+      transition:transform .18s ease,box-shadow .18s ease;
+    }
+
+    #sfMemberOverview .sf-dashboard-action:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 15px rgba(24,73,48,.08);
+    }
+
+    #sfMemberOverview .sf-dashboard-action.featured {
+      border-color:#c5e5d0;
+      background:#f4fbf6;
+    }
+
+    #sfMemberOverview .sf-dashboard-action.upgrade {
+      border-color:#e7d9b8;
+      background:#fffdf8;
+    }
+
+    #sfMemberOverview .sf-service-image {
+      width:43px;
+      height:43px;
+      flex:0 0 43px;
+      display:block;
+      overflow:hidden;
+      border-radius:10px;
+      background:#eaf5ee;
+    }
+
+    #sfMemberOverview .sf-service-image img {
+      display:block;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    #sfMemberOverview .sf-upgrade-image {
+      display:grid;
+      place-items:center;
+      background:#f7f0df;
+      color:#9a7437;
+      font-size:24px;
+      font-weight:900;
+    }
+
+    #sfMemberOverview .sf-dashboard-copy {
+      flex:1;
+      min-width:0;
+    }
+
+    #sfMemberOverview .sf-dashboard-copy strong {
+      display:block;
+      color:#1b304b;
+      font-size:11px;
+      line-height:1.35;
+      font-weight:900;
+    }
+
+    #sfMemberOverview .sf-dashboard-copy small {
+      display:block;
+      margin-top:3px;
+      color:#8190a0;
+      font-size:9px;
+      line-height:1.35;
+    }
+
+    #sfMemberOverview .sf-arrow {
+      flex-shrink:0;
+      color:#8ba096;
+      font-size:20px;
+      line-height:1;
     }
 
     #sfMemberOverview .sf-referral {
-      margin-top:16px;
-      padding:15px;
+      margin-top:14px;
+      padding:14px;
       border:1px solid #dfe9e3;
-      border-radius:15px;
+      border-radius:13px;
       background:#fff;
     }
 
@@ -95,11 +192,11 @@
       margin:0 0 5px;
       color:#172b45;
       font-size:13px;
-      font-weight:850;
+      font-weight:900;
     }
 
     #sfMemberOverview .sf-referral p {
-      margin:0 0 10px;
+      margin:0 0 9px;
       color:#77869a;
       font-size:10px;
       line-height:1.5;
@@ -109,33 +206,33 @@
       display:block;
       width:100%;
       min-width:0;
-      min-height:42px;
-      padding:10px;
+      min-height:41px;
+      padding:9px;
       border:1px solid #dce6df;
       border-radius:9px;
       outline:none;
       background:#f7faf8;
       color:#176b42;
-      font-size:11px;
+      font-size:10px;
       font-weight:700;
     }
 
     #sfMemberOverview .sf-referral-actions {
       display:flex;
       gap:8px;
-      margin-top:9px;
+      margin-top:8px;
     }
 
     #sfMemberOverview .sf-referral-actions button {
       flex:1;
-      min-height:38px;
-      padding:9px;
+      min-height:37px;
+      padding:8px;
       border:0;
       border-radius:9px;
       background:#16834b;
       color:#fff;
       font-size:10px;
-      font-weight:850;
+      font-weight:900;
       cursor:pointer;
     }
 
@@ -148,30 +245,30 @@
     #sfMemberOverview .sf-referral-stats {
       display:grid;
       grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:8px;
-      margin-top:12px;
+      gap:7px;
+      margin-top:10px;
     }
 
     #sfMemberOverview .sf-referral-stats article {
       min-width:0;
-      padding:10px 7px;
+      padding:9px 6px;
       border:1px solid #e7ede9;
-      border-radius:10px;
+      border-radius:9px;
       background:#fbfdfb;
     }
 
     #sfMemberOverview .sf-referral-stats span {
       display:block;
       color:#7b8b80;
-      font-size:9px;
+      font-size:8px;
       line-height:1.4;
     }
 
     #sfMemberOverview .sf-referral-stats strong {
       display:block;
-      margin-top:5px;
+      margin-top:4px;
       color:#16834b;
-      font-size:17px;
+      font-size:16px;
       font-weight:900;
     }
 
@@ -182,17 +279,32 @@
 
     @media(max-width:480px) {
       #sfMemberOverview {
-        padding:0 9px;
+        padding:0 5px;
       }
 
       #sfMemberOverview .sf-welcome {
-        padding:15px;
-        border-radius:15px;
+        padding:14px;
+        border-radius:13px;
       }
 
-      #sfMemberOverview .sf-level {
-        padding:8px;
+      #sfMemberOverview .sf-service-image {
+        width:37px;
+        height:37px;
+        flex-basis:37px;
+      }
+
+      #sfMemberOverview .sf-dashboard-action {
+        min-height:63px;
+        gap:7px;
+        padding:7px;
+      }
+
+      #sfMemberOverview .sf-dashboard-copy strong {
         font-size:10px;
+      }
+
+      #sfMemberOverview .sf-dashboard-copy small {
+        font-size:8px;
       }
     }
 
@@ -200,6 +312,16 @@
       #sfMemberOverview .sf-welcome {
         align-items:flex-start;
         flex-direction:column;
+      }
+
+      #sfMemberOverview .sf-dashboard-grid {
+        gap:6px;
+      }
+
+      #sfMemberOverview .sf-service-image {
+        width:31px;
+        height:31px;
+        flex-basis:31px;
       }
     }
 
@@ -280,12 +402,6 @@
     return "";
   }
 
-  /*
-   * APPROVED MEMBER DISPLAY
-   * Internal account checks remain active.
-   * Account status is never displayed to members.
-   */
-
   function hideActivationForApprovedMember() {
     const workspace = $("activationWorkspace");
     const dashboard = $("approvedDashboard");
@@ -359,10 +475,72 @@
       console.warn("Referral statistics:", error);
     }
   }
+
   function buildDashboardHTML() {
     const name = escapeHTML(getMemberName());
     const level = escapeHTML(getMembershipLevel());
     const referralLink = escapeHTML(getReferralLink());
+
+    const services = [
+      {
+        title:"Know & Earn",
+        description:"Learn and earn rewards",
+        image:"https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=500&auto=format&fit=crop",
+        action:'data-sf-action="know-earn"',
+        featured:true
+      },
+      {
+        title:"Marketing Push",
+        description:"Promote opportunities",
+        image:"https://images.unsplash.com/photo-1556761175-b413da4baf72?w=500&auto=format&fit=crop",
+        view:'data-sf-view="opportunities"'
+      },
+      {
+        title:"Tasks Centre",
+        description:"Explore available tasks",
+        image:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&auto=format&fit=crop",
+        action:'data-sf-action="tasks"'
+      },
+      {
+        title:"Marketplace",
+        description:"Explore products",
+        image:"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=500&auto=format&fit=crop",
+        view:'data-sf-view="marketplace"'
+      },
+      {
+        title:"ScholarBridge",
+        description:"Academic workspace",
+        image:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=500&auto=format&fit=crop",
+        view:'data-sf-view="scholarbridge"'
+      },
+      {
+        title:"Referral Centre",
+        description:"Manage your referrals",
+        image:"https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&auto=format&fit=crop",
+        view:'data-sf-view="referrals"'
+      }
+    ];
+
+    const serviceCards = services.map(service => `
+      <button type="button"
+        class="sf-dashboard-action ${service.featured ? "featured" : ""}"
+        ${service.action || service.view || ""}>
+
+        <span class="sf-service-image">
+          <img
+            src="${service.image}"
+            alt="${escapeHTML(service.title)}"
+            loading="lazy">
+        </span>
+
+        <span class="sf-dashboard-copy">
+          <strong>${escapeHTML(service.title)}</strong>
+          <small>${escapeHTML(service.description)}</small>
+        </span>
+
+        <span class="sf-arrow">›</span>
+      </button>
+    `).join("");
 
     return `
       <section id="sfMemberOverview">
@@ -370,10 +548,11 @@
         <header class="sf-welcome">
           <div>
             <div class="sf-brand-label">
-              SHOPY FONT · MEMBER SPACE
+              TRACK YOUR PROGRESS IN A SINGLE VIEW
             </div>
+
             <h2>Welcome, ${name}</h2>
-            <p>Your opportunities are ready.</p>
+            <p>Your opportunities, growth and progress.</p>
           </div>
 
           <div class="sf-level">${level}</div>
@@ -382,90 +561,28 @@
         <h3 class="sf-section-heading">Your services</h3>
 
         <div class="sf-dashboard-grid">
-
-          <button type="button"
-            class="sf-dashboard-action featured"
-            data-sf-action="know-earn">
-            <span class="sf-dashboard-icon">✦</span>
-            <span class="sf-dashboard-copy">
-              <strong>Know & Earn</strong>
-              <small>Learn and earn rewards</small>
-            </span>
-            <span class="sf-arrow">›</span>
-          </button>
-
-          <button type="button"
-            class="sf-dashboard-action"
-            data-sf-view="opportunities">
-            <span class="sf-dashboard-icon">↗</span>
-            <span class="sf-dashboard-copy">
-              <strong>Marketing Push</strong>
-              <small>Promote opportunities</small>
-            </span>
-            <span class="sf-arrow">›</span>
-          </button>
-
-          <button type="button"
-            class="sf-dashboard-action"
-            data-sf-action="tasks">
-            <span class="sf-dashboard-icon">✓</span>
-            <span class="sf-dashboard-copy">
-              <strong>Tasks Centre</strong>
-              <small>Explore available tasks</small>
-            </span>
-            <span class="sf-arrow">›</span>
-          </button>
-
-          <button type="button"
-            class="sf-dashboard-action"
-            data-sf-view="marketplace">
-            <span class="sf-dashboard-icon">▦</span>
-            <span class="sf-dashboard-copy">
-              <strong>Marketplace</strong>
-              <small>Explore products</small>
-            </span>
-            <span class="sf-arrow">›</span>
-          </button>
-
-          <button type="button"
-            class="sf-dashboard-action"
-            data-sf-view="scholarbridge">
-            <span class="sf-dashboard-icon">✎</span>
-            <span class="sf-dashboard-copy">
-              <strong>ScholarBridge</strong>
-              <small>Academic workspace</small>
-            </span>
-            <span class="sf-arrow">›</span>
-          </button>
-
-          <button type="button"
-            class="sf-dashboard-action"
-            data-sf-view="referrals">
-            <span class="sf-dashboard-icon">♧</span>
-            <span class="sf-dashboard-copy">
-              <strong>Referral Centre</strong>
-              <small>Manage your referrals</small>
-            </span>
-            <span class="sf-arrow">›</span>
-          </button>
+          ${serviceCards}
 
           <button type="button"
             class="sf-dashboard-action upgrade"
             data-sf-action="upgrade">
-            <span class="sf-dashboard-icon">↑</span>
+
+            <span class="sf-service-image sf-upgrade-image">↑</span>
+
             <span class="sf-dashboard-copy">
               <strong>Upgrade Membership</strong>
               <small>Explore higher levels</small>
             </span>
+
             <span class="sf-arrow">›</span>
           </button>
-
         </div>
 
         <section class="sf-referral">
           <h3>Your referral link</h3>
+
           <p>
-            Share your link with others and invite them to join SHOPY FONT.
+            Share your link and invite others to join SHOPY FONT.
           </p>
 
           <input
@@ -474,8 +591,7 @@
             type="text"
             readonly
             value="${referralLink}"
-            aria-label="Your referral link"
-          >
+            aria-label="Your referral link">
 
           <div class="sf-referral-actions">
             <button type="button"
@@ -517,122 +633,7 @@
 
     const style = document.createElement("style");
     style.id = "sfMemberDashboardStyles";
-
-    style.textContent = styles + `
-      #sfMemberOverview .sf-dashboard-grid {
-        display:grid;
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:10px;
-      }
-
-      #sfMemberOverview .sf-dashboard-action {
-        width:100%;
-        min-width:0;
-        min-height:68px;
-        display:flex;
-        align-items:center;
-        gap:10px;
-        padding:12px;
-        border:1px solid #e3e9ef;
-        border-radius:13px;
-        background:#fff;
-        color:#1c304b;
-        text-align:left;
-        cursor:pointer;
-        transition:transform .18s ease,
-                   box-shadow .18s ease,
-                   border-color .18s ease;
-      }
-
-      #sfMemberOverview .sf-dashboard-action:hover {
-        transform:translateY(-2px);
-        border-color:#a8d8ba;
-        box-shadow:0 8px 20px rgba(24,73,48,.07);
-      }
-
-      #sfMemberOverview .sf-dashboard-action.featured {
-        border-color:#c9e8d4;
-        background:#f2faf5;
-      }
-
-      #sfMemberOverview .sf-dashboard-action.upgrade {
-        border-color:#d8dff0;
-        background:#f5f7fc;
-      }
-
-      #sfMemberOverview .sf-dashboard-icon {
-        width:37px;
-        height:37px;
-        flex:0 0 37px;
-        display:grid;
-        place-items:center;
-        border-radius:11px;
-        background:#edf5ef;
-        color:#16834b;
-        font-size:17px;
-        font-weight:900;
-      }
-
-      #sfMemberOverview .sf-dashboard-action.upgrade
-      .sf-dashboard-icon {
-        background:#e9eef9;
-        color:#31558a;
-      }
-
-      #sfMemberOverview .sf-dashboard-copy {
-        flex:1;
-        min-width:0;
-      }
-
-      #sfMemberOverview .sf-dashboard-copy strong {
-        display:block;
-        color:#1b304b;
-        font-size:11px;
-        line-height:1.35;
-        font-weight:850;
-      }
-
-      #sfMemberOverview .sf-dashboard-copy small {
-        display:block;
-        margin-top:4px;
-        color:#8190a0;
-        font-size:9px;
-        line-height:1.35;
-      }
-
-      #sfMemberOverview .sf-arrow {
-        color:#8ba096;
-        font-size:21px;
-        line-height:1;
-      }
-
-      @media(max-width:380px) {
-        #sfMemberOverview .sf-dashboard-grid {
-          gap:7px;
-        }
-
-        #sfMemberOverview .sf-dashboard-action {
-          min-height:64px;
-          gap:7px;
-          padding:8px;
-        }
-
-        #sfMemberOverview .sf-dashboard-icon {
-          width:30px;
-          height:30px;
-          flex-basis:30px;
-          border-radius:9px;
-        }
-
-        #sfMemberOverview .sf-dashboard-copy strong {
-          font-size:10px;
-        }
-
-        #sfMemberOverview .sf-dashboard-copy small {
-          font-size:8px;
-        }
-      }
-    `;
+    style.textContent = styles;
 
     document.head.appendChild(style);
   }
@@ -683,6 +684,7 @@
 
     await copyReferralLink();
   }
+
   async function openTasks() {
     if (SF.tasks && typeof SF.tasks.open === "function") {
       await SF.tasks.open();
@@ -755,7 +757,7 @@
     });
   }
 
-    async function openWithdrawals() {
+  async function openWithdrawals() {
     if (isCommunityMember()) {
       throw new Error(
         "Withdrawals are not available for Community accounts."
@@ -769,7 +771,6 @@
       throw new Error("Withdrawal popup is currently unavailable.");
     }
 
-    // Render the wallet data without scrolling the dashboard.
     if (typeof SF.wallet.mount === "function") {
       SF.wallet.mount();
     }
@@ -778,9 +779,8 @@
       await SF.wallet.render();
     }
 
-    // Open the withdrawal form directly as a modal.
     SF.wallet.openWithdrawal();
-    }
+  }
 
   async function handleDashboardAction(action) {
     switch (action) {
@@ -846,126 +846,4 @@
       if (!view && !action) return;
 
       event.preventDefault();
-
-      button.disabled = true;
-
-      try {
-        if (view) {
-          if (typeof SF.navigate !== "function") {
-            throw new Error("Navigation is not ready.");
-          }
-
-          await SF.navigate(view);
-          return;
-        }
-
-        await handleDashboardAction(action);
-
-      } catch (error) {
-        if (error?.name !== "AbortError") {
-          console.error("[SHOPY FONT Dashboard]", error);
-
-          notify(
-            error?.message ||
-            "This service is temporarily unavailable.",
-            "error"
-          );
-        }
-
-      } finally {
-        button.disabled = false;
-      }
-    });
-  }
-
-  /*
-   * MAIN DASHBOARD RENDERER
-   *
-   * Wallet is mounted separately and placed before the
-   * member overview. Its existing ledger and wallet logic
-   * remain in wallet.js and wallet-currency.js.
-   */
-
-  async function renderMemberDashboard() {
-    const root = $("approvedDashboard");
-
-    if (!root || !isApprovedMember() || rendering) {
-      return;
-    }
-
-    rendering = true;
-
-    try {
-      hideActivationForApprovedMember();
-      addDashboardStyles();
-
-      root.innerHTML = buildDashboardHTML();
-
-      if (SF.wallet && typeof SF.wallet.addStyles === "function") {
-        SF.wallet.addStyles();
-      }
-
-      if (SF.wallet && typeof SF.wallet.mount === "function") {
-        const walletPanel = SF.wallet.mount();
-
-        if (walletPanel) {
-          root.insertBefore(walletPanel, root.firstChild);
-        }
-      }
-
-      bindDashboardEvents();
-
-      loadReferralNumbers();
-
-      if (SF.wallet && typeof SF.wallet.render === "function") {
-        Promise.resolve(SF.wallet.render())
-          .catch(error => {
-            console.error("[SHOPY FONT Wallet]", error);
-          });
-      }
-
-    } catch (error) {
-      console.error("[SHOPY FONT Dashboard Render]", error);
-      notify("Unable to load your dashboard. Please refresh.", "error");
-
-    } finally {
-      rendering = false;
-    }
-  }
-
-  function startDashboard() {
-    if (started) return;
-
-    started = true;
-
-    const run = () => {
-      if (!isApprovedMember()) return;
-
-      hideActivationForApprovedMember();
-      renderMemberDashboard();
-    };
-
-    run();
-
-    document.addEventListener("sf:profile-ready", run);
-    document.addEventListener("sf:auth-ready", run);
-    document.addEventListener("sf:dashboard-ready", run);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      startDashboard,
-      { once:true }
-    );
-  } else {
-    startDashboard();
-  }
-
-  SF.memberDashboard = {
-    render:renderMemberDashboard,
-    refresh:loadReferralNumbers,
-    hideActivation:hideActivationForApprovedMember
-  };
-
-})();
+      button.disabled =
