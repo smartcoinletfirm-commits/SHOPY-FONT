@@ -363,10 +363,11 @@ window.SF = window.SF || {};
             </button>
           ` : `
             <button type="button"
-              class="sf-wallet-withdraw-button"
-              id="sfOpenWithdraw">
-              ↑ Withdraw Funds
-            </button>
+  class="sf-wallet-withdraw-button"
+  id="sfOpenWithdraw"
+  onclick="window.SF.wallet.openWithdrawal()">
+  ↑ Withdraw Funds
+</button>
           `}
 
         </div>
