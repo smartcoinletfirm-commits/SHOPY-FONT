@@ -911,10 +911,13 @@ window.SF = window.SF || {};
 
   /* INITIAL PAGE SETUP */
 
-  document.addEventListener("DOMContentLoaded", () => {
-    SF.wallet.addStyles();
-    SF.wallet.mount();
-  });
+document.addEventListener("DOMContentLoaded", () => {
+  SF.wallet.addStyles();
+  SF.wallet.mount();
+
+  // Register wallet buttons independently of wallet loading.
+  SF.wallet.bindButtons();
+});
 
   /* PUBLIC WALLET REFRESH HELPER */
 
