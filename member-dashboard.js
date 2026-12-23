@@ -871,3 +871,72 @@
       }
     });
   }
+  async function renderMemberDashboard() {
+    if (rendering || !isApprovedMember()) return;
+
+    const root = $("approvedDashboard");
+    if (!root) return;
+
+    rendering = true;
+
+    try {
+      hideActivationForApprovedMember();
+
+      // Render the dashboard services and referral section.
+      root.innerHTML = buildDashboardHTML();
+
+      addDashboardStyles();
+      bindDashboardEvents();
+
+      // Restore the wallet at the top of the dashboard.
+      if (SF.wallet) {
+        if (typeof SF.wallet.addStyles === "function") {
+          SF.wallet.addStyles();
+        }
+
+        if (typeof SF.wallet.mount === "function") {
+          const walletPanel = SF.wallet.mount();
+
+          if (walletPanel && walletPanel.parentElement !== root) {
+            root.insertBefore(walletPanel, root.firstChild);
+          }
+        }
+
+        if (typeof SF.wallet.render === "function") {
+          await SF.wallet.render();
+        }
+      }
+
+      await loadReferralNumbers();
+
+    } catch (error) {
+      console.error("[SHOPY FONT] Dashboard render:", error);
+    } finally {
+      rendering = false;
+    }
+  }
+
+  function startDashboard() {
+    if (started) return;
+
+    started = true;
+
+    const refresh = () => {
+      if (isApprovedMember()) {
+        renderMemberDashboard();
+      }
+    };
+
+    document.addEventListener("sf:profile-ready", refresh);
+    document.addEventListener("sf:auth-ready", refresh);
+    document.addEventListener("sf:dashboard-ready", refresh);
+
+    if (SF.profile) {
+      refresh();
+    }
+  }
+
+  // Start the member dashboard.
+  startDashboard();
+
+})(window);
