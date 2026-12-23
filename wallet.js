@@ -821,9 +821,32 @@ window.SF = window.SF || {};
         SF.wallet._escapeHandler
       );
 
-    } catch (error) {
+        } catch (error) {
       console.error("[SHOPY FONT] Withdrawal check:", error);
       notify(error.message || "Unable to verify your balance.");
     } finally {
       withdrawalOpening = false;
-    
+    }
+  };
+
+  // Refresh wallet whenever the dashboard becomes available.
+  const refreshAfterDashboard = () => {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", refresh, { once: true });
+    } else {
+      refresh();
+    }
+  };
+
+  document.addEventListener("sf:profile-ready", refreshAfterDashboard);
+  document.addEventListener("sf:dashboard-ready", refreshAfterDashboard);
+  document.addEventListener("sf:auth-ready", refreshAfterDashboard);
+
+  // Initial wallet load.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refresh, { once: true });
+  } else {
+    refresh();
+  }
+
+})(window, document);
