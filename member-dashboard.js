@@ -916,25 +916,31 @@
     }
   }
 
-  function startDashboard() {
+    function startDashboard() {
     if (started) return;
 
     started = true;
 
-    const refresh = () => {
-      if (isApprovedMember()) {
-        renderMemberDashboard();
-      }
-    };
+    // Connect dashboard rendering to the real application loader.
+    const originalLoadDashboard = SF.loadDashboard;
 
-    document.addEventListener("sf:profile-ready", refresh);
-    document.addEventListener("sf:auth-ready", refresh);
-    document.addEventListener("sf:dashboard-ready", refresh);
+    if (typeof originalLoadDashboard === "function") {
+      SF.loadDashboard = async function (...args) {
+        const result = await originalLoadDashboard.apply(this, args);
 
-    if (SF.profile) {
-      refresh();
+        if (isApprovedMember()) {
+          await renderMemberDashboard();
+        }
+
+        return result;
+      };
     }
-  }
+
+    // Also render if the approved profile is already available.
+    if (isApprovedMember()) {
+      renderMemberDashboard();
+    }
+    }
 
   // Start the member dashboard.
   startDashboard();
