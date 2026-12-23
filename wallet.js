@@ -828,7 +828,18 @@ window.SF = window.SF || {};
       withdrawalOpening = false;
     }
   };
+  // Handle wallet withdrawal button clicks.
+  document.addEventListener("click", event => {
+    const button = event.target.closest("#sfOpenWithdraw");
 
+    if (!button) return;
+
+    event.preventDefault();
+
+    if (typeof SF.wallet.openWithdrawal === "function") {
+      SF.wallet.openWithdrawal();
+    }
+  });
   // Refresh wallet whenever the dashboard becomes available.
   const refreshAfterDashboard = () => {
     if (document.readyState === "loading") {
