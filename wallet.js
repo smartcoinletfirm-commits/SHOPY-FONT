@@ -782,9 +782,261 @@ window.SF = window.SF || {};
         background:#fff;
       }
 
+      
       .sf-wallet-stat span {
         display:block;
         color:#87928a;
         font-size:9px;
         font-weight:650;
+      }
+
+      .sf-wallet-stat strong {
+        display:block;
+        margin-top:6px;
+        color:#1a7146;
+        font-size:12px;
+        font-weight:850;
+        overflow-wrap:anywhere;
+        font-variant-numeric:tabular-nums;
+      }
+
+      .sf-wallet-actions {
+        margin-top:12px;
+      }
+
+      .sf-wallet-upgrade {
+        width:100%;
+        padding:11px 12px;
+        border:1px solid #d5e9db;
+        border-radius:9px;
+        background:#edf7f0;
+        color:#167347;
+        font-size:11px;
+        font-weight:850;
+        cursor:pointer;
+      }
+
+      .sf-wallet-history {
+        margin-top:19px;
+      }
+
+      .sf-wallet-history-heading {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        margin-bottom:6px;
+      }
+
+      .sf-wallet-history-heading h3 {
+        margin:0;
+        color:#20384b;
+        font-size:13px;
+        font-weight:850;
+      }
+
+      .sf-wallet-history-heading span {
+        color:#98a39b;
+        font-size:9px;
+        font-weight:700;
+      }
+
+      .sf-wallet-transaction {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        padding:11px 1px;
+        border-bottom:1px solid #edf1ed;
+      }
+
+      .sf-wallet-transaction-info {
+        min-width:0;
+      }
+
+      .sf-wallet-transaction-info strong {
+        display:block;
+        color:#34483d;
+        font-size:10px;
+        font-weight:750;
+        overflow-wrap:anywhere;
+      }
+
+      .sf-wallet-transaction-info small {
+        display:block;
+        margin-top:4px;
+        color:#99a29b;
+        font-size:9px;
+      }
+
+      .sf-wallet-transaction > strong {
+        flex:0 0 auto;
+        font-size:11px;
+        font-weight:850;
+        white-space:nowrap;
+        font-variant-numeric:tabular-nums;
+      }
+
+      .sf-wallet-positive {
+        color:#16834b;
+      }
+
+      .sf-wallet-negative {
+        color:#bd514b;
+      }
+
+      .sf-wallet-muted {
+        padding:10px 0;
+        color:#89958c;
+        font-size:10px;
+      }
+
+      .sf-wallet-message {
+        margin:8px 0 0;
+        font-size:11px;
+      }
+
+      .sf-wallet-empty {
+        padding:14px 2px;
+      }
+
+      .sf-wallet-empty h2 {
+        margin:0 0 6px;
+        color:#20384b;
+        font-size:18px;
+      }
+
+      .sf-wallet-empty p {
+        color:#879187;
+        font-size:12px;
+        line-height:1.5;
+      }
+
+      @media(max-width:600px) {
+        .sf-wallet-panel {
+          padding:15px;
+          border-radius:16px;
+        }
+
+        .sf-wallet-main {
+          padding:17px 15px;
+        }
+
+        .sf-wallet-stats {
+          gap:6px;
+        }
+
+        .sf-wallet-stat {
+          padding:10px 7px;
+        }
+
+        .sf-wallet-stat span {
+          font-size:8px;
+        }
+
+        .sf-wallet-stat strong {
+          font-size:10px;
+        }
+      }
+
+      @media(prefers-reduced-motion:reduce) {
+        .sf-wallet-panel {
+          animation:none;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  };
+
+  /* INSERT WALLET AT TOP OF MEMBER DASHBOARD */
+
+  SF.wallet.mount = () => {
+    const dashboard =
+      document.getElementById("approvedDashboard");
+
+    if (!dashboard) return null;
+
+    let panel = document.getElementById("sfWalletPanel");
+
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "sfWalletPanel";
+      panel.className = "sf-wallet-panel";
+    }
+
+    if (panel.parentElement !== dashboard) {
+      const firstContent =
+        dashboard.querySelector(".dashboard-grid") ||
+        dashboard.firstElementChild;
+
+      if (firstContent) {
+        dashboard.insertBefore(panel, firstContent);
+      } else {
+        dashboard.appendChild(panel);
+      }
+    } else if (dashboard.firstElementChild !== panel) {
+      dashboard.insertBefore(panel, dashboard.firstElementChild);
+    }
+
+    return panel;
+  };
+
+  /* CONNECT WALLET TO DASHBOARD LOADING */
+
+  if (!SF.wallet.dashboardWrapperInstalled) {
+    const previousLoadDashboard = SF.loadDashboard;
+
+    SF.loadDashboard = async function (...args) {
+      const result =
+        typeof previousLoadDashboard === "function"
+          ? await previousLoadDashboard.apply(this, args)
+          : undefined;
+
+      SF.wallet.addStyles();
+      SF.wallet.mount();
+
+      if (
+        SF.profile?.role === "member" &&
+        SF.profile?.account_status === "approved"
+      ) {
+        await SF.wallet.render();
+      }
+
+      return result;
+    };
+
+    SF.wallet.dashboardWrapperInstalled = true;
+  }
+
+  /* INITIAL PAGE SETUP */
+
+  const initializeWallet = () => {
+    SF.wallet.addStyles();
+    SF.wallet.mount();
+    SF.wallet.bindButtons();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeWallet,
+      { once: true }
+    );
+  } else {
+    initializeWallet();
+  }
+
+  /* PUBLIC WALLET REFRESH HELPER */
+
+  SF.wallet.refresh = async () => {
+    SF.wallet.addStyles();
+    SF.wallet.mount();
+    SF.wallet.bindButtons();
+
+    return SF.wallet.render();
+  };
+
+})();
+
    
