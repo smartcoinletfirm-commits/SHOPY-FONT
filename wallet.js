@@ -772,6 +772,7 @@ window.SF = window.SF || {};
         font-weight:750;
       }
 
+      
       .sf-wallet-balance-figure {
         display:block;
         margin:4px 0 13px;
@@ -782,4 +783,206 @@ window.SF = window.SF || {};
         letter-spacing:-1px;
         font-variant-numeric:tabular-nums;
         overflow-wrap:anywhere;
-        animation:sfWalletBalancePulse 3.2s ease-in-out
+        animation:sfWalletBalancePulse 3.2s ease-in-out infinite;
+      }
+
+      @keyframes sfWalletBalancePulse {
+        0%,100% {
+          transform:scale(1);
+          color:#16834b;
+          text-shadow:0 0 0 rgba(22,131,75,0);
+        }
+
+        50% {
+          transform:scale(1.045);
+          color:#287bd1;
+          text-shadow:0 0 13px rgba(40,123,209,.13);
+        }
+      }
+
+      .sf-wallet-withdrawn {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        padding:10px 0;
+        border-top:1px solid #e5eee7;
+      }
+
+      .sf-wallet-withdrawn span {
+        color:#718276;
+        font-size:10px;
+      }
+
+      .sf-wallet-withdrawn strong {
+        color:#1d6542;
+        font-size:13px;
+        font-weight:850;
+        font-variant-numeric:tabular-nums;
+      }
+
+      .sf-wallet-withdraw-button {
+        width:100%;
+        min-height:42px;
+        margin-top:9px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        border:0;
+        border-radius:10px;
+        background:linear-gradient(
+          115deg,#087b50,#12633f
+        );
+        color:#fff;
+        font-size:12px;
+        font-weight:850;
+        cursor:pointer;
+        touch-action:manipulation;
+      }
+
+      .sf-wallet-upgrade {
+        width:100%;
+        min-height:42px;
+        margin-top:9px;
+        border:1px solid #d5e9db;
+        border-radius:10px;
+        background:#edf7f0;
+        color:#167347;
+        font-size:11px;
+        font-weight:850;
+        cursor:pointer;
+      }
+
+      .sf-wallet-empty {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        padding:14px;
+        border:1px solid #e1eee5;
+        border-radius:14px;
+        background:#fff;
+      }
+
+      .sf-wallet-empty strong {
+        color:#1d6542;
+        font-size:13px;
+      }
+
+      .sf-wallet-empty span {
+        color:#879187;
+        font-size:10px;
+      }
+
+      @media(prefers-reduced-motion:reduce) {
+        .sf-wallet-balance-figure {
+          animation:none;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  };
+
+  /* =====================================================
+     INSERT WALLET AT TOP OF MEMBER DASHBOARD
+  ===================================================== */
+
+  SF.wallet.mount = () => {
+    const dashboard =
+      document.getElementById("approvedDashboard");
+
+    if (!dashboard) return null;
+
+    let panel = document.getElementById("sfWalletPanel");
+
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "sfWalletPanel";
+      panel.className = "sf-wallet-panel";
+    }
+
+    if (panel.parentElement !== dashboard) {
+      const firstContent =
+        dashboard.querySelector(".dashboard-grid") ||
+        dashboard.firstElementChild;
+
+      if (firstContent) {
+        dashboard.insertBefore(panel, firstContent);
+      } else {
+        dashboard.appendChild(panel);
+      }
+    } else if (dashboard.firstElementChild !== panel) {
+      dashboard.insertBefore(
+        panel,
+        dashboard.firstElementChild
+      );
+    }
+
+    return panel;
+  };
+
+  /* =====================================================
+     CONNECT WALLET TO DASHBOARD LOADING
+  ===================================================== */
+
+  if (!SF.wallet.dashboardWrapperInstalled) {
+    const previousLoadDashboard = SF.loadDashboard;
+
+    SF.loadDashboard = async function (...args) {
+      const result =
+        typeof previousLoadDashboard === "function"
+          ? await previousLoadDashboard.apply(this, args)
+          : undefined;
+
+      SF.wallet.addStyles();
+      SF.wallet.mount();
+
+      if (
+        SF.profile?.role === "member" &&
+        SF.profile?.account_status === "approved"
+      ) {
+        await SF.wallet.render();
+      }
+
+      return result;
+    };
+
+    SF.wallet.dashboardWrapperInstalled = true;
+  }
+
+  /* =====================================================
+     INITIAL PAGE SETUP
+  ===================================================== */
+
+  const initializeWallet = () => {
+    SF.wallet.addStyles();
+    SF.wallet.mount();
+    SF.wallet.bindButtons();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeWallet,
+      { once:true }
+    );
+  } else {
+    initializeWallet();
+  }
+
+  /* =====================================================
+     PUBLIC WALLET REFRESH
+  ===================================================== */
+
+  SF.wallet.refresh = async () => {
+    SF.wallet.addStyles();
+    SF.wallet.mount();
+    SF.wallet.bindButtons();
+
+    return SF.wallet.render();
+  };
+
+})();
+
