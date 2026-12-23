@@ -846,4 +846,28 @@
       if (!view && !action) return;
 
       event.preventDefault();
-      button.disabled =
+      button.disabled =      true;
+
+      try {
+        if (view) {
+          if (typeof SF.navigate === "function") {
+            SF.navigate(view);
+          } else {
+            document.dispatchEvent(
+              new CustomEvent("sf:navigate", {
+                detail: { view }
+              })
+            );
+          }
+          return;
+        }
+
+        await handleDashboardAction(action, button);
+      } catch (error) {
+        console.error("[SHOPY FONT] Dashboard action:", error);
+        notify(error.message || "Unable to complete this action.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
