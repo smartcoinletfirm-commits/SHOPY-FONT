@@ -1,6 +1,8 @@
+
 /* =========================================================
-   SHOPY FONT — COMPACT PREMIUM MEMBER WALLET
-   Independent wallet card + minimum withdrawal check
+   SHOPY FONT — MEMBER WALLET
+   Compact independent wallet
+   Compatible with wallet-currency.js
 ========================================================= */
 
 window.SF = window.SF || {};
@@ -9,748 +11,131 @@ window.SF = window.SF || {};
   "use strict";
 
   const SF = window.SF;
-  SF.wallet = SF.wallet || { loading: false };
+  SF.wallet = SF.wallet || {};
 
-  SF.wallet.escape = value =>
-    SF.escapeHtml
-      ? SF.escapeHtml(value)
-      : String(value ?? "").replace(/[&<>"']/g, c => ({
-          "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-        })[c]);
+  let loading = false;
+  let originalParent = null;
+  let originalNext = null;
+  let withdrawalOpening = false;
 
-  SF.wallet.money = value =>
+  const $ = id => document.getElementById(id);
+
+  const money = value =>
     "$" + Number(value || 0).toFixed(2);
 
-  SF.wallet.isCommunity = () => {
+  const escape = value => String(value ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
+
+  const notify = message => {
+    if (typeof SF.showToast === "function") {
+      SF.showToast(message);
+    } else {
+      console.warn("[SHOPY FONT]", message);
+    }
+  };
+
+  const approved = () =>
+    String(SF.profile?.account_status || "")
+      .trim()
+      .toLowerCase() === "approved";
+
+  const isCommunity = () => {
     const profile = SF.profile || {};
+
     const type = String(
       profile.membership_type ||
       profile.account_type ||
       ""
-    ).toLowerCase();
+    ).trim().toLowerCase();
 
     return (
-      type === "community" ||
-      type === "build_community" ||
+      ["community", "build_community"].includes(type) ||
       profile.is_community === true
     );
   };
 
   /* =====================================================
-     LOW BALANCE POPUP
+     WALLET MOUNT
   ===================================================== */
 
-  function showLowBalancePopup(balanceUsd, minimumLocal, currencyCode) {
-    document.getElementById("sfLowBalanceModal")?.remove();
+  SF.wallet.mount = () => {
+    const dashboard = $("approvedDashboard");
 
-    const modal = document.createElement("div");
-    modal.id = "sfLowBalanceModal";
+    if (!dashboard) return null;
 
-    modal.innerHTML = `
-      <div class="sf-low-balance-backdrop"></div>
+    let panel = $("sfWalletPanel");
 
-      <section class="sf-low-balance-dialog"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="sfLowBalanceTitle">
-
-        <div class="sf-low-balance-icon">!</div>
-
-        <h3 id="sfLowBalanceTitle">Not enough funds</h3>
-
-        <p>
-          Your wallet balance is below the minimum withdrawal amount.
-        </p>
-
-        <div class="sf-low-balance-values">
-          <div>
-            <span>Available balance</span>
-            <strong>${SF.wallet.money(balanceUsd)}</strong>
-          </div>
-
-          <div>
-            <span>Minimum withdrawal</span>
-            <strong>
-              ${SF.wallet.escape(currencyCode)}
-              ${Number(minimumLocal).toLocaleString(undefined,{
-                minimumFractionDigits:2,
-                maximumFractionDigits:2
-              })}
-            </strong>
-          </div>
-        </div>
-
-        <button type="button" class="sf-low-balance-ok">
-          Okay
-        </button>
-      </section>
-    `;
-
-    if (!document.getElementById("sfLowBalanceStyles")) {
-      const style = document.createElement("style");
-      style.id = "sfLowBalanceStyles";
-
-      style.textContent = `
-        #sfLowBalanceModal {
-          position:fixed;
-          inset:0;
-          z-index:1000002;
-          display:grid;
-          place-items:center;
-          padding:18px;
-          box-sizing:border-box;
-        }
-
-        #sfLowBalanceModal .sf-low-balance-backdrop {
-          position:absolute;
-          inset:0;
-          background:rgba(9,22,39,.68);
-          backdrop-filter:blur(4px);
-        }
-
-        #sfLowBalanceModal .sf-low-balance-dialog {
-          position:relative;
-          width:100%;
-          max-width:360px;
-          padding:23px 19px 18px;
-          border-radius:19px;
-          background:#fff;
-          box-shadow:0 20px 65px rgba(0,0,0,.25);
-          text-align:center;
-          box-sizing:border-box;
-          font-family:Arial,sans-serif;
-        }
-
-        #sfLowBalanceModal .sf-low-balance-icon {
-          width:42px;
-          height:42px;
-          margin:0 auto 11px;
-          display:grid;
-          place-items:center;
-          border-radius:50%;
-          background:#fff4e5;
-          color:#bd6b12;
-          font-size:24px;
-          font-weight:900;
-        }
-
-        #sfLowBalanceModal h3 {
-          margin:0 0 7px;
-          color:#172d43;
-          font-size:19px;
-        }
-
-        #sfLowBalanceModal p {
-          margin:0 auto 15px;
-          color:#718096;
-          font-size:12px;
-          line-height:1.5;
-        }
-
-        #sfLowBalanceModal .sf-low-balance-values {
-          padding:12px;
-          border:1px solid #e8eee9;
-          border-radius:12px;
-          background:#f8fbf9;
-          text-align:left;
-        }
-
-        #sfLowBalanceModal .sf-low-balance-values div {
-          display:flex;
-          justify-content:space-between;
-          align-items:center;
-          gap:10px;
-          padding:5px 0;
-        }
-
-        #sfLowBalanceModal .sf-low-balance-values span {
-          color:#7b8b80;
-          font-size:10px;
-        }
-
-        #sfLowBalanceModal .sf-low-balance-values strong {
-          color:#176b42;
-          font-size:11px;
-          text-align:right;
-        }
-
-        #sfLowBalanceModal .sf-low-balance-ok {
-          width:100%;
-          min-height:42px;
-          margin-top:14px;
-          border:0;
-          border-radius:10px;
-          background:#087b50;
-          color:#fff;
-          font-size:12px;
-          font-weight:800;
-        }
-      `;
-
-      document.head.appendChild(style);
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "sfWalletPanel";
+      panel.className = "sf-wallet-panel";
     }
-
-    document.body.appendChild(modal);
-
-    const close = () => modal.remove();
-
-    modal.querySelector(".sf-low-balance-ok")
-      .addEventListener("click", close);
-
-    modal.querySelector(".sf-low-balance-backdrop")
-      .addEventListener("click", close);
-  }
-
-  /* =====================================================
-     WITHDRAWAL MODAL
-  ===================================================== */
-
-  let withdrawalOriginalParent = null;
-  let withdrawalOriginalNext = null;
-
-  SF.wallet.openWithdrawal = async () => {
-    if (SF.wallet.isCommunity()) {
-      SF.showToast(
-        "Withdrawals are not available for Community accounts."
-      );
-      return;
-    }
-
-    if (document.getElementById("sfWithdrawalModal")) return;
-
-    /*
-      Verify balance and minimum before opening the form.
-      Uses the same country and currency-rate tables as
-      withdrawal-popup.js.
-    */
-
-    try {
-      const db = SF.getClient();
-      const userId = SF.currentUser?.id;
-
-      if (!userId) {
-        throw new Error("Please sign in again.");
-      }
-
-      const [walletResult, profileResult] = await Promise.all([
-        db.from("sf_usd_wallets")
-          .select("available_usd")
-          .eq("user_id", userId)
-          .maybeSingle(),
-
-        db.from("profiles")
-          .select("country")
-          .eq("id", userId)
-          .single()
-      ]);
-
-      if (walletResult.error) throw walletResult.error;
-      if (profileResult.error) throw profileResult.error;
-
-      const balanceUsd = Number(
-        walletResult.data?.available_usd || 0
-      );
-
-      const profileCountry = String(
-        profileResult.data?.country ||
-        SF.profile?.country ||
-        ""
-      ).trim().toLowerCase();
-
-      if (!profileCountry) {
-        throw new Error("Your profile country is missing.");
-      }
-
-      const [countriesResult, ratesResult] = await Promise.all([
-        db.from("sf_withdrawal_countries")
-          .select("country_code,country_name,currency_code,is_active")
-          .eq("is_active", true),
-
-        db.from("sf_currency_rates")
-          .select("currency_code,exchange_rate_per_usd")
-          .eq("is_active", true)
-      ]);
-
-      if (countriesResult.error) throw countriesResult.error;
-      if (ratesResult.error) throw ratesResult.error;
-
-      const country = (countriesResult.data || []).find(item =>
-        String(item.country_name || "").trim().toLowerCase() === profileCountry ||
-        String(item.country_code || "").trim().toLowerCase() === profileCountry
-      );
-
-      if (!country) {
-        throw new Error(
-          "Withdrawals are not available for your country."
-        );
-      }
-
-      const rateRow = (ratesResult.data || []).find(item =>
-        String(item.currency_code || "").toUpperCase() ===
-        String(country.currency_code || "").toUpperCase()
-      );
-
-      const rate = Number(rateRow?.exchange_rate_per_usd);
-
-      if (!Number.isFinite(rate) || rate <= 0) {
-        throw new Error(
-          "The withdrawal exchange rate is currently unavailable."
-        );
-      }
-
-      const currencyCode = String(
-        country.currency_code || ""
-      ).toUpperCase();
-
-      const minimumLocal = currencyCode === "KES"
-        ? Math.max(750, 5 * rate)
-        : 5 * rate;
-
-      const minimumUsd = minimumLocal / rate;
-
-      if (balanceUsd + 0.000001 < minimumUsd) {
-        showLowBalancePopup(
-          balanceUsd,
-          minimumLocal,
-          currencyCode
-        );
-        return;
-      }
-
-    } catch (error) {
-      console.error(
-        "[SHOPY FONT] Withdrawal eligibility check:",
-        error
-      );
-
-      SF.showToast(
-        error?.message ||
-        "Unable to verify your withdrawal balance. Please try again."
-      );
-
-      return;
-    }
-
-    const section = document.getElementById("withdrawalSection");
-
-    if (!section) {
-      SF.showToast(
-        "Withdrawal form is not available. Please reload."
-      );
-      return;
-    }
-
-    withdrawalOriginalParent = section.parentNode;
-    withdrawalOriginalNext = section.nextSibling;
-
-    const modal = document.createElement("div");
-    modal.id = "sfWithdrawalModal";
-
-    modal.innerHTML = `
-      <div class="sf-withdrawal-backdrop"
-           data-close-withdrawal></div>
-
-      <div class="sf-withdrawal-dialog"
-           role="dialog"
-           aria-modal="true"
-           aria-labelledby="sfWithdrawalModalTitle">
-
-        <div class="sf-withdrawal-modal-heading">
-          <strong id="sfWithdrawalModalTitle">
-            Withdraw Funds
-          </strong>
-
-          <button type="button"
-                  class="sf-withdrawal-close"
-                  aria-label="Close"
-                  data-close-withdrawal>×</button>
-        </div>
-
-        <div class="sf-withdrawal-modal-content"></div>
-      </div>
-    `;
-
-    if (!document.getElementById("sfWithdrawalModalStyles")) {
-      const style = document.createElement("style");
-      style.id = "sfWithdrawalModalStyles";
-
-      style.textContent = `
-        #sfWithdrawalModal {
-          position:fixed;
-          inset:0;
-          z-index:1000000;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          padding:14px;
-          box-sizing:border-box;
-        }
-
-        #sfWithdrawalModal .sf-withdrawal-backdrop {
-          position:absolute;
-          inset:0;
-          background:rgba(8,18,35,.72);
-          backdrop-filter:blur(4px);
-        }
-
-        #sfWithdrawalModal .sf-withdrawal-dialog {
-          position:relative;
-          z-index:1;
-          width:100%;
-          max-width:480px;
-          max-height:88vh;
-          overflow-y:auto;
-          overscroll-behavior:contain;
-          background:#fff;
-          border-radius:19px;
-          padding:18px;
-          box-sizing:border-box;
-          box-shadow:0 20px 65px rgba(0,0,0,.25);
-        }
-
-        #sfWithdrawalModal .sf-withdrawal-modal-heading {
-          display:flex;
-          align-items:center;
-          justify-content:space-between;
-          gap:12px;
-          margin-bottom:16px;
-          color:#172d43;
-          font-size:18px;
-        }
-
-        #sfWithdrawalModal .sf-withdrawal-close {
-          width:36px;
-          height:36px;
-          border:0;
-          border-radius:50%;
-          background:#f1f5f9;
-          color:#172d43;
-          font-size:25px;
-          cursor:pointer;
-        }
-
-        #sfWithdrawalModal #withdrawalSection {
-          display:block !important;
-          margin:0;
-          padding:0;
-          border:0;
-          background:transparent;
-        }
-
-        body.sf-withdrawal-modal-open {
-          overflow:hidden;
-        }
-      `;
-
-      document.head.appendChild(style);
-    }
-
-    document.body.appendChild(modal);
-
-    modal.querySelector(
-      ".sf-withdrawal-modal-content"
-    ).appendChild(section);
-
-    section.hidden = false;
-    section.style.display = "block";
-
-    document.body.classList.add("sf-withdrawal-modal-open");
-
-    modal.addEventListener("click", event => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest("[data-close-withdrawal]")
-      ) {
-        SF.wallet.closeWithdrawal();
-      }
-    });
-
-    SF.wallet._withdrawalEscapeHandler = event => {
-      if (event.key === "Escape") {
-        SF.wallet.closeWithdrawal();
-      }
-    };
-
-    document.addEventListener(
-      "keydown",
-      SF.wallet._withdrawalEscapeHandler
-    );
-  };
-
-  SF.wallet.closeWithdrawal = () => {
-    const modal = document.getElementById("sfWithdrawalModal");
-    const section = document.getElementById("withdrawalSection");
-
-    if (section && withdrawalOriginalParent) {
-      if (
-        withdrawalOriginalNext &&
-        withdrawalOriginalNext.parentNode === withdrawalOriginalParent
-      ) {
-        withdrawalOriginalParent.insertBefore(
-          section,
-          withdrawalOriginalNext
-        );
-      } else {
-        withdrawalOriginalParent.appendChild(section);
-      }
-
-      section.hidden = true;
-      section.style.display = "";
-    }
-
-    if (modal) modal.remove();
-
-    document.body.classList.remove(
-      "sf-withdrawal-modal-open"
-    );
-
-    if (SF.wallet._withdrawalEscapeHandler) {
-      document.removeEventListener(
-        "keydown",
-        SF.wallet._withdrawalEscapeHandler
-      );
-
-      SF.wallet._withdrawalEscapeHandler = null;
-    }
-
-    withdrawalOriginalParent = null;
-    withdrawalOriginalNext = null;
-  };
-
-  SF.wallet.toggleWithdrawal = () => {
-    if (document.getElementById("sfWithdrawalModal")) {
-      SF.wallet.closeWithdrawal();
-    } else {
-      SF.wallet.openWithdrawal();
-    }
-  };
-
-  /* =====================================================
-     LOAD WALLET DATA
-  ===================================================== */
-
-  SF.wallet.render = async () => {
-    if (
-      !SF.currentUser ||
-      !SF.profile ||
-      typeof SF.getClient !== "function"
-    ) return;
 
     if (
-      SF.profile.role !== "member" ||
-      SF.profile.account_status !== "approved"
-    ) return;
-
-    const panel = document.getElementById("sfWalletPanel");
-
-    if (!panel || SF.wallet.loading) return;
-
-    SF.wallet.loading = true;
-
-    try {
-      const db = SF.getClient();
-
-      const { data: wallet, error } = await db
-        .from("sf_usd_wallets")
-        .select("available_usd,total_withdrawn_usd")
-        .eq("user_id", SF.currentUser.id)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (!wallet) {
-        panel.innerHTML = `
-          <div class="sf-wallet-empty">
-            <strong>Wallet</strong>
-            <span>Your wallet is being prepared.</span>
-          </div>
-        `;
-        return;
-      }
-
-      const isCommunity = SF.wallet.isCommunity();
-
-      panel.innerHTML = `
-        <div class="sf-wallet-card">
-
-          <div class="sf-wallet-topline">
-            <span class="sf-wallet-label">WALLET</span>
-            <span class="sf-wallet-coin" aria-hidden="true">$</span>
-          </div>
-
-          <div class="sf-wallet-balance-label">
-            Available balance
-          </div>
-
-          <strong class="sf-wallet-balance-figure">
-            ${SF.wallet.money(wallet.available_usd)}
-          </strong>
-
-          <div class="sf-wallet-withdrawn">
-            <span>Total withdrawn</span>
-            <strong>
-              ${SF.wallet.money(wallet.total_withdrawn_usd)}
-            </strong>
-          </div>
-
-          ${!isCommunity ? `
-            <button
-              type="button"
-              id="sfOpenWithdraw"
-              class="sf-wallet-withdraw-button">
-              <span aria-hidden="true">↑</span>
-              Withdraw Funds
-            </button>
-          ` : `
-            <button
-              type="button"
-              class="sf-wallet-upgrade"
-              id="sfCommunityUpgrade">
-              Upgrade Membership
-            </button>
-          `}
-
-        </div>
-      `;
-
-      const balance = document.getElementById("walletBalance");
-
-      if (balance) {
-        balance.textContent =
-          SF.wallet.money(wallet.available_usd);
-      }
-
-      const dashboardBalance =
-        document.getElementById("sfDashWalletValue");
-
-      if (dashboardBalance) {
-        dashboardBalance.textContent =
-          SF.wallet.money(wallet.available_usd);
-      }
-
-      const reserved =
-        document.getElementById("walletReserved");
-
-      if (reserved) reserved.textContent = "";
-
-      SF.wallet.bindButtons();
-
-    } catch (error) {
-      console.error("Wallet loading error:", error);
-
-      SF.showToast(
-        error.message || "Unable to load your wallet."
-      );
-
-    } finally {
-      SF.wallet.loading = false;
-    }
-  };
-
-  /* =====================================================
-     WALLET BUTTON EVENTS
-     Capture phase protects the withdrawal button.
-  ===================================================== */
-
-  SF.wallet.bindButtons = () => {
-    if (
-      document.documentElement.dataset.sfWalletGlobalEvents === "true"
+      panel.parentElement !== dashboard ||
+      dashboard.firstElementChild !== panel
     ) {
-      return;
+      dashboard.insertBefore(panel, dashboard.firstElementChild);
     }
 
-    document.documentElement.dataset.sfWalletGlobalEvents = "true";
-
-    document.addEventListener("click", event => {
-      const target = event.target;
-
-      if (!(target instanceof Element)) return;
-
-      const withdrawButton = target.closest("#sfOpenWithdraw");
-
-      if (withdrawButton) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        SF.wallet.openWithdrawal();
-
-        return;
-      }
-
-      const upgradeButton = target.closest("#sfCommunityUpgrade");
-
-      if (upgradeButton) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        const workspace =
-          document.getElementById("activationWorkspace");
-
-        const details =
-          document.getElementById("sfRegistrationDetails");
-
-        if (workspace && details) {
-          workspace.style.display = "";
-          details.style.display = "";
-          details.classList.remove("hidden");
-
-          details.scrollIntoView({
-            behavior:"smooth",
-            block:"start"
-          });
-        } else {
-          SF.showToast(
-            "Please contact support to upgrade your account."
-          );
-        }
-      }
-
-    }, true);
+    return panel;
   };
 
   /* =====================================================
-     WALLET DESIGN
+     WALLET STYLES
   ===================================================== */
 
   SF.wallet.addStyles = () => {
-    if (document.getElementById("sfWalletStyles")) return;
+    if ($("sfWalletStyles")) return;
 
     const style = document.createElement("style");
     style.id = "sfWalletStyles";
 
     style.textContent = `
       .sf-wallet-panel {
+        display:block;
         width:100%;
-        box-sizing:border-box;
-        margin:0 0 12px;
+        margin:0 0 11px;
         padding:0;
-        border:0;
-        background:transparent;
+        box-sizing:border-box;
       }
 
       .sf-wallet-card {
-        padding:16px;
-        border:1px solid #e1eee5;
-        border-radius:17px;
+        width:100%;
+        padding:15px;
+        border:1px solid #e0eee5;
+        border-radius:16px;
         background:linear-gradient(
-          145deg,#ffffff 0%,#f6fbf7 100%
+          145deg,#ffffff,#f5faf6
         );
-        box-shadow:0 6px 18px rgba(20,45,35,.055);
-        color:#193b2b;
+        box-shadow:0 5px 16px rgba(20,45,35,.055);
+        box-sizing:border-box;
       }
 
-      .sf-wallet-topline {
+      .sf-wallet-heading {
         display:flex;
         align-items:center;
         justify-content:space-between;
-        margin-bottom:13px;
+        margin-bottom:8px;
       }
 
-      .sf-wallet-label {
-        color:#73877a;
-        font-size:9px;
+      .sf-wallet-heading h2 {
+        margin:0;
+        color:#176b42;
+        font-size:11px;
         font-weight:850;
-        letter-spacing:1.4px;
+      }
+
+      .sf-wallet-heading p {
+        display:none!important;
       }
 
       .sf-wallet-coin {
@@ -764,15 +149,26 @@ window.SF = window.SF || {};
         color:#16834b;
         font-size:17px;
         font-weight:900;
+        animation:sfWalletCoinSpin 5s linear infinite;
       }
 
-      .sf-wallet-balance-label {
+      @keyframes sfWalletCoinSpin {
+        from { transform:rotateY(0deg); }
+        to { transform:rotateY(360deg); }
+      }
+
+      .sf-wallet-main {
+        margin:0;
+      }
+
+      .sf-wallet-main span {
+        display:block;
         color:#73877a;
         font-size:10px;
         font-weight:750;
       }
 
-      
+      .sf-wallet-main strong,
       .sf-wallet-balance-figure {
         display:block;
         margin:4px 0 13px;
@@ -800,28 +196,45 @@ window.SF = window.SF || {};
         }
       }
 
-      .sf-wallet-withdrawn {
+      .sf-wallet-stats {
+        display:flex;
+        flex-direction:column;
+        gap:0;
+        margin:0;
+        padding:0;
+      }
+
+      .sf-wallet-stat {
         display:flex;
         align-items:center;
         justify-content:space-between;
-        gap:12px;
+        gap:10px;
         padding:10px 0;
         border-top:1px solid #e5eee7;
       }
 
-      .sf-wallet-withdrawn span {
+      .sf-wallet-stat span {
         color:#718276;
         font-size:10px;
       }
 
-      .sf-wallet-withdrawn strong {
+      .sf-wallet-stat strong {
         color:#1d6542;
         font-size:13px;
         font-weight:850;
         font-variant-numeric:tabular-nums;
       }
 
-      .sf-wallet-withdraw-button {
+      .sf-wallet-hidden-stat {
+        display:none!important;
+      }
+
+      .sf-wallet-currency-control {
+        display:none!important;
+      }
+
+      .sf-wallet-withdraw-button,
+      .sf-wallet-upgrade {
         width:100%;
         min-height:42px;
         margin-top:9px;
@@ -841,43 +254,20 @@ window.SF = window.SF || {};
         touch-action:manipulation;
       }
 
-      .sf-wallet-upgrade {
-        width:100%;
-        min-height:42px;
-        margin-top:9px;
-        border:1px solid #d5e9db;
-        border-radius:10px;
-        background:#edf7f0;
-        color:#167347;
-        font-size:11px;
-        font-weight:850;
-        cursor:pointer;
-      }
-
       .sf-wallet-empty {
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        gap:10px;
-        padding:14px;
+        padding:15px;
         border:1px solid #e1eee5;
         border-radius:14px;
         background:#fff;
-      }
-
-      .sf-wallet-empty strong {
-        color:#1d6542;
-        font-size:13px;
-      }
-
-      .sf-wallet-empty span {
-        color:#879187;
-        font-size:10px;
+        color:#176b42;
+        font-size:12px;
       }
 
       @media(prefers-reduced-motion:reduce) {
-        .sf-wallet-balance-figure {
-          animation:none;
+        .sf-wallet-main strong,
+        .sf-wallet-balance-figure,
+        .sf-wallet-coin {
+          animation:none!important;
         }
       }
     `;
@@ -886,103 +276,554 @@ window.SF = window.SF || {};
   };
 
   /* =====================================================
-     INSERT WALLET AT TOP OF MEMBER DASHBOARD
+     WALLET RENDER
   ===================================================== */
 
-  SF.wallet.mount = () => {
-    const dashboard =
-      document.getElementById("approvedDashboard");
-
-    if (!dashboard) return null;
-
-    let panel = document.getElementById("sfWalletPanel");
-
-    if (!panel) {
-      panel = document.createElement("section");
-      panel.id = "sfWalletPanel";
-      panel.className = "sf-wallet-panel";
+  SF.wallet.render = async () => {
+    if (!SF.currentUser || typeof SF.getClient !== "function") {
+      return;
     }
 
-    if (panel.parentElement !== dashboard) {
-      const firstContent =
-        dashboard.querySelector(".dashboard-grid") ||
-        dashboard.firstElementChild;
+    if (!SF.profile || !approved()) return;
 
-      if (firstContent) {
-        dashboard.insertBefore(panel, firstContent);
-      } else {
-        dashboard.appendChild(panel);
+    const panel = SF.wallet.mount();
+
+    if (!panel || loading) return;
+
+    loading = true;
+
+    try {
+      const db = SF.getClient();
+
+      const { data, error } = await db
+        .from("sf_usd_wallets")
+        .select(`
+          available_usd,
+          reserved_usd,
+          total_earned_usd,
+          total_withdrawn_usd
+        `)
+        .eq("user_id", SF.currentUser.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        panel.innerHTML = `
+          <div class="sf-wallet-empty">
+            Wallet is being prepared.
+          </div>
+        `;
+        return;
       }
-    } else if (dashboard.firstElementChild !== panel) {
-      dashboard.insertBefore(
-        panel,
-        dashboard.firstElementChild
-      );
-    }
 
-    return panel;
+      const available = Number(data.available_usd || 0);
+      const withdrawn = Number(data.total_withdrawn_usd || 0);
+
+      panel.innerHTML = `
+        <div class="sf-wallet-card">
+
+          <div class="sf-wallet-heading">
+            <h2>Wallet</h2>
+            <span class="sf-wallet-coin"
+                  aria-hidden="true">$</span>
+          </div>
+
+          <div class="sf-wallet-main">
+            <span>Available balance</span>
+            <strong class="sf-wallet-balance-figure">
+              ${money(available)}
+            </strong>
+          </div>
+
+          <div class="sf-wallet-stats">
+
+            <div class="sf-wallet-stat sf-wallet-hidden-stat">
+              <span>Reserved</span>
+              <strong>${money(data.reserved_usd)}</strong>
+            </div>
+
+            <div class="sf-wallet-stat sf-wallet-hidden-stat">
+              <span>Earned</span>
+              <strong>${money(data.total_earned_usd)}</strong>
+            </div>
+
+            <div class="sf-wallet-stat">
+              <span>Total withdrawn</span>
+              <strong>${money(withdrawn)}</strong>
+            </div>
+
+          </div>
+
+          ${isCommunity() ? `
+            <button type="button"
+              class="sf-wallet-upgrade"
+              id="sfCommunityUpgrade">
+              Upgrade Membership
+            </button>
+          ` : `
+            <button type="button"
+              class="sf-wallet-withdraw-button"
+              id="sfOpenWithdraw">
+              ↑ Withdraw Funds
+            </button>
+          `}
+
+        </div>
+      `;
+
+      const oldBalance = $("walletBalance");
+
+      if (oldBalance) {
+        oldBalance.textContent = money(available);
+      }
+
+      const dashboardBalance = $("sfDashWalletValue");
+
+      if (dashboardBalance) {
+        dashboardBalance.textContent = money(available);
+      }
+
+      if ($("walletReserved")) {
+        $("walletReserved").textContent = "";
+      }
+
+    } catch (error) {
+      console.error("[SHOPY FONT] Wallet render:", error);
+      notify("Unable to load your wallet. Please refresh.");
+    } finally {
+      loading = false;
+    }
   };
 
   /* =====================================================
-     CONNECT WALLET TO DASHBOARD LOADING
+     LOW BALANCE POPUP
   ===================================================== */
 
-  if (!SF.wallet.dashboardWrapperInstalled) {
-    const previousLoadDashboard = SF.loadDashboard;
+  function showLowBalancePopup(balance, minimum, currency) {
+    $("sfLowBalanceModal")?.remove();
 
-    SF.loadDashboard = async function (...args) {
-      const result =
-        typeof previousLoadDashboard === "function"
-          ? await previousLoadDashboard.apply(this, args)
-          : undefined;
+    const modal = document.createElement("div");
+    modal.id = "sfLowBalanceModal";
 
-      SF.wallet.addStyles();
-      SF.wallet.mount();
+    modal.innerHTML = `
+      <div class="sf-low-backdrop"></div>
 
-      if (
-        SF.profile?.role === "member" &&
-        SF.profile?.account_status === "approved"
-      ) {
-        await SF.wallet.render();
-      }
+      <section class="sf-low-dialog"
+        role="alertdialog"
+        aria-modal="true">
 
-      return result;
+        <div class="sf-low-icon">!</div>
+
+        <h3>Not enough funds</h3>
+
+        <p>Your available wallet balance is below the minimum withdrawal amount.</p>
+
+        <div class="sf-low-values">
+          <div>
+            <span>Available balance</span>
+            <strong>${escape(balance)}</strong>
+          </div>
+          <div>
+            <span>Minimum withdrawal</span>
+            <strong>${escape(minimum)} ${escape(currency)}</strong>
+          </div>
+        </div>
+
+        <button type="button" class="sf-low-close">
+          Okay
+        </button>
+      </section>
+    `;
+
+    if (!$("sfLowBalanceStyles")) {
+      const style = document.createElement("style");
+      style.id = "sfLowBalanceStyles";
+
+      style.textContent = `
+        #sfLowBalanceModal {
+          position:fixed;
+          inset:0;
+          z-index:1000002;
+          display:grid;
+          place-items:center;
+          padding:18px;
+          box-sizing:border-box;
+        }
+
+        #sfLowBalanceModal .sf-low-backdrop {
+          position:absolute;
+          inset:0;
+          background:rgba(9,22,39,.68);
+          backdrop-filter:blur(4px);
+        }
+
+        #sfLowBalanceModal .sf-low-dialog {
+          position:relative;
+          width:100%;
+          max-width:350px;
+          padding:22px 18px;
+          border-radius:18px;
+          background:#fff;
+          box-shadow:0 20px 65px rgba(0,0,0,.25);
+          text-align:center;
+          font-family:Arial,sans-serif;
+        }
+
+        #sfLowBalanceModal .sf-low-icon {
+          width:40px;
+          height:40px;
+          margin:0 auto 10px;
+          display:grid;
+          place-items:center;
+          border-radius:50%;
+          background:#fff4e5;
+          color:#bd6b12;
+          font-size:23px;
+          font-weight:900;
+        }
+
+        #sfLowBalanceModal h3 {
+          margin:0 0 7px;
+          color:#172d43;
+          font-size:18px;
+        }
+
+        #sfLowBalanceModal p {
+          margin:0 0 14px;
+          color:#718096;
+          font-size:12px;
+          line-height:1.5;
+        }
+
+        #sfLowBalanceModal .sf-low-values {
+          padding:11px;
+          border:1px solid #e8eee9;
+          border-radius:11px;
+          background:#f8fbf9;
+          text-align:left;
+        }
+
+        #sfLowBalanceModal .sf-low-values div {
+          display:flex;
+          justify-content:space-between;
+          gap:10px;
+          padding:5px 0;
+        }
+
+        #sfLowBalanceModal .sf-low-values span {
+          color:#7b8b80;
+          font-size:10px;
+        }
+
+        #sfLowBalanceModal .sf-low-values strong {
+          color:#176b42;
+          font-size:11px;
+          text-align:right;
+        }
+
+        #sfLowBalanceModal .sf-low-close {
+          width:100%;
+          min-height:42px;
+          margin-top:13px;
+          border:0;
+          border-radius:10px;
+          background:#087b50;
+          color:#fff;
+          font-size:12px;
+          font-weight:850;
+        }
+      `;
+
+      document.head.appendChild(style);
+    }
+
+    document.body.appendChild(modal);
+
+    const close = () => modal.remove();
+
+    modal.querySelector(".sf-low-close")
+      .addEventListener("click", close);
+
+    modal.querySelector(".sf-low-backdrop")
+      .addEventListener("click", close);
+  }
+
+  /* =====================================================
+     WITHDRAWAL ELIGIBILITY
+     Uses the existing platform_settings exchange rates.
+  ===================================================== */
+
+  async function checkWithdrawalEligibility() {
+    const db = SF.getClient();
+    const userId = SF.currentUser?.id;
+
+    if (!userId) {
+      throw new Error("Please sign in again.");
+    }
+
+    const [walletResult, profileResult] = await Promise.all([
+      db.from("sf_usd_wallets")
+        .select("available_usd")
+        .eq("user_id", userId)
+        .maybeSingle(),
+
+      db.from("profiles")
+        .select("country")
+        .eq("id", userId)
+        .single()
+    ]);
+
+    if (walletResult.error) throw walletResult.error;
+    if (profileResult.error) throw profileResult.error;
+
+    const balance = Number(
+      walletResult.data?.available_usd || 0
+    );
+
+    const country = String(
+      profileResult.data?.country ||
+      SF.profile?.country ||
+      ""
+    ).trim().toLowerCase();
+
+    const currencyMap = {
+      kenya:"KES",
+      nigeria:"NGN",
+      ghana:"GHS",
+      uganda:"UGX",
+      tanzania:"TZS",
+      morocco:"MAD",
+      lesotho:"ZAR",
+      "south africa":"ZAR"
     };
 
-    SF.wallet.dashboardWrapperInstalled = true;
+    const currency = currencyMap[country] || "USD";
+
+    const rateKeys = {
+      KES:"sf_usd_to_kes_rate",
+      NGN:"sf_usd_to_ngn_rate",
+      GHS:"sf_usd_to_ghs_rate",
+      UGX:"sf_usd_to_ugx_rate",
+      TZS:"sf_usd_to_tzs_rate",
+      MAD:"sf_usd_to_mad_rate",
+      ZAR:"sf_usd_to_zar_rate"
+    };
+
+    let rate = 1;
+
+    if (currency !== "USD") {
+      const { data, error } = await db
+        .from("platform_settings")
+        .select("setting_key,setting_value")
+        .eq("setting_key", rateKeys[currency])
+        .maybeSingle();
+
+      if (error) throw error;
+
+      const raw = data?.setting_value;
+      rate = Number(
+        typeof raw === "string"
+          ? raw.replace(/^"|"$/g, "")
+          : raw
+      );
+
+      if (!Number.isFinite(rate) || rate <= 0) {
+        throw new Error(
+          "The currency exchange rate is unavailable."
+        );
+      }
+    }
+
+    const minimumUsd = currency === "KES"
+      ? Math.max(750 / rate, 5)
+      : 5;
+
+    if (balance + 0.000001 < minimumUsd) {
+      const minimumLocal = minimumUsd * rate;
+
+      const formattedMinimum = currency === "USD"
+        ? "$" + minimumLocal.toFixed(2)
+        : minimumLocal.toLocaleString("en", {
+            maximumFractionDigits:2
+          });
+
+      const formattedBalance = currency === "USD"
+        ? money(balance)
+        : (balance * rate).toLocaleString("en", {
+            maximumFractionDigits:2
+          }) + " " + currency;
+
+      showLowBalancePopup(
+        formattedBalance,
+        formattedMinimum,
+        currency
+      );
+
+      return false;
+    }
+
+    return true;
   }
 
   /* =====================================================
-     INITIAL PAGE SETUP
+     WITHDRAWAL MODAL
   ===================================================== */
 
-  const initializeWallet = () => {
-    SF.wallet.addStyles();
-    SF.wallet.mount();
-    SF.wallet.bindButtons();
-  };
+  SF.wallet.openWithdrawal = async () => {
+    if (withdrawalOpening) return;
 
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      initializeWallet,
-      { once:true }
-    );
-  } else {
-    initializeWallet();
-  }
+    if (isCommunity()) {
+      notify("Withdrawals are not available for Community accounts.");
+      return;
+    }
 
-  /* =====================================================
-     PUBLIC WALLET REFRESH
-  ===================================================== */
+    if ($("sfWithdrawalModal")) return;
 
-  SF.wallet.refresh = async () => {
-    SF.wallet.addStyles();
-    SF.wallet.mount();
-    SF.wallet.bindButtons();
+    withdrawalOpening = true;
 
-    return SF.wallet.render();
-  };
+    try {
+      const eligible = await checkWithdrawalEligibility();
 
-})();
+      if (!eligible) return;
 
+      const section = $("withdrawalSection");
+
+      if (!section) {
+        notify("Withdrawal form is unavailable. Please refresh.");
+        return;
+      }
+
+      originalParent = section.parentNode;
+      originalNext = section.nextSibling;
+
+      const modal = document.createElement("div");
+      modal.id = "sfWithdrawalModal";
+
+      modal.innerHTML = `
+        <div class="sf-withdraw-backdrop"
+             data-close-withdrawal></div>
+
+        <div class="sf-withdraw-dialog"
+             role="dialog"
+             aria-modal="true">
+
+          <div class="sf-withdraw-heading">
+            <strong>Withdraw Funds</strong>
+            <button type="button"
+              class="sf-withdraw-close"
+              data-close-withdrawal>×</button>
+          </div>
+
+          <div class="sf-withdraw-content"></div>
+        </div>
+      `;
+
+      if (!$("sfWithdrawalModalStyles")) {
+        const style = document.createElement("style");
+        style.id = "sfWithdrawalModalStyles";
+
+        style.textContent = `
+          #sfWithdrawalModal {
+            position:fixed;
+            inset:0;
+            z-index:1000000;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:14px;
+            box-sizing:border-box;
+          }
+
+          #sfWithdrawalModal .sf-withdraw-backdrop {
+            position:absolute;
+            inset:0;
+            background:rgba(8,18,35,.72);
+            backdrop-filter:blur(4px);
+          }
+
+          #sfWithdrawalModal .sf-withdraw-dialog {
+            position:relative;
+            z-index:1;
+            width:100%;
+            max-width:480px;
+            max-height:88vh;
+            overflow-y:auto;
+            background:#fff;
+            border-radius:18px;
+            padding:17px;
+            box-sizing:border-box;
+            box-shadow:0 20px 65px rgba(0,0,0,.25);
+          }
+
+          #sfWithdrawalModal .sf-withdraw-heading {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:14px;
+            color:#172d43;
+            font-size:17px;
+          }
+
+          #sfWithdrawalModal .sf-withdraw-close {
+            width:35px;
+            height:35px;
+            border:0;
+            border-radius:50%;
+            background:#f1f5f9;
+            color:#172d43;
+            font-size:24px;
+          }
+
+          #sfWithdrawalModal #withdrawalSection {
+            display:block!important;
+            margin:0;
+            padding:0;
+            border:0;
+            background:transparent;
+          }
+
+          body.sf-withdraw-modal-open {
+            overflow:hidden;
+          }
+        `;
+
+        document.head.appendChild(style);
+      }
+
+      document.body.appendChild(modal);
+
+      modal.querySelector(".sf-withdraw-content")
+        .appendChild(section);
+
+      section.hidden = false;
+      section.style.display = "block";
+
+      document.body.classList.add("sf-withdraw-modal-open");
+
+      modal.addEventListener("click", event => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("[data-close-withdrawal]")
+        ) {
+          SF.wallet.closeWithdrawal();
+        }
+      });
+
+      SF.wallet._escapeHandler = event => {
+        if (event.key === "Escape") {
+          SF.wallet.closeWithdrawal();
+        }
+      };
+
+      document.addEventListener(
+        "keydown",
+        SF.wallet._escapeHandler
+      );
+
+    } catch (error) {
+      console.error("[SHOPY FONT] Withdrawal check:", error);
+      notify(error.message || "Unable to verify your balance.");
+    } finally {
+      withdrawalOpening = false;
+    
