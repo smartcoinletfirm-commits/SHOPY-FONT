@@ -372,22 +372,27 @@
   }
 
   function getMembershipLevel() {
-    const profile = SF.profile || {};
-    const level =
-      profile.membership_level ??
-      profile.membershipLevel ??
-      profile.level ??
-      1;
+  // Community Building is separate from standard levels.
+  if (isCommunityMember()) {
+    return "CB";
+  }
 
-    const value = String(level).trim();
+  const profile = SF.profile || {};
+  const level =
+    profile.membership_level ??
+    profile.membershipLevel ??
+    profile.level ??
+    1;
 
-    if (/^\d+$/.test(value)) {
-      return `Level ${value}`;
-    }
+  const value = String(level).trim();
 
-    return value.toLowerCase().startsWith("level")
-      ? value
-      : `Level ${value}`;
+  if (/^\d+$/.test(value)) {
+    return `Level ${value}`;
+  }
+
+  return value.toLowerCase().startsWith("level")
+    ? value
+    : `Level ${value}`;
   }
 
   function getReferralLink() {
