@@ -1,7 +1,8 @@
+
 /* =====================================================
    SHOPY FONT — AUTHENTICATION SYSTEM
    Login, Registration, Sessions, Referrals & Logout
-   CORRECTED REFERRAL CAPTURE AND REGISTRATION
+   COUNTY CAPTURE ENABLED
 ===================================================== */
 
 (() => {
@@ -160,6 +161,7 @@
     const confirmPassword = String(fd.get("confirm_password") || "");
     const phone = String(fd.get("phone") || "").trim();
     const country = String(fd.get("country") || "").trim();
+    const county = String(fd.get("county") || "").trim();
     const heardAbout = String(fd.get("heard_about") || "").trim();
 
     if (
@@ -171,6 +173,16 @@
       !country
     ) {
       throw new Error("Please complete all required registration fields.");
+    }
+
+    // Kenyan members must select one of the 47 counties.
+    if (country === "Kenya" && !county) {
+      throw new Error("Please select your county.");
+    }
+
+    // Counties are only collected for Kenyan registrations.
+    if (country !== "Kenya" && county) {
+      throw new Error("County selection is only available for Kenya.");
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -203,6 +215,7 @@
           full_name: fullName,
           phone,
           country,
+          county: country === "Kenya" ? county : null,
           heard_about: heardAbout,
           referral_code: referralCode || null
         }
@@ -227,7 +240,6 @@
     if (!data.session) {
       throw new Error(
         "Your account was created, but email confirmation is required. Check your email before signing in. Do not register again with the same email."
-
       );
     }
 
