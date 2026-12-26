@@ -38,6 +38,17 @@ SF.UN_COUNTRIES = [
   "Yemen","Zambia","Zimbabwe"
 ];
 
+SF.KE_COUNTIES = [
+  "Baringo","Bomet","Bungoma","Busia","Elgeyo-Marakwet","Embu",
+  "Garissa","Homa Bay","Isiolo","Kajiado","Kakamega","Kericho",
+  "Kiambu","Kilifi","Kirinyaga","Kisii","Kisumu","Kitui",
+  "Kwale","Laikipia","Lamu","Machakos","Makueni","Mandera",
+  "Marsabit","Meru","Migori","Mombasa","Murang'a","Nairobi",
+  "Nakuru","Nandi","Narok","Nyamira","Nyandarua","Nyeri",
+  "Samburu","Siaya","Taita-Taveta","Tana River","Tharaka-Nithi",
+  "Trans Nzoia","Turkana","Uasin Gishu","Vihiga","Wajir","West Pokot"
+];
+
 SF.populateCountrySelects = () => {
   const selectIds = ["activationCountry"];
   const registrationSelect = document.querySelector(
@@ -77,4 +88,49 @@ SF.populateCountrySelects = () => {
   });
 };
 
-document.addEventListener("DOMContentLoaded", SF.populateCountrySelects);
+SF.setupRegistrationCounty = () => {
+  const form = document.getElementById("registerForm");
+  if (!form || form.dataset.countyReady === "true") return;
+
+  const countrySelect = form.querySelector('select[name="country"]');
+  const countyField = document.getElementById("registerCountyField");
+  const countySelect = document.getElementById("registerCounty");
+
+  if (!countrySelect || !countyField || !countySelect) return;
+
+  countySelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select your county";
+  countySelect.appendChild(placeholder);
+
+  SF.KE_COUNTIES.forEach(county => {
+    const option = document.createElement("option");
+    option.value = county;
+    option.textContent = county;
+    countySelect.appendChild(option);
+  });
+
+  const updateCountyVisibility = () => {
+    const isKenya = countrySelect.value === "Kenya";
+
+    countyField.hidden = !isKenya;
+    countySelect.disabled = !isKenya;
+    countySelect.required = isKenya;
+
+    if (!isKenya) {
+      countySelect.value = "";
+    }
+  };
+
+  countrySelect.addEventListener("change", updateCountyVisibility);
+
+  updateCountyVisibility();
+  form.dataset.countyReady = "true";
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  SF.populateCountrySelects();
+  SF.setupRegistrationCounty();
+});
