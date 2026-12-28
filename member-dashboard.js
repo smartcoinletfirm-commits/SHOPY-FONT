@@ -519,9 +519,16 @@
   }
 
   function isApprovedMember() {
-    return String(SF.profile?.account_status || "")
-      .trim()
-      .toLowerCase() === "approved";
+  const profile = SF.profile || {};
+
+  const status = String(
+    profile.account_status ||
+    profile.profile_status ||
+    profile.approval_status ||
+    ""
+  ).trim().toLowerCase();
+
+  return status === "approved";
   }
 
   function isCommunityMember() {
