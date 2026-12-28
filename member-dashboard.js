@@ -655,70 +655,68 @@
 
     const services = [
       {
-        title:"HOT UPDATE",
-        description:"Important membership announcement",
-        image:"",
-        action:'data-sf-action="hot-update"',
-        featured:true,
-        hotUpdate:true
+        title: "HOT UPDATE",
+        description: "Important 2027 membership announcement",
+        special: "!",
+        action: "hot-update",
+        featured: true
       },
       {
-        title:"2027 NEW FLOW",
-        description:"Explore the new 2027 programme",
-        image:"",
-        action:'data-sf-action="2027-flow"',
-        newFlow:true
+        title: "2027 NEW FLOW",
+        description: "Explore the new 2027 programme",
+        special: "27",
+        action: "2027-flow",
+        newFlow: true
       },
       {
-        title:"Marketing Push",
-        description:"Promote opportunities",
-        image:"https://images.unsplash.com/photo-1556761175-b413da4baf72?w=500&auto=format&fit=crop",
-        view:'data-sf-view="opportunities"'
+        title: "Marketing Push",
+        description: "Promote opportunities",
+        image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=500&auto=format&fit=crop",
+        view: "opportunities"
       },
       {
-        title:"Tasks Centre",
-        description:"Explore available tasks",
-        image:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&auto=format&fit=crop",
-        action:'data-sf-action="tasks"'
+        title: "Tasks Centre",
+        description: "Explore available tasks",
+        image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=500&auto=format&fit=crop",
+        action: "tasks"
       },
       {
-        title:"Marketplace",
-        description:"Explore products",
-        image:"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=500&auto=format&fit=crop",
-        view:'data-sf-view="marketplace"'
+        title: "Marketplace",
+        description: "Explore products",
+        image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=500&auto=format&fit=crop",
+        view: "marketplace"
       },
       {
-        title:"ScholarBridge",
-        description:"Academic workspace",
-        image:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=500&auto=format&fit=crop",
-        view:'data-sf-view="scholarbridge"'
+        title: "ScholarBridge",
+        description: "Academic workspace",
+        image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=500&auto=format&fit=crop",
+        view: "scholarbridge"
       },
       {
-        title:"Referral Centre",
-        description:"Manage your referrals",
-        image:"https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&auto=format&fit=crop",
-        view:'data-sf-view="referrals"'
+        title: "Referral Centre",
+        description: "Manage your referrals",
+        image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&auto=format&fit=crop",
+        view: "referrals"
       }
     ];
 
-    const serviceCards = services.map(service => `
+    const cards = services.map(service => `
       <button type="button"
         class="sf-dashboard-action
           ${service.featured ? "featured" : ""}
-          ${service.hotUpdate ? "sf-hot-update-launcher" : ""}
-          ${service.newFlow ? "sf-new-flow-launcher" : ""}"
-        ${service.action || service.view || ""}>
+          ${service.newFlow ? "sf-new-flow-launcher" : ""}
+          ${service.action === "hot-update" ? "sf-hot-update-launcher" : ""}"
+        ${service.action ? `data-sf-action="${service.action}"` : ""}
+        ${service.view ? `data-sf-view="${service.view}"` : ""}>
 
         ${
-          service.hotUpdate
-            ? '<span class="sf-special-icon">!</span>'
-            : service.newFlow
-              ? '<span class="sf-special-icon">27</span>'
-              : '<span class="sf-service-image"><img src="' +
-                service.image +
-                '" alt="' +
-                escapeHTML(service.title) +
-                '" loading="lazy"></span>'
+          service.special
+            ? `<span class="sf-special-icon">${service.special}</span>`
+            : `<span class="sf-service-image">
+                <img src="${service.image}"
+                  alt="${escapeHTML(service.title)}"
+                  loading="lazy">
+              </span>`
         }
 
         <span class="sf-dashboard-copy">
@@ -738,18 +736,17 @@
             <div class="sf-brand-label">
               TRACK YOUR PROGRESS IN A SINGLE VIEW
             </div>
-
             <h2>Welcome, ${name}</h2>
             <p>Your opportunities, growth and progress.</p>
           </div>
-
           <div class="sf-level">${level}</div>
         </header>
 
         <h3 class="sf-section-heading">Your services</h3>
 
         <div class="sf-dashboard-grid">
-          ${serviceCards}
+
+          ${cards}
 
           <button type="button"
             class="sf-dashboard-action upgrade"
@@ -764,46 +761,95 @@
 
             <span class="sf-arrow">›</span>
           </button>
+
         </div>
 
-        <!-- HOT UPDATE CONTENT -->
+        <section class="sf-referral">
+
+          <h3>Your referral link</h3>
+          <p>Share your link and invite others to join SHOPY FONT.</p>
+
+          <input
+            class="sf-referral-link"
+            id="sfDashboardReferralLink"
+            type="text"
+            readonly
+            value="${referralLink}"
+            aria-label="Your referral link">
+
+          <div class="sf-referral-actions">
+
+            <button type="button"
+              class="secondary"
+              data-sf-action="copy">
+              Copy link
+            </button>
+
+            <button type="button"
+              data-sf-action="share">
+              Share link
+            </button>
+
+          </div>
+
+          <div class="sf-referral-stats">
+
+            <article>
+              <span>Total sign-ups</span>
+              <strong id="sfDashRefTotal">—</strong>
+            </article>
+
+            <article>
+              <span>Eligible / rewarded</span>
+              <strong id="sfDashRefConfirmed">—</strong>
+            </article>
+
+            <article>
+              <span>Pending</span>
+              <strong id="sfDashRefPending">—</strong>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- HOT UPDATE POPUP -->
 
         <section class="sf-update-overlay"
           id="sfHotUpdateModal"
           hidden
           role="dialog"
-          aria-modal="true"
-          aria-labelledby="sfHotUpdateHeading">
+          aria-modal="true">
 
           <div class="sf-update-panel">
 
             <div class="sf-update-top">
+
               <div>
                 <div class="sf-update-kicker">
                   SHOPY FONT · 2027 NEW
                 </div>
 
-                <h2 id="sfHotUpdateHeading">
-                  HOT UPDATE: Membership pathway
-                </h2>
+                <h2>Important Membership Update</h2>
               </div>
 
               <button type="button"
                 class="sf-update-close"
-                data-sf-action="close-hot-update"
-                aria-label="Close update">×</button>
+                data-sf-action="close-hot-update">
+                ×
+              </button>
+
             </div>
 
             <p>
-              Hello, <strong>${name}</strong>. During the festive season,
-              many schools, colleges and institutions reduce or pause
-              activity. This can mean fewer academic tasks. We are using
-              this period to help members build consistency, trust,
-              platform experience and writing skills.
+              Hello, <strong>${name}</strong>!
+              During the festive season, many schools and institutions
+              reduce or pause activity. This can result in fewer
+              academic tasks. We are using this period to build
+              consistency, trust, platform experience and writing skills.
             </p>
 
             <p>
-              <strong>Your pathway:</strong>
+              <strong>Your development pathway:</strong>
               CB → Level 1 → Level 2 → Level 3 → Level 4.
             </p>
 
@@ -820,123 +866,457 @@
               </article>
 
               <article class="sf-level-card">
-    <div class="sf-guide-icon">1</div>
-    <strong>Level 1 · Platform Interaction</strong>
-    <p>
-        Learn how SHOPY FONT works, interact with the platform,
-        explore available opportunities and participate in eligible
-        mini-tasks. Build a consistent activity record.
-    </p>
-</article>
+                <div class="sf-guide-icon">1</div>
+                <strong>Level 1 · Platform Interaction</strong>
+                <p>
+                  Learn how SHOPY FONT works, interact with the platform,
+                  explore opportunities and participate in eligible
+                  mini-tasks.
+                </p>
+              </article>
 
-<article class="sf-level-card">
-    <div class="sf-guide-icon">2</div>
-    <strong>Level 2 · Trust Development</strong>
-    <p>
-        Develop consistency, discipline, reliability and commitment.
-        Continue participating in eligible mini-tasks and begin
-        developing your academic writing skills.
-    </p>
-</article>
+              <article class="sf-level-card">
+                <div class="sf-guide-icon">2</div>
+                <strong>Level 2 · Trust Development</strong>
+                <p>
+                  Develop consistency, discipline, reliability and
+                  commitment. Continue eligible mini-tasks and develop
+                  academic writing skills.
+                </p>
+              </article>
 
-<article class="sf-level-card">
-    <div class="sf-guide-icon">3</div>
-    <strong>Level 3 · Beginner Academic Writing</strong>
-    <p>
-        Develop your writing skills and become eligible for simpler
-        academic writing opportunities, including homework-related
-        tasks, depending on availability and task requirements.
-    </p>
-</article>
+              <article class="sf-level-card">
+                <div class="sf-guide-icon">3</div>
+                <strong>Level 3 · Beginner Academic Writing</strong>
+                <p>
+                  Develop writing skills and become eligible for
+                  simpler academic opportunities, including homework,
+                  subject to availability and requirements.
+                </p>
+              </article>
 
-<article class="sf-level-card">
-    <div class="sf-guide-icon">4</div>
-    <strong>Level 4 · Advanced Academic Writing</strong>
-    <p>
-        Progress towards more demanding academic writing opportunities,
-        including research-related assignments and reports, subject
-        to your skills, quality standards and task availability.
-    </p>
-</article>
+              <article class="sf-level-card">
+                <div class="sf-guide-icon">4</div>
+                <strong>Level 4 · Advanced Academic Writing</strong>
+                <p>
+                  Progress towards more demanding opportunities,
+                  including research-related assignments and reports,
+                  subject to skills, quality and availability.
+                </p>
+              </article>
 
-</div>
+            </div>
 
-<div class="sf-guide-note">
-    <strong>Important:</strong>
-    Membership levels represent development and eligibility.
-    They do not guarantee tasks, earnings or automatic promotion.
-    Opportunities depend on availability, performance and platform
-    requirements.
-</div>
+            <div class="sf-update-note">
+              <strong>Important:</strong>
+              Levels represent development and eligibility.
+              They do not guarantee tasks, earnings or automatic promotion.
+            </div>
 
-<div class="sf-guide-footer">
-    <strong>BUILD TRUST · DEVELOP YOUR SKILLS · REMAIN CONSISTENT</strong>
-    <p>SHOPY FONT: Growing Together Into 2027.</p>
-</div>
-
-</div>
-</div>
-`;
-
-    const closeButton = document.getElementById("sfCloseHotUpdate");
-    const modal = document.getElementById("sfHotUpdateModal");
-
-    if (closeButton && modal) {
-        closeButton.addEventListener("click", () => {
-            modal.remove();
-        });
-    }
-
-    if (modal) {
-        modal.addEventListener("click", (event) => {
-            if (event.target === modal) {
-                modal.remove();
-            }
-        });
-    }
-}
-
-/* =========================================
-   2027 NEW FLOW BUTTON
-========================================= */
-
-function show2027NewFlow() {
-    const message = `
-        <div class="sf-new-flow-message">
-            <h2>2027 NEW FLOW</h2>
             <p>
-                A new 30-day SHOPY FONT growth campaign is being prepared.
+              <strong>
+                BUILD TRUST · DEVELOP YOUR SKILLS · REMAIN CONSISTENT
+              </strong>
             </p>
-            <p>
-                Campaign countdown, member rewards and participation
-                progress will appear here once the campaign is activated
-                by the administrator.
-            </p>
-        </div>
+
+            <p>SHOPY FONT: Growing Together Into 2027.</p>
+
+          </div>
+        </section>
+
+      </section>
     `;
+  }
 
-    if (typeof showToast === "function") {
-        showToast("2027 NEW FLOW will be configured in the next step.");
-    } else {
-        alert("2027 NEW FLOW will be configured in the next step.");
+  /* =========================================
+     DASHBOARD STYLES
+  ========================================= */
+
+  function addDashboardStyles() {
+    if ($("sfMemberDashboardStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "sfMemberDashboardStyles";
+    style.textContent = styles;
+
+    document.head.appendChild(style);
+  }
+
+  /* =========================================
+     REFERRAL ACTIONS
+  ========================================= */
+
+  async function copyReferralLink() {
+    const input = $("sfDashboardReferralLink");
+    const link = input?.value?.trim();
+
+    if (!link) {
+      throw new Error("Your referral link is not available yet.");
     }
-}
 
-/* =========================================
-   DASHBOARD INITIALIZATION
-========================================= */
+    if (typeof SF.copyReferralLink === "function") {
+      await SF.copyReferralLink();
+      return;
+    }
 
-function startDashboard() {
-    buildDashboardHTML();
-    addDashboardStyles();
-    bindDashboardEvents();
-    renderMemberDashboard();
-}
+    if (!navigator.clipboard?.writeText) {
+      input.focus();
+      input.select();
+      throw new Error("Select and copy your referral link manually.");
+    }
 
-/* =========================================
-   START DASHBOARD
-========================================= */
+    await navigator.clipboard.writeText(link);
+    notify("Referral link copied successfully.", "success");
+  }
 
-document.addEventListener("DOMContentLoaded", function () {
-    startDashboard();
-});
+  async function shareReferralLink() {
+    const link = $("sfDashboardReferralLink")?.value?.trim();
+
+    if (!link) {
+      throw new Error("Your referral link is not available yet.");
+    }
+
+    if (typeof SF.shareReferralLink === "function") {
+      await SF.shareReferralLink();
+      return;
+    }
+
+    if (navigator.share) {
+      await navigator.share({
+        title: "Join SHOPY FONT",
+        text: "Join me on SHOPY FONT.",
+        url: link
+      });
+      return;
+    }
+
+    await copyReferralLink();
+  }
+
+  /* =========================================
+     TASKS AND MEMBERSHIP
+  ========================================= */
+
+  async function openTasks() {
+    if (SF.tasks && typeof SF.tasks.open === "function") {
+      await SF.tasks.open();
+      return;
+    }
+
+    const tasks = $("sfTasksSection") ||
+      $("tasksSection") ||
+      document.querySelector("[data-sf-tasks]");
+
+    if (tasks) {
+      tasks.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+      return;
+    }
+
+    throw new Error("Tasks Centre is currently unavailable.");
+  }
+
+  async function openUpgrade() {
+    if (typeof SF.openMembershipUpgradeWorkspace === "function") {
+      await SF.openMembershipUpgradeWorkspace();
+      return;
+    }
+
+    if (SF.wallet && typeof SF.wallet.openUpgrade === "function") {
+      await SF.wallet.openUpgrade();
+      return;
+    }
+
+    if (typeof SF.openUpgrade === "function") {
+      await SF.openUpgrade();
+      return;
+    }
+
+    const card = $("sfMembershipUpgradeCard");
+
+    if (card) {
+      card.click();
+      return;
+    }
+
+    throw new Error("Membership upgrade is currently unavailable.");
+  }
+
+  async function openWallet() {
+    if (!SF.wallet || typeof SF.wallet.mount !== "function") {
+      throw new Error("Wallet is currently unavailable.");
+    }
+
+    SF.wallet.mount();
+
+    if (typeof SF.wallet.render === "function") {
+      await SF.wallet.render();
+    }
+
+    const panel = $("sfWalletPanel");
+
+    if (panel) {
+      panel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  }
+
+  async function openWithdrawals() {
+    if (isCommunityMember()) {
+      throw new Error(
+        "Withdrawals are not available for Community accounts."
+      );
+    }
+
+    if (!SF.wallet ||
+        typeof SF.wallet.openWithdrawal !== "function") {
+      throw new Error("Withdrawal popup is currently unavailable.");
+    }
+
+    if (typeof SF.wallet.mount === "function") {
+      SF.wallet.mount();
+    }
+
+    if (typeof SF.wallet.render === "function") {
+      await SF.wallet.render();
+    }
+
+    SF.wallet.openWithdrawal();
+  }
+
+  /* =========================================
+     BUTTON ACTIONS
+  ========================================= */
+
+  async function handleDashboardAction(action) {
+
+    switch (action) {
+
+      case "hot-update": {
+        const modal = $("sfHotUpdateModal");
+        if (modal) modal.hidden = false;
+        return;
+      }
+
+      case "close-hot-update": {
+        const modal = $("sfHotUpdateModal");
+        if (modal) modal.hidden = true;
+        return;
+      }
+
+      case "2027-flow":
+        notify(
+          "2027 NEW FLOW campaign will be configured in the next step."
+        );
+        return;
+
+      case "tasks":
+        await openTasks();
+        return;
+
+      case "upgrade":
+        await openUpgrade();
+        return;
+
+      case "copy":
+        await copyReferralLink();
+        return;
+
+      case "share":
+        await shareReferralLink();
+        return;
+
+      case "wallet":
+        await openWallet();
+        return;
+
+      case "withdraw":
+        await openWithdrawals();
+        return;
+
+      default:
+        throw new Error("Unknown dashboard action.");
+    }
+  }
+
+  /* =========================================
+     DASHBOARD EVENTS
+  ========================================= */
+
+  function bindDashboardEvents() {
+
+    if (document.documentElement.dataset.sfMemberEvents === "true") {
+      return;
+    }
+
+    document.documentElement.dataset.sfMemberEvents = "true";
+
+    document.addEventListener("click", async event => {
+
+      const button = event.target.closest(
+        "#sfMemberOverview button"
+      );
+
+      if (!button || button.disabled) return;
+
+      const view = button.dataset.sfView;
+      const action = button.dataset.sfAction;
+
+      if (!view && !action) return;
+
+      event.preventDefault();
+
+      button.disabled = true;
+
+      try {
+
+        if (view) {
+
+          if (typeof SF.navigate === "function") {
+            await SF.navigate(view);
+          } else {
+            document.dispatchEvent(
+              new CustomEvent("sf:navigate", {
+                detail: { view }
+              })
+            );
+          }
+
+          return;
+        }
+
+        await handleDashboardAction(action);
+
+      } catch (error) {
+
+        console.error("[SHOPY FONT] Dashboard action:", error);
+
+        notify(
+          error.message || "Unable to complete this action."
+        );
+
+      } finally {
+
+        button.disabled = false;
+
+      }
+
+    });
+
+    document.addEventListener("click", event => {
+
+      const modal = $("sfHotUpdateModal");
+
+      if (modal && event.target === modal) {
+        modal.hidden = true;
+      }
+
+    });
+
+  }
+
+  /* =========================================
+     RENDER MEMBER DASHBOARD
+  ========================================= */
+
+  async function renderMemberDashboard() {
+
+    if (rendering || !isApprovedMember()) return;
+
+    const root = $("approvedDashboard");
+
+    if (!root) return;
+
+    rendering = true;
+
+    try {
+
+      hideActivationForApprovedMember();
+
+      root.innerHTML = buildDashboardHTML();
+
+      addDashboardStyles();
+
+      bindDashboardEvents();
+
+      // Preserve and mount the existing wallet.
+      if (SF.wallet) {
+
+        if (typeof SF.wallet.addStyles === "function") {
+          SF.wallet.addStyles();
+        }
+
+        if (typeof SF.wallet.mount === "function") {
+
+          const walletPanel = SF.wallet.mount();
+
+          if (walletPanel &&
+              walletPanel.parentElement !== root) {
+
+            root.insertBefore(
+              walletPanel,
+              root.firstChild
+            );
+
+          }
+
+        }
+
+        if (typeof SF.wallet.render === "function") {
+          await SF.wallet.render();
+        }
+
+      }
+
+      await loadReferralNumbers();
+
+    } catch (error) {
+
+      console.error(
+        "[SHOPY FONT] Dashboard render:",
+        error
+      );
+
+    } finally {
+
+      rendering = false;
+
+    }
+
+  }
+
+  /* =========================================
+     START DASHBOARD
+  ========================================= */
+
+  function startDashboard() {
+
+    if (started) return;
+
+    started = true;
+
+    const refresh = () => {
+
+      if (isApprovedMember()) {
+        renderMemberDashboard();
+      }
+
+    };
+
+    document.addEventListener("sf:profile-ready", refresh);
+    document.addEventListener("sf:auth-ready", refresh);
+    document.addEventListener("sf:dashboard-ready", refresh);
+
+    if (SF.profile) {
+      refresh();
+    }
+
+  }
+
+  startDashboard();
+
+})(window);
