@@ -820,7 +820,123 @@
               </article>
 
               <article class="sf-level-card">
-                <div class="sf-guide-icon">1</div>
-                <strong>Level 1 · Platform Interaction</strong>
-                <p>
-              
+    <div class="sf-guide-icon">1</div>
+    <strong>Level 1 · Platform Interaction</strong>
+    <p>
+        Learn how SHOPY FONT works, interact with the platform,
+        explore available opportunities and participate in eligible
+        mini-tasks. Build a consistent activity record.
+    </p>
+</article>
+
+<article class="sf-level-card">
+    <div class="sf-guide-icon">2</div>
+    <strong>Level 2 · Trust Development</strong>
+    <p>
+        Develop consistency, discipline, reliability and commitment.
+        Continue participating in eligible mini-tasks and begin
+        developing your academic writing skills.
+    </p>
+</article>
+
+<article class="sf-level-card">
+    <div class="sf-guide-icon">3</div>
+    <strong>Level 3 · Beginner Academic Writing</strong>
+    <p>
+        Develop your writing skills and become eligible for simpler
+        academic writing opportunities, including homework-related
+        tasks, depending on availability and task requirements.
+    </p>
+</article>
+
+<article class="sf-level-card">
+    <div class="sf-guide-icon">4</div>
+    <strong>Level 4 · Advanced Academic Writing</strong>
+    <p>
+        Progress towards more demanding academic writing opportunities,
+        including research-related assignments and reports, subject
+        to your skills, quality standards and task availability.
+    </p>
+</article>
+
+</div>
+
+<div class="sf-guide-note">
+    <strong>Important:</strong>
+    Membership levels represent development and eligibility.
+    They do not guarantee tasks, earnings or automatic promotion.
+    Opportunities depend on availability, performance and platform
+    requirements.
+</div>
+
+<div class="sf-guide-footer">
+    <strong>BUILD TRUST · DEVELOP YOUR SKILLS · REMAIN CONSISTENT</strong>
+    <p>SHOPY FONT: Growing Together Into 2027.</p>
+</div>
+
+</div>
+</div>
+`;
+
+    const closeButton = document.getElementById("sfCloseHotUpdate");
+    const modal = document.getElementById("sfHotUpdateModal");
+
+    if (closeButton && modal) {
+        closeButton.addEventListener("click", () => {
+            modal.remove();
+        });
+    }
+
+    if (modal) {
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                modal.remove();
+            }
+        });
+    }
+}
+
+/* =========================================
+   2027 NEW FLOW BUTTON
+========================================= */
+
+function show2027NewFlow() {
+    const message = `
+        <div class="sf-new-flow-message">
+            <h2>2027 NEW FLOW</h2>
+            <p>
+                A new 30-day SHOPY FONT growth campaign is being prepared.
+            </p>
+            <p>
+                Campaign countdown, member rewards and participation
+                progress will appear here once the campaign is activated
+                by the administrator.
+            </p>
+        </div>
+    `;
+
+    if (typeof showToast === "function") {
+        showToast("2027 NEW FLOW will be configured in the next step.");
+    } else {
+        alert("2027 NEW FLOW will be configured in the next step.");
+    }
+}
+
+/* =========================================
+   DASHBOARD INITIALIZATION
+========================================= */
+
+function startDashboard() {
+    buildDashboardHTML();
+    addDashboardStyles();
+    bindDashboardEvents();
+    renderMemberDashboard();
+}
+
+/* =========================================
+   START DASHBOARD
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+    startDashboard();
+});
