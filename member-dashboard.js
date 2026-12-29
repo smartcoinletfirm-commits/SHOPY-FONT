@@ -1116,11 +1116,10 @@
       }
 
       case "2027-flow":
-        notify(
-          "2027 NEW FLOW campaign will be configured in the next step."
-        );
-        return;
-
+  document.dispatchEvent(
+    new Event("sf:open-2027-flow")
+  );
+  return;
       case "tasks":
         await openTasks();
         return;
