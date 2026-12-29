@@ -267,7 +267,11 @@ SF.navigate = async view => {
 
   try {
     if (view === "dashboard") {
-      await SF.loadDashboard();
+  await SF.loadDashboard();
+
+  document.dispatchEvent(
+    new Event("sf:dashboard-ready")
+  );
     }
 
     if (view === "referrals") {
